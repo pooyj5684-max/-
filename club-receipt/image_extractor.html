@@ -135,6 +135,95 @@ async function inflate(u8, fmt) {
   return new Uint8Array(await new Response(s).arrayBuffer());
 }
 
+/* 직접 구현한 deflate 해제기: 실제 한글 파일은 압축 데이터 뒤에 여분 바이트가 붙어 있어
+   브라우저 내장 해제기가 오류를 내므로, 마지막 블록에서 멈추는 해제기를 사용합니다. */
+const LBASE = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+const LEXT = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+const DBASE = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+const DEXT = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+const CLORDER = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+function huff(lengths, n) {
+  const counts = new Uint16Array(16), offs = new Uint16Array(16), syms = new Uint16Array(n);
+  for (let i = 0; i < n; i++) counts[lengths[i]]++;
+  counts[0] = 0;
+  for (let i = 1; i < 16; i++) offs[i] = offs[i - 1] + counts[i - 1];
+  for (let i = 0; i < n; i++) if (lengths[i]) syms[offs[lengths[i]]++] = i;
+  return {counts, syms};
+}
+function inflateRaw(src) {
+  let pos = 0, bitbuf = 0, bitcnt = 0, op = 0;
+  let out = new Uint8Array(Math.max(65536, src.length * 4));
+  const need = n => { if (op + n > out.length) { let l = out.length * 2; while (l < op + n) l *= 2; const t = new Uint8Array(l); t.set(out.subarray(0, op)); out = t; } };
+  const bits = n => {
+    while (bitcnt < n) { if (pos >= src.length) throw new Error('데이터 끝'); bitbuf |= src[pos++] << bitcnt; bitcnt += 8; }
+    const v = bitbuf & ((1 << n) - 1); bitbuf >>>= n; bitcnt -= n; return v;
+  };
+  const decode = h => {
+    let code = 0, first = 0, index = 0;
+    for (let len = 1; len < 16; len++) {
+      code |= bits(1);
+      const c = h.counts[len];
+      if (code - c < first) return h.syms[index + (code - first)];
+      index += c; first += c; first <<= 1; code <<= 1;
+    }
+    throw new Error('잘못된 허프만 코드');
+  };
+  let fixedL = null, fixedD = null, last = 0;
+  while (!last) {
+    last = bits(1);
+    const type = bits(2);
+    if (type === 0) {
+      bitbuf = 0; bitcnt = 0;
+      const len = src[pos] | (src[pos + 1] << 8);
+      pos += 4;
+      need(len); out.set(src.subarray(pos, pos + len), op); op += len; pos += len;
+      continue;
+    }
+    let L, D;
+    if (type === 1) {
+      if (!fixedL) {
+        const l = new Uint8Array(288);
+        for (let i = 0; i < 288; i++) l[i] = i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8;
+        fixedL = huff(l, 288); fixedD = huff(new Uint8Array(30).fill(5), 30);
+      }
+      L = fixedL; D = fixedD;
+    } else if (type === 2) {
+      const hlit = bits(5) + 257, hdist = bits(5) + 1, hclen = bits(4) + 4;
+      const cl = new Uint8Array(19);
+      for (let i = 0; i < hclen; i++) cl[CLORDER[i]] = bits(3);
+      const ch = huff(cl, 19), lens = new Uint8Array(hlit + hdist);
+      for (let i = 0; i < hlit + hdist;) {
+        const sym = decode(ch);
+        if (sym < 16) lens[i++] = sym;
+        else {
+          let rep, val = 0;
+          if (sym === 16) { if (!i) throw new Error('잘못된 길이'); val = lens[i - 1]; rep = 3 + bits(2); }
+          else if (sym === 17) rep = 3 + bits(3);
+          else rep = 11 + bits(7);
+          while (rep-- && i < hlit + hdist) lens[i++] = val;
+        }
+      }
+      L = huff(lens.subarray(0, hlit), hlit); D = huff(lens.subarray(hlit), hdist);
+    } else throw new Error('잘못된 블록');
+    for (;;) {
+      const sym = decode(L);
+      if (sym < 256) { need(1); out[op++] = sym; }
+      else if (sym === 256) break;
+      else {
+        const s = sym - 257;
+        if (s >= 29) throw new Error('잘못된 길이 코드');
+        const len = LBASE[s] + bits(LEXT[s]);
+        const ds = decode(D);
+        const dist = DBASE[ds] + bits(DEXT[ds]);
+        if (dist > op) throw new Error('잘못된 거리');
+        need(len);
+        for (let k = 0; k < len; k++, op++) out[op] = out[op - dist];
+      }
+    }
+  }
+  return out.slice(0, op);
+}
+
 /* ===== ZIP 읽기 (HWPX·PPTX·DOCX·XLSX) ===== */
 function readZip(u8) {
   const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
@@ -312,8 +401,10 @@ async function fromHwp(u8) {
   for (const s of cfb.streams.filter(s => /^BinData\//i.test(s.path))) {
     const raw = cfb.read(s.entry);
     let data = raw;
-    if (compressed) {
-      try { data = await inflate(raw, 'deflate-raw'); }
+    const rawType = sniff(raw);
+    // 문서 전체가 압축이어도 이미지별로 '압축 안 함'으로 저장된 경우가 있음 → 원본이 이미지면 그대로 사용
+    if (compressed && !(rawType && rawType !== 'ole' && rawType !== 'zip')) {
+      try { data = inflateRaw(raw); if (!sniff(data)) throw new Error('이미지 아님'); }
       catch (e) { try { data = await inflate(raw, 'deflate'); } catch (e2) { data = raw; } }
     }
     const type = sniff(data) || (s.path.match(/\.([a-z]+)$/i) || [])[1]?.toLowerCase();
@@ -335,10 +426,19 @@ async function fromPdf(u8) {
 }
 
 /* ===== 유틸 ===== */
-function groupFromName(base) {
-  const m = base.match(/^\s*(\d{1,2})\s*월\s*동호회\s*첨부\s*증빙\s*_\s*(.+?)\s*$/);
-  return m ? m[2] : null;
+/* 규칙대로면 strict. 아니어도 '11월_동호회_첨부증빙_양식_강동러너', '첨부증빙_양식(영수증부착_必)_럭키볼_11월_…'처럼
+   흔한 변형에서 동호회명을 최대한 뽑는다(loose). 동호회명 뒤에 붙은 메모(예: _사업자번호정보)는 버린다. */
+function parseClubName(base) {
+  const s = base.match(/^\s*(\d{1,2})\s*월\s*동호회\s*첨부\s*증빙\s*_\s*(.+?)\s*$/);
+  if (s) return {month: +s[1], group: s[2], strict: true};
+  if (!/동호회|첨부\s*증빙/.test(base)) return null;
+  const mm = base.match(/(\d{1,2})\s*월/);
+  const skip = /^(\d{2}\s*[.년]?\s*)?\d{1,2}\s*월$|^\d{2}\s*년$|^동호회$|^첨부\s*증빙(\(영수증\))?$|^양식(\(영수증부착)?$|^必\)?$|^\(?영수증\d*\)?$|^영수증부착$|^인원$|^명부$|^활동(결과)?보고서$|^결과보고서$|^\d+$|^$/;
+  const tok = base.replace(/\(\s*\d{2}\s*[.년]\s*\d{1,2}\s*월\s*\)/g, '_').split(/[_\s]+/).map(t => t.trim()).filter(t => !skip.test(t));
+  if (!tok.length) return null;
+  return {month: mm ? +mm[1] : null, group: tok[0], strict: false};
 }
+const groupFromName = base => { const p = parseClubName(base); return p ? p.group : null; };
 const safe = s => String(s).replace(/[\\/:*?"<>|]/g, '_').replace(/\s+$/, '').slice(0, 80) || '이름없음';
 function hash(u8) { let h = 0x811c9dc5; for (let i = 0; i < u8.length; i++) { h ^= u8[i]; h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16) + ':' + u8.length; }
 function dims(url) {

@@ -266,15 +266,24 @@ function checkReceipt(text) {
   const oneSq = squash(one);
   const findKw = list => list.filter(k => oneSq.includes(squash(k)));
 
-  const isCash = /현금\s*영수증|지출\s*증빙|소득\s*공제/.test(one);
-  const isCorp = /법인\s*카드|법인\s*\(|기업\s*카드/.test(one);
+  // 안내 문구(면책 문장)는 판정에서 뺀다: '현금영수증이 필요하실 경우', '법인카드는 도서 소득공제…' 등
+  const notStmt = /거래\s*확인증|증빙\s*서류로\s*사용\s*하실\s*수\s*없|거래\s*명세표로\s*사용/.test(one);
+  const core = one
+    .replace(/법인\s*카드는[^.。]*?(않습니다|없습니다)/g, ' ')
+    .replace(/\(?\s*도서\s*소득\s*공제\s*용\s*\)?/g, ' ')
+    .replace(/[^.。]*?(현금\s*영수증|매출\s*전표)[^.。]*?(필요하실|사용\s*하실\s*수\s*없|사용\s*할\s*수\s*있)[^.。]*/g, ' ')
+    .replace(/현금\s*영수증\s*문의\s*[\d\-]*/g, ' ');
+  const isCash = /현금\s*영수증|지출\s*증빙|소득\s*공제|현금\s*\(/.test(core);
+  const isCorp = /법인\s*카드|법인\s*\(|기업\s*카드/.test(core);
   const hasApproval = /승인\s*(번호|No\.?|NO)|승인\s*[:：]\s*\d/.test(one);
-  const orderOnly = /(주문|이용|결제|구매)\s*(내역|상세)|거래\s*명세|송금\s*확인|이체\s*확인/.test(one);
+  const orderOnly = notStmt || /(주문|이용|결제|구매)\s*(내역|상세)|주문\s*영수증|거래\s*명세|내\s*역\s*서|송금\s*확인|이체\s*확인/.test(one);
 
   // 사업자번호
   const hqList = kw(S.hq).map(digits).filter(d => d.length === 10);
   const bizRaw = [...one.matchAll(/(\d{3})\s*-\s*(\d{2})\s*-\s*([\d*]{5})/g)].map(m => m[1] + m[2] + m[3]);
   for (const m of one.matchAll(/사업자\s*(?:등록)?\s*(?:번호)?\s*[:：]?\s*([\d*]{10})(?!\d)/g)) bizRaw.push(m[1]);
+  // 현금영수증 발급번호처럼 마스킹된 10자리(예: 893****792)
+  if (isCash) for (const m of one.matchAll(/(?<![\d*])([\d*]{10})(?![\d*])/g)) if (/\*/.test(m[1]) && m[1].replace(/\D/g, '').length >= 4) bizRaw.push(m[1]);
   const bizs = [...new Set(bizRaw)];
   const isHq = b => hqList.some(h => maskedEq(h, b));
   const merchantBiz = bizs.filter(b => !isHq(b));
@@ -288,7 +297,7 @@ function checkReceipt(text) {
   let date = null, dIdx = -1;
   let m = one.match(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/);
   if (m) { date = new Date(+m[1], +m[2] - 1, +m[3]); dIdx = m.index + m[0].length; }
-  else if ((m = one.match(/(?<!\d)(\d{2})[.\-\/](\d{1,2})[.\-\/](\d{1,2})(?!\d)/))) { date = new Date(2000 + +m[1], +m[2] - 1, +m[3]); dIdx = m.index + m[0].length; }
+  else if ((m = one.match(/(?<![\d.])(\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})(?!\d)/))) { date = new Date(2000 + +m[1], +m[2] - 1, +m[3]); dIdx = m.index + m[0].length; }
   let tm = null;
   const timeRe = /(오전|오후|AM|PM)?\s*(\d{1,2}):(\d{2})(?::\d{2})?/i;
   const tMatch = (dIdx >= 0 ? timeRe.exec(one.slice(dIdx)) : null) || timeRe.exec(one);
@@ -311,8 +320,9 @@ function checkReceipt(text) {
   /* 규칙 */
   if (isCorp) add('reject', 'R3', '법인카드 결제로 보입니다.');
 
-  if (!hasApproval) {
-    if (orderOnly) add('reject', 'R1', '주문·이용·결제내역 등 매출전표가 아닌 자료로 보입니다.');
+  if (notStmt) add('reject', 'R1', "'거래확인증'·거래명세표 등 증빙으로 쓸 수 없다고 적힌 자료입니다. 카드 매출전표 또는 지출증빙 현금영수증이 필요합니다.");
+  else if (!hasApproval) {
+    if (orderOnly) add('reject', 'R1', '주문·이용내역, 내역서 등 매출전표가 아닌 자료로 보입니다.');
     else add('reject', 'E2', '승인번호가 보이지 않습니다.');
   }
 
@@ -325,12 +335,14 @@ function checkReceipt(text) {
     if (!hqList.length) add('check', 'E1', '설정에 본사 사업자번호가 없어 발급 대상을 확인하지 못했습니다.');
     else if (!bizs.some(isHq)) add('reject', 'E1', '본사 사업자번호로 발급된 현금영수증이 아닙니다.');
   } else {
-    if (!card && !/카드\s*번호/.test(one)) add('reject', 'E2', '카드정보(카드번호)가 보이지 않습니다.');
+    const partial = one.match(/본인\s*\d{3,4}\s*\*|카드\s*\(\s*\d{4}\s*\)|\(\s*\*\s*\d{3,4}\s*\)/);
+    if (card || /카드\s*번호/.test(one)) { /* ok */ }
+    else if (partial) add('check', 'E2', `카드번호가 일부(${partial[0].trim()})만 보입니다. 인정 여부를 확인하세요.`);
+    else add('reject', 'E2', '카드정보(카드번호)가 보이지 않습니다.');
   }
 
   if (!merchantBiz.length) add('reject', 'E2', '가맹점 사업자번호가 보이지 않습니다.');
   else merchantBiz.forEach(b => { if (bizChecksum(b) === false) add('check', 'E2', `사업자번호 ${b.slice(0,3)}-${b.slice(3,5)}-${b.slice(5)} 형식이 맞지 않습니다(오타·OCR 오류 가능).`); });
-  if (!/(가맹점|상\s*호|매장\s*명|점\s*포\s*명|업\s*체\s*명)/.test(one)) add('check', 'E2', '상호(가맹점명) 항목이 보이지 않습니다.');
   if (!/(주\s*소|[가-힣]+(시|도|군|구)\s+[가-힣0-9]+(로|길|동|읍|면))/.test(one)) add('check', 'E2', '가맹점 주소가 보이지 않습니다.');
 
   if (!date) add('reject', 'E2', '결제 일자가 보이지 않습니다.');
@@ -378,9 +390,17 @@ async function readText(f) {
   if (!u.includes('\uFFFD')) return u;
   try { return new TextDecoder('euc-kr').decode(buf); } catch (e) { return u; }
 }
-function groupFromName(base) {
-  const m = base.match(/^\s*(\d{1,2})\s*월\s*동호회\s*첨부\s*증빙\s*_\s*(.+?)\s*$/);
-  return m ? {month: +m[1], group: m[2]} : null;
+/* 규칙대로면 strict. 아니어도 '11월_동호회_첨부증빙_양식_강동러너', '첨부증빙_양식(영수증부착_必)_럭키볼_11월_…'처럼
+   흔한 변형에서 동호회명을 최대한 뽑는다(loose). 동호회명 뒤에 붙은 메모(예: _사업자번호정보)는 버린다. */
+function parseClubName(base) {
+  const s = base.match(/^\s*(\d{1,2})\s*월\s*동호회\s*첨부\s*증빙\s*_\s*(.+?)\s*$/);
+  if (s) return {month: +s[1], group: s[2], strict: true};
+  if (!/동호회|첨부\s*증빙/.test(base)) return null;
+  const mm = base.match(/(\d{1,2})\s*월/);
+  const skip = /^(\d{2}\s*[.년]?\s*)?\d{1,2}\s*월$|^\d{2}\s*년$|^동호회$|^첨부\s*증빙(\(영수증\))?$|^양식(\(영수증부착)?$|^必\)?$|^\(?영수증\d*\)?$|^영수증부착$|^인원$|^명부$|^활동(결과)?보고서$|^결과보고서$|^\d+$|^$/;
+  const tok = base.replace(/\(\s*\d{2}\s*[.년]\s*\d{1,2}\s*월\s*\)/g, '_').split(/[_\s]+/).map(t => t.trim()).filter(t => !skip.test(t));
+  if (!tok.length) return null;
+  return {month: mm ? +mm[1] : null, group: tok[0], strict: false};
 }
 $('#folderInput').onchange = $('#fileInput').onchange = async e => {
   const files = [...e.target.files].filter(f => !f.name.startsWith('.') && !f.name.startsWith('~$'));
@@ -394,7 +414,7 @@ $('#folderInput').onchange = $('#fileInput').onchange = async e => {
     const dot = f.name.lastIndexOf('.');
     const ext = dot > 0 ? f.name.slice(dot + 1).toLowerCase() : '';
     const base = dot > 0 ? f.name.slice(0, dot) : f.name;
-    const parsed = groupFromName(base);
+    const parsed = parseClubName(base);
     const group = parsed ? parsed.group : folder;
 
     if (ext === 'txt') {          // OCR 결과 → 영수증 내용 검사
@@ -406,8 +426,8 @@ $('#folderInput').onchange = $('#fileInput').onchange = async e => {
       continue;
     }
     const reasons = [];
-    if (!parsed) reasons.push({level: 'check', type: 'F1', msg: `파일명이 규칙과 다릅니다: "${base}"`});
-    else if (parsed.month !== mm) reasons.push({level: 'check', type: 'F1', msg: `파일명의 월(${parsed.month}월)이 활동 월(${mm}월)과 다릅니다.`});
+    if (!parsed || !parsed.strict) reasons.push({level: 'check', type: 'F1', msg: `파일명이 규칙('00월 동호회 첨부증빙_동호회명')과 다릅니다: "${base}"` + (parsed ? ` → 동호회명을 '${parsed.group}'(으)로 추정` : '')});
+    if (parsed && parsed.month != null && parsed.month !== mm) reasons.push({level: 'check', type: 'F1', msg: `파일명의 월(${parsed.month}월)이 활동 월(${mm}월)과 다릅니다.`});
     if (!OK_EXT.includes(ext)) reasons.push({level: 'check', type: 'F2', msg: `${ext ? ext.toUpperCase() : '확장자 없음'} 형식입니다. OCR·검토가 어렵습니다.`});
     if (!txtBases.has(noExt(path))) reasons.push({level: 'check', type: 'N', msg: OK_EXT.includes(ext)
       ? '영수증 내용은 검사하지 않았습니다. 같은 이름의 OCR 텍스트(.txt)를 함께 넣거나 ② 탭에 글자를 붙여넣어 검사하세요.'
