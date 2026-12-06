@@ -55,7 +55,7 @@
 </head>
 <body>
 <header>
-  <h1>동호회 증빙 검사기 <small style="font-weight:400;color:#c4cbd2">담당자용 · v0.1</small></h1>
+  <h1>동호회 증빙 검사기 <small style="font-weight:400;color:#c4cbd2">담당자용 · v0.2</small></h1>
   <p>🔒 인터넷 연결 없이 이 PC 안에서만 동작합니다. 선택한 파일과 입력 내용은 외부로 전송되지 않습니다(외부 통신 차단 설정 포함).</p>
 </header>
 <nav id="tabs">
@@ -74,7 +74,8 @@
     <h2>증빙 폴더 선택</h2>
     <p class="hint">동호회 증빙 파일이 있는 폴더를 선택하세요. 하위 폴더까지 검사합니다.<br>
       · 파일명 규칙(<code>00월 동호회 첨부증빙_동호회명</code>)과 파일 형식을 검사합니다.<br>
-      · 폴더 안에 OCR 결과 <code>.txt</code> 파일이 있으면 자동으로 ② 영수증 내용 검사까지 진행합니다.</p>
+      · 폴더 안에 OCR 결과 <code>.txt</code> 파일이 있으면 자동으로 ② 영수증 내용 검사까지 진행합니다.<br>
+      · ⚠ 이 탭의 '통과'는 <b>파일명·형식만</b> 본 결과입니다. 영수증 내용은 OCR 텍스트가 있어야 검사됩니다.</p>
     <label style="color:var(--text)">폴더 통째로 선택</label>
     <input type="file" id="folderInput" webkitdirectory directory multiple>
     <label style="color:var(--text)">또는 파일 여러 개 선택</label>
@@ -200,6 +201,7 @@ const TYPES = {
   C3: ['도서 주문내역 확인', '도서 구입 시 도서명이 포함된 주문내역과 매출전표를 함께 첨부해주세요.'],
   F1: ['파일명 규칙 위반', '첨부파일명을 \'00월 동호회 첨부증빙_동호회명\' 형식으로 맞춰주세요.'],
   F2: ['비표준 파일 형식', '영수증은 PDF 또는 이미지(JPG·PNG) 파일로 첨부해주세요.'],
+  N:  ['내용 미검사 (OCR 텍스트 없음)', ''],
   X:  ['기타', '']
 };
 const STATUS_LABEL = {pass: '통과', check: '확인 필요', reject: '반려'};
@@ -260,7 +262,9 @@ function checkReceipt(text) {
   const one = flat.replace(/\s+/g, ' ');
   const reasons = [], info = {};
   const add = (level, type, msg) => reasons.push({level, type, msg});
-  const findKw = list => list.filter(k => one.toLowerCase().includes(k.toLowerCase()));
+  const squash = t => t.replace(/\s+/g, '').toLowerCase();
+  const oneSq = squash(one);
+  const findKw = list => list.filter(k => oneSq.includes(squash(k)));
 
   const isCash = /현금\s*영수증|지출\s*증빙|소득\s*공제/.test(one);
   const isCorp = /법인\s*카드|법인\s*\(|기업\s*카드/.test(one);
@@ -381,6 +385,8 @@ function groupFromName(base) {
 $('#folderInput').onchange = $('#fileInput').onchange = async e => {
   const files = [...e.target.files].filter(f => !f.name.startsWith('.') && !f.name.startsWith('~$'));
   const [, mm] = S.month.split('-').map(Number);
+  const noExt = p => p.replace(/\.[^./]+$/, '');
+  const txtBases = new Set(files.filter(f => /\.txt$/i.test(f.name)).map(f => noExt(f.webkitRelativePath || f.name)));
   for (const f of files) {
     const path = f.webkitRelativePath || f.name;
     const parts = path.split('/');
@@ -403,6 +409,9 @@ $('#folderInput').onchange = $('#fileInput').onchange = async e => {
     if (!parsed) reasons.push({level: 'check', type: 'F1', msg: `파일명이 규칙과 다릅니다: "${base}"`});
     else if (parsed.month !== mm) reasons.push({level: 'check', type: 'F1', msg: `파일명의 월(${parsed.month}월)이 활동 월(${mm}월)과 다릅니다.`});
     if (!OK_EXT.includes(ext)) reasons.push({level: 'check', type: 'F2', msg: `${ext ? ext.toUpperCase() : '확장자 없음'} 형식입니다. OCR·검토가 어렵습니다.`});
+    if (!txtBases.has(noExt(path))) reasons.push({level: 'check', type: 'N', msg: OK_EXT.includes(ext)
+      ? '영수증 내용은 검사하지 않았습니다. 같은 이름의 OCR 텍스트(.txt)를 함께 넣거나 ② 탭에 글자를 붙여넣어 검사하세요.'
+      : '문서 안의 영수증은 검사하지 않았습니다. 이미지 추출기 → OCR 후 다시 검사하세요.'});
     R.files.push({kind: '파일', group, target: path, status: statusOf(reasons), reasons, info: {크기: Math.round(f.size / 1024) + 'KB'}});
   }
   e.target.value = '';
@@ -519,7 +528,7 @@ $('#msgBuild').onclick = () => {
   const [, mm] = S.month.split('-').map(Number);
   const byGroup = {};
   allResults().forEach(r => r.reasons.forEach(x => {
-    if (x.level === 'reject' || inclCheck) (byGroup[r.group || '(미지정)'] = byGroup[r.group || '(미지정)'] || []).push({...x, target: r.target});
+    if (x.type !== 'N' && (x.level === 'reject' || inclCheck)) (byGroup[r.group || '(미지정)'] = byGroup[r.group || '(미지정)'] || []).push({...x, target: r.target});
   }));
   const groups = Object.entries(byGroup);
   if (!groups.length) { $('#messages').innerHTML = '<div class="card empty">안내할 항목이 없습니다.</div>'; return; }
