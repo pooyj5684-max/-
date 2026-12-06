@@ -177,13 +177,17 @@
 'use strict';
 /* ---------- 기본 설정 ---------- */
 const SKEY = 'clubChecker.settings.v1';
+// 활동보고 승인은 보통 매월 21일~익월 1·2일. 15일 이후면 이번 달, 그 전이면 지난달을 활동 월로 본다
+const defaultMonth = (() => { const d = new Date(); if (d.getDate() < 15) d.setDate(0); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); })();
 const DEFAULTS = {
-  month: '2026-11', workStart: '09:00', workEnd: '18:00', hq: '', holidays: '',
+  month: defaultMonth, workStart: '09:00', workEnd: '18:00', hq: '', holidays: '',
   pay: '페이머니,카카오페이머니,카카오페이 머니,네이버페이 포인트,네이버페이머니,네이버페이 머니,CU머니,씨유머니,페이코 포인트,상품권,교보캐시,계좌이체,무통장,송금',
   alcohol: '주점,호프,포차,포장마차,이자카야,술집,소주,맥주,생맥,하이볼,사케,와인바,노래방,노래연습장',
   book: '도서,교보문고,예스24,yes24,알라딘,영풍문고,반디앤루니스'
 };
 let S = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(SKEY) || '{}'));
+S.month = defaultMonth;   // 활동 월은 저장하지 않는다(지난달 값이 남아 결제일 반려가 잘못 나는 것 방지). 바꾸려면 설정에서 그때그때 변경
+
 
 /* ---------- 오류 유형 & 보완 방법 ---------- */
 const TYPES = {
@@ -632,7 +636,8 @@ const SMAP = {sMonth: 'month', sWorkStart: 'workStart', sWorkEnd: 'workEnd', sHq
 function loadSettingsUI() { for (const [id, k] of Object.entries(SMAP)) document.getElementById(id).value = S[k]; }
 $('#sSave').onclick = () => {
   for (const [id, k] of Object.entries(SMAP)) S[k] = document.getElementById(id).value.trim() || DEFAULTS[k];
-  localStorage.setItem(SKEY, JSON.stringify(S));
+  const {month, ...keep} = S;
+  localStorage.setItem(SKEY, JSON.stringify(keep));
   $('#sSaved').textContent = '저장됨 ✓';
   setTimeout(() => $('#sSaved').textContent = '', 1500);
 };
