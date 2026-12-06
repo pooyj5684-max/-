@@ -356,7 +356,7 @@ function checkReceipt(text) {
   if (pay.length && !isCash) add('reject', 'E1', `현금성 결제(${pay.join(', ')}) 후 현금영수증이 없습니다.`);
 
   if (isCash) {
-    if (/용도\s*변경|사업자\s*용으로/.test(core)) add('check', 'E3', '홈택스 용도변경(소득공제→지출증빙) 화면이 있습니다. 변경 완료됐는지 확인하세요.');
+    if (/용도\s*변경|사업자\s*용으로/.test(core)) add('check', 'E3', '통과 대상(더블체크): 홈택스 용도변경(소득공제→지출증빙) 화면입니다. 변경 완료·금액만 확인하세요.');
     else if (/소득\s*공제/.test(core)) add('reject', 'E3', '개인 소득공제용으로 발급된 현금영수증입니다.');
     else if (!/지출\s*증빙/.test(one)) add('check', 'E3', "현금영수증 용도('지출증빙')가 확인되지 않습니다.");
     if (!hqList.length) add('check', 'E1', '설정에 본사 사업자번호가 없어 발급 대상을 확인하지 못했습니다.');
@@ -460,7 +460,7 @@ $('#folderInput').onchange = $('#fileInput').onchange = async e => {
       try { text = await readText(f); }
       catch (err) { R.files.push({kind: '파일', group, target: path, status: 'check', reasons: [{level: 'check', type: 'X', msg: '파일을 읽지 못했습니다(권한·잠금 확인).'}]}); continue; }
       const r = checkReceipt(text);
-      R.receipt.push({kind: '영수증', group, target: path, ...r});
+      R.receipt.push({kind: '영수증', group, target: path, src: noExt(path).replace(/_\d{2,3}$/, ''), changed: /용도\s*변경|사업자\s*용으로/.test(text), ...r});
       continue;
     }
     const reasons = [];
@@ -472,6 +472,13 @@ $('#folderInput').onchange = $('#fileInput').onchange = async e => {
       : '문서 안의 영수증은 검사하지 않았습니다. 이미지 추출기 → OCR 후 다시 검사하세요.'});
     R.files.push({kind: '파일', group, target: path, status: statusOf(reasons), reasons, info: {크기: Math.round(f.size / 1024) + 'KB'}});
   }
+  // 같은 원본 파일 안에 홈택스 용도변경 화면이 있으면, 소득공제 현금영수증은 반려 대신 더블체크로 낮춘다
+  const changedSrc = new Set(R.receipt.filter(r => r.changed).map(r => r.src));
+  R.receipt.forEach(r => {
+    if (!changedSrc.has(r.src)) return;
+    r.reasons.forEach(x => { if (x.type === 'E3' && x.level === 'reject') { x.level = 'check'; x.msg = '통과 대상(더블체크): 소득공제 현금영수증이지만 같은 파일에 홈택스 용도변경 화면이 있습니다. 금액·일자가 같은지 확인하세요.'; } });
+    r.status = statusOf(r.reasons);
+  });
   e.target.value = '';
   renderAll();
 };
