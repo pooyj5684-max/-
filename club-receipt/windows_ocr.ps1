@@ -2,7 +2,7 @@
   동호회 증빙 OCR (Windows 내장 OCR 사용 · 설치 불필요 · 인터넷 미사용)
   - 폴더 안의 영수증 이미지(JPG/PNG/BMP/GIF/TIF)와 PDF를 글자로 읽어
     같은 이름의 .txt 파일로 저장합니다. (예: 러닝_01.jpg → 러닝_01.txt)
-  - 그 폴더를 '증빙 검사기'에서 선택하면 영수증 내용까지 검사됩니다.
+  - 그 폴더를 「동호회 증빙 검토실」 ① 넣기에 넣으면 영수증 내용까지 검사됩니다.
   사용법: PowerShell 창에서  .\windows_ocr.ps1 "C:\Users\내이름\Desktop\auto_donghohei"
   ※ 스크립트 실행이 회사 정책으로 막혀 있으면 IT·정보보안팀에 실행 허용을 문의하세요.
 #>
@@ -108,4 +108,4 @@ foreach ($f in $files) {
 }
 Write-Host ''
 Write-Host ("완료: 변환 {0}개 / 글자 거의 없음 {1}개 / 이미 있어서 건너뜀 {2}개 / 실패 {3}개" -f $ok, $empty, $skip, $fail) -ForegroundColor Green
-Write-Host '이제 증빙 검사기의 ① 파일 검사에서 이 폴더를 선택하세요.'
+Write-Host '이제 이 폴더를 「동호회 증빙 검토실」 ① 넣기에 끌어다 놓으세요.'
