@@ -55,7 +55,7 @@
 </head>
 <body>
 <header>
-  <h1>동호회 증빙 검사기 <small style="font-weight:400;color:#c4cbd2">담당자용 · v0.2</small></h1>
+  <h1>동호회 증빙 검사기 <small style="font-weight:400;color:#c4cbd2">담당자용 · v0.3</small></h1>
   <p>🔒 인터넷 연결 없이 이 PC 안에서만 동작합니다. 선택한 파일과 입력 내용은 외부로 전송되지 않습니다(외부 통신 차단 설정 포함).</p>
 </header>
 <nav id="tabs">
@@ -81,6 +81,7 @@
     <label style="color:var(--text)">또는 파일 여러 개 선택</label>
     <input type="file" id="fileInput" multiple>
     <button class="btn ghost" id="clearFiles">결과 지우기</button>
+    <div class="hint" id="saveWarn" style="margin-top:8px"></div>
   </div>
   <div class="card"><h2>파일 검사 결과</h2><div id="fileResults" class="empty">아직 선택한 폴더가 없습니다.</div></div>
 </section>
@@ -100,6 +101,18 @@
     <button class="btn" id="rcRun">검사하기</button>
     <button class="btn ghost" id="rcSample">예시 넣어보기</button>
     <button class="btn ghost" id="rcClear">결과 지우기</button>
+  </div>
+  <div class="card">
+    <h2>특이사항 (e-HR 본문·활동결과보고서 글)</h2>
+    <p class="hint">동호회가 적은 특이사항을 붙여넣으면 같은 동호회 영수증 판정에 반영합니다. 이미지 추출기가 만든 <code>_본문.txt</code>(첨부 문서 안의 글)는 ① 탭에서 폴더째 넣으면 자동으로 들어옵니다.<br>
+      · "반차·반반차·연차" → 업무시간 결제를 '사유 확인됨'으로 표시 · "도서구매 증빙용·금액 제외" → 페이머니 반려를 '확인 필요'로 낮춤 · "용도변경" → 소득공제 현금영수증을 '통과 대상(더블체크)'로</p>
+    <div class="row">
+      <div><label>동호회명</label><input type="text" id="ntGroup" placeholder="영수증 결과의 동호회명과 똑같이"></div>
+    </div>
+    <label>특이사항 내용</label>
+    <textarea id="ntText" placeholder="예: 10/28 알라딘 페이머니 결제 건은 도서구매 증빙용으로 첨부, 정산 금액에서는 제외했습니다."></textarea>
+    <button class="btn" id="ntAdd">특이사항 추가</button>
+    <div id="noteList" style="margin-top:10px"></div>
   </div>
   <div class="card"><h2>영수증 검사 결과</h2><div id="receiptResults" class="empty">아직 검사한 영수증이 없습니다.</div></div>
 </section>
@@ -125,8 +138,15 @@
   <div class="card"><h2>오류 유형별 건수</h2><p class="hint">한 건에 여러 사유가 있으면 각각 집계합니다. 기준선(9~11월) 비교와 자동화 우선순위 판단에 사용하세요.</p><div id="typeTable"></div></div>
   <div class="card"><h2>동호회별 현황</h2><div id="groupTable"></div></div>
   <div class="card">
+    <h2>동호회별 지원금 계산 (참고)</h2>
+    <p class="hint">지원금 = min(인정 가능한 영수증 합계, 활동 인원 × 인당 한도). 영수증 금액은 OCR로 읽은 값이라 <b>참고용</b>입니다. 같은 금액·결제일시 영수증은 한 번만 셉니다.<br>
+      활동 인원은 ③ 인원 검사에서 자동으로 채워지고, 칸에 직접 고쳐 쓸 수도 있습니다. '금액 못 읽음'이 있으면 합계가 실제보다 작을 수 있습니다.</p>
+    <div id="supportTable"></div>
+  </div>
+  <div class="card">
     <h2>전체 결과</h2>
     <button class="btn" id="exportCsv">엑셀(CSV)로 내보내기</button>
+    <button class="btn ghost" id="exportSupport">지원금 계산표 CSV</button>
     <button class="btn ghost" id="clearAll">전체 결과 지우기</button>
     <div id="allResults" style="margin-top:12px"></div>
   </div>
@@ -166,6 +186,12 @@
     <input type="text" id="sAlcohol">
     <label>도서 구매 키워드 (주문내역 함께 첨부 확인)</label>
     <input type="text" id="sBook">
+    <label>결제대행사 (가맹점이 이것만 보이면 실제 사용처 확인)</label>
+    <input type="text" id="sPg">
+    <label>쇼핑몰 (개인 상품 구매 의심 → 확인 필요)</label>
+    <input type="text" id="sShop">
+    <label>인당 지원 한도 (원, 활동 인원 × 한도 = 지원 한도)</label>
+    <input type="text" id="sPerHead" placeholder="20000">
     <button class="btn" id="sSave">저장</button>
     <button class="btn ghost" id="sReset">기본값으로</button>
     <span id="sSaved" class="hint"></span>
@@ -183,7 +209,10 @@ const DEFAULTS = {
   month: defaultMonth, workStart: '09:00', workEnd: '18:00', hq: '', holidays: '',
   pay: '페이머니,카카오페이머니,카카오페이 머니,네이버페이 포인트,네이버페이머니,네이버페이 머니,CU머니,씨유머니,페이코 포인트,상품권,교보캐시,계좌이체,무통장,송금',
   alcohol: '주점,호프,포차,포장마차,이자카야,술집,소주,맥주,생맥,하이볼,사케,와인바,노래방,노래연습장',
-  book: '도서,교보문고,예스24,yes24,알라딘,영풍문고,반디앤루니스'
+  book: '도서,교보문고,예스24,yes24,알라딘,영풍문고,반디앤루니스',
+  pg: '네이버파이낸셜,다날,카카오페이,KG이니시스,이니시스,토스페이먼츠,NHN KCP,KCP,나이스페이,NICE페이먼츠,페이코,NHN페이코,KG모빌리언스,헥토파이낸셜,스마트로',
+  shop: 'KREAM,크림(KREAM),무신사,MUSINSA,29CM,지그재그,에이블리,W컨셉,SSF샵,브랜디',
+  perHead: '20000'
 };
 let S = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(SKEY) || '{}'));
 S.month = defaultMonth;   // 활동 월은 저장하지 않는다(지난달 값이 남아 결제일 반려가 잘못 나는 것 방지). 바꾸려면 설정에서 그때그때 변경
@@ -203,6 +232,7 @@ const TYPES = {
   C1: ['업무시간 내 결제', '업무시간(점심 포함) 내 활동은 인정되지 않습니다. 활동 시간을 확인해주세요.'],
   C2: ['회식성 지출 확인', '동호회 주제와 관련된 활동 내용과 사진을 함께 확인해주세요.'],
   C3: ['도서 주문내역 확인', '도서 구입 시 도서명이 포함된 주문내역과 매출전표를 함께 첨부해주세요.'],
+  C4: ['사용처 확인 (결제대행사·쇼핑몰)', '결제대행사(네이버파이낸셜·다날·카카오페이 등)만 보이면 실제 사용처를, 쇼핑몰 구매는 활동 관련 구매(단체복 등)인지 사유를 적어주세요. 개인 상품 구매는 인정되지 않습니다.'],
   F1: ['파일명 규칙 위반', '첨부파일명을 \'00월 동호회 첨부증빙_동호회명\' 형식으로 맞춰주세요.'],
   F2: ['비표준 파일 형식', '영수증은 PDF 또는 이미지(JPG·PNG) 파일로 첨부해주세요.'],
   N:  ['내용 미검사 (OCR 텍스트 없음)', ''],
@@ -212,7 +242,20 @@ const TYPES = {
 const STATUS_LABEL = {pass: '통과', check: '확인 필요', reject: '반려'};
 
 /* ---------- 상태 ---------- */
-const R = {files: [], receipt: [], people: []};   // 각 결과: {kind, group, target, status, reasons:[{level,type,msg}], info}
+const R = {files: [], receipt: [], people: [], notes: [], heads: {}};   // 각 결과: {kind, group, target, status, reasons:[{level,type,msg}], info}
+// 검토는 매월 21일~익월 1·2일에 나눠서 하므로, 활동 월별로 결과를 이 PC 브라우저에 쌓아둔다(같은 파일을 다시 넣으면 덮어씀)
+const RKEY = () => 'clubChecker.results.' + S.month;
+function loadResults() {
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem(RKEY()) || '{}'); } catch (e) { d = {}; }
+  R.files = d.files || []; R.receipt = d.receipt || []; R.people = d.people || []; R.notes = d.notes || []; R.heads = d.heads || {};
+}
+function saveResults() {
+  try { localStorage.setItem(RKEY(), JSON.stringify(R)); }
+  catch (e) { const w = $('#saveWarn'); if (w) w.textContent = '⚠ 브라우저 저장 공간이 가득 차 결과를 저장하지 못했습니다. 지난 달 결과를 지워주세요.'; }
+}
+const upsert = (list, item) => { const i = list.findIndex(x => x.target === item.target); if (i >= 0) list[i] = item; else list.push(item); };
+const clone = x => JSON.parse(JSON.stringify(x));
 
 /* ---------- 유틸 ---------- */
 const $ = s => document.querySelector(s);
@@ -255,7 +298,48 @@ function resultTable(list, showKind) {
       <td style="font-size:12px;color:var(--muted)">${r.info ? Object.entries(r.info).filter(([, v]) => v).map(([k, v]) => `${esc(k)}: ${esc(v)}`).join('<br>') : ''}</td></tr>`).join('') +
     '</tbody></table>';
 }
+/* 특이사항(첨부 문서 글·e-HR 본문)과 같은 파일의 다른 이미지를 보고 판정을 조정한다. 원래 판정(orig)은 그대로 두고 매번 다시 계산 */
+const LEAVE_RE = /반\s*반\s*차|반\s*차|연\s*차|휴\s*가|조\s*퇴|시\s*차|휴\s*무|대\s*휴/;
+const EXCLUDE_RE = /금액\s*(?:은|을|에서)?\s*(?:제외|빼고|뺐|뺌|미포함|차감)|청구\s*(?:제외|안\s*함|하지)|미\s*청구|(?:도서\s*)?구매\s*증빙\s*용|증빙\s*용(?:으로)?|참고\s*용|자비|자부담|개인\s*부담/;
+const CHANGE_RE = /용도\s*변경|사업자\s*용으로/;
+function applyContext() {
+  // 직접 입력한 동호회명은 띄어쓰기·꼬리표가 다를 수 있어 한쪽이 다른 쪽을 포함하면 같은 동호회로 본다(예: 경남4팀 ↔ 경남4팀_독서동호회)
+  const sq = t => String(t || '').replace(/[\s_\-()·.]/g, '').toLowerCase();
+  const same = (a, b) => { a = sq(a); b = sq(b); return a.length >= 2 && b.length >= 2 && (a === b || a.includes(b) || b.includes(a)); };
+  const notesOf = g => R.notes.filter(n => same(n.group, g)).map(n => n.text).join('\n');
+  const changedSrc = new Set(R.receipt.filter(r => r.changed).map(r => r.src));
+  for (const r of R.receipt) {
+    if (!r.orig) r.orig = clone(r.reasons);
+    const notes = notesOf(r.group);
+    const used = [];
+    r.reasons = clone(r.orig).map(x => {
+      if (x.type === 'E3' && x.level === 'reject' && (changedSrc.has(r.src) || CHANGE_RE.test(notes))) {
+        used.push('용도변경');
+        return {...x, level: 'check', msg: '통과 대상(더블체크): 소득공제 현금영수증이지만 홈택스 용도변경(지출증빙) 내역이 함께 있습니다. 금액·일자가 같은지 확인하세요.'};
+      }
+      if (x.type === 'C1' && /특이사항이 안 보입니다/.test(x.msg)) {
+        const m = notes.match(LEAVE_RE);
+        if (m) { used.push(m[0]); return {...x, msg: x.msg.replace(/ — .*$/, '') + ` — 특이사항(첨부 글·e-HR)에 '${m[0]}' 기재 확인됨. 내용이 맞는지 확인하세요.`}; }
+      }
+      return x;
+    });
+    // 현금성 결제 영수증인데 특이사항에 '증빙용·금액 제외'가 있으면 정산에서 뺀 참고 자료로 보고, 반려 사유를 모두 '확인 필요'로 낮춘다
+    const ex = r.orig.some(x => x.type === 'E1' && x.level === 'reject' && /현금성 결제/.test(x.msg)) && notes.match(EXCLUDE_RE);
+    r.excluded = !!ex;
+    if (ex) {
+      used.push(ex[0]);
+      r.reasons = r.reasons.map(x => x.level === 'reject' ? {...x, level: 'check', msg: x.msg + (x.type === 'E1' ? ` 단, 특이사항에 '${ex[0]}' 기재 — 정산 금액에서 뺐는지 확인하세요(뺐다면 재결제 요청 불필요).` : ' (정산 제외 참고자료)')} : x);
+    }
+    r.info = r.info || {};
+    if (used.length) r.info['특이사항 반영'] = [...new Set(used)].join(', '); else delete r.info['특이사항 반영'];
+    r.status = statusOf(r.reasons);
+  }
+}
 function renderAll() {
+  applyContext();
+  renderNotes();
+  $('#saveWarn').textContent = `${S.month} 활동 월 결과가 이 PC 브라우저에 쌓여 있습니다: 파일 ${R.files.length} · 영수증 ${R.receipt.length} · 특이사항 ${R.notes.length}. 매일 새로 들어온 파일만 넣으면 이어서 쌓이고, 같은 파일을 다시 넣으면 덮어씁니다.`;
+  saveResults();
   $('#fileResults').innerHTML = R.files.length ? resultTable(R.files) : '<div class="empty">아직 선택한 폴더가 없습니다.</div>';
   $('#receiptResults').innerHTML = R.receipt.length ? resultTable(R.receipt) : '<div class="empty">아직 검사한 영수증이 없습니다.</div>';
   $('#peopleResults').innerHTML = R.people.length ? resultTable(R.people) : '<div class="empty">아직 검사하지 않았습니다.</div>';
@@ -335,7 +419,8 @@ function checkReceipt(text) {
   info['결제일시'] = date ? ymd(date) + (tm != null ? ` ${pad(Math.floor(tm / 60))}:${pad(tm % 60)}` : '') : '';
 
   // 금액
-  const amt = one.match(/(합\s*계|결제\s*금액|승인\s*금액|총\s*액|받을\s*금액|합계\s*금액|판매\s*금액)\s*[:：]?\s*(?:₩|\\)?\s*([\d,]{3,})/);
+  const amtRe = lab => new RegExp('(' + lab + ')\\s*[:：]?\\s*(?:₩|\\\\)?\\s*([\\d,]{3,})');
+  const amt = one.match(amtRe('합\\s*계|총\\s*결\\s*제\\s*금\\s*액|결\\s*제\\s*금\\s*액|승\\s*인\\s*금\\s*액|이\\s*용\\s*금\\s*액|거\\s*래\\s*금\\s*액|총\\s*액|받을\\s*금액|판매\\s*금액')) || one.match(amtRe('금\\s*액'));
   info['금액'] = amt ? amt[2] + '원' : '';
   info['구분'] = isCash ? '현금영수증' : '카드';
 
@@ -391,7 +476,9 @@ function checkReceipt(text) {
       const ws = toMin(S.workStart), we = toMin(S.workEnd);
       const weekday = date.getDay() >= 1 && date.getDay() <= 5;
       const holiday = kw(S.holidays).includes(ymd(date));
-      if (weekday && !holiday && ws != null && we != null && tm >= ws && tm < we) {
+      // 온라인 도서 주문은 활동 시간이 아니라 주문 시간이라 업무시간 판정에서 뺀다
+      const online = findKw(kw(S.book)).length > 0 || /온\s*라\s*인|인\s*터\s*넷|주\s*문\s*번\s*호|배\s*송/.test(one);
+      if (weekday && !holiday && !online && ws != null && we != null && tm >= ws && tm < we) {
         const note = one.match(/반\s*반\s*차|반\s*차|연\s*차|휴\s*가|조\s*퇴|시\s*차|휴\s*무|대\s*휴/);
         add('check', 'C1', note
           ? `평일 업무시간(${S.workStart}~${S.workEnd}) 내 결제 — 특이사항 '${note[0]}' 기재 확인됨. 내용이 맞는지 확인하세요.`
@@ -399,6 +486,16 @@ function checkReceipt(text) {
       }
     }
   }
+
+  // 가맹점명이 결제대행사뿐이면 실제 사용처 확인 (예: 가맹점 네이버파이낸셜(주)). '결제대행사 정보' 칸에 따로 있는 건 괜찮다
+  const mName = flat.match(/(?:가\s*맹\s*점\s*명?|상\s*호\s*명?|판\s*매\s*자\s*상\s*호|사\s*용\s*처)\s*[:：]?\s*([^\n]{2,30})/);
+  if (mName) {
+    info['가맹점'] = mName[1].trim().slice(0, 25);
+    const pgHit = kw(S.pg).find(k => squash(mName[1]).includes(squash(k)));
+    if (pgHit) add('check', 'C4', `가맹점이 결제대행사(${pgHit})로만 보입니다. 실제 사용처(상호)를 적었는지 확인하세요.`);
+  }
+  const shop = findKw(kw(S.shop));
+  if (shop.length) add('check', 'C4', `쇼핑몰 결제(${shop.join(', ')})입니다. 개인 상품이 아닌 활동 관련 구매(단체복 등)인지 확인하세요.`);
 
   const alc = findKw(kw(S.alcohol));
   if (alc.length) add('check', 'C2', `회식성 지출 키워드: ${alc.join(', ')}`);
@@ -412,7 +509,9 @@ $('#rcRun').onclick = () => {
   const text = $('#rcText').value.trim();
   if (!text) return alert('영수증 텍스트를 붙여넣어 주세요.');
   const r = checkReceipt(text);
-  R.receipt.unshift({kind: '영수증', group: $('#rcGroup').value.trim(), target: $('#rcLabel').value.trim() || `영수증 #${R.receipt.length + 1}`, ...r});
+  const target = $('#rcLabel').value.trim() || `붙여넣은 영수증 #${R.receipt.length + 1}`;
+  R.receipt = R.receipt.filter(x => x.target !== target);
+  R.receipt.unshift({kind: '영수증', group: $('#rcGroup').value.trim(), target, src: target, changed: CHANGE_RE.test(text), ...r, orig: clone(r.reasons)});
   renderAll();
 };
 $('#rcClear').onclick = () => { R.receipt = []; renderAll(); };
@@ -420,6 +519,22 @@ $('#rcSample').onclick = () => {
   $('#rcGroup').value = '러닝';
   $('#rcLabel').value = '예시 - 소득공제 현금영수증';
   $('#rcText').value = `현금영수증\n상호: 한강러너스 카페\n사업자번호: 220-81-62517\n주소: 서울시 강남구 테헤란로 123\n거래일시: 2026-11-14 19:32:10\n승인번호: 12345678\n거래구분: 소득공제\n합계: 48,000원\n카카오페이머니 결제`;
+};
+
+function renderNotes() {
+  const el = $('#noteList'); if (!el) return;
+  el.innerHTML = R.notes.length ? `<table><thead><tr><th>동호회</th><th>출처</th><th>내용</th><th></th></tr></thead><tbody>` +
+    R.notes.map((n, i) => `<tr><td>${esc(n.group || '-')}</td><td>${esc(n.from)}<br><span style="font-size:11px;color:var(--muted)">${esc(n.target)}</span></td>
+      <td style="font-size:12px;white-space:pre-wrap">${esc(n.text.slice(0, 300))}${n.text.length > 300 ? '…' : ''}</td><td><button class="btn ghost" data-del="${i}" style="margin:0">삭제</button></td></tr>`).join('') + '</tbody></table>'
+    : '<div class="empty" style="padding:8px">아직 특이사항이 없습니다.</div>';
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { R.notes.splice(+b.dataset.del, 1); renderAll(); });
+}
+$('#ntAdd').onclick = () => {
+  const group = $('#ntGroup').value.trim(), text = $('#ntText').value.trim();
+  if (!group || !text) return alert('동호회명과 특이사항 내용을 넣어주세요.');
+  R.notes.push({group, target: `직접 입력 ${new Date().toLocaleString('ko-KR')}`, from: 'e-HR·직접 입력', text: text.slice(0, 3000)});
+  $('#ntText').value = '';
+  renderAll();
 };
 
 /* ---------- ① 파일 검사 ---------- */
@@ -456,17 +571,30 @@ $('#folderInput').onchange = $('#fileInput').onchange = async e => {
     const dot = f.name.lastIndexOf('.');
     const ext = dot > 0 ? f.name.slice(dot + 1).toLowerCase() : '';
     const base = dot > 0 ? f.name.slice(0, dot) : f.name;
-    const parsed = parseClubName(base);
-    const group = parsed ? parsed.group : folder;
+    // 이미지 추출기가 만든 파일(원본_01.jpg, 원본_01.txt, 원본_본문.txt)은 꼬리표를 떼고 동호회명을 찾는다. 추출기 폴더(동호회명/) 안이면 폴더명 우선
+    const derived = ext === 'txt' || txtBases.has(noExt(path));
+    const stem = derived ? base.replace(/_(\d{2,3}|본문)(\(\d+\))?$/, '') : base;
+    const parsed = parseClubName(stem);
+    const group = derived && folder ? folder : parsed ? parsed.group : folder;
+    const src = (parts.length > 1 ? parts.slice(0, -1).join('/') + '/' : '') + stem;
 
-    if (ext === 'txt') {          // OCR 결과 → 영수증 내용 검사
+    if (ext === 'txt') {
       let text;
       try { text = await readText(f); }
-      catch (err) { R.files.push({kind: '파일', group, target: path, status: 'check', reasons: [{level: 'check', type: 'X', msg: '파일을 읽지 못했습니다(권한·잠금 확인).'}]}); continue; }
-      const r = checkReceipt(text);
-      R.receipt.push({kind: '영수증', group, target: path, src: noExt(path).replace(/_\d{2,3}$/, ''), changed: /용도\s*변경|사업자\s*용으로/.test(text), ...r});
+      catch (err) { upsert(R.files, {kind: '파일', group, target: path, status: 'check', reasons: [{level: 'check', type: 'X', msg: '파일을 읽지 못했습니다(권한·잠금 확인).'}]}); continue; }
+      if (/_본문(\(\d+\))?$/.test(base)) {      // 문서 안의 글 → 특이사항. 글자로 된 영수증(PDF)이면 영수증 검사도
+        upsert(R.notes, {group, target: path, from: '첨부 문서 글', text: text.slice(0, 3000)});
+        if (/승\s*인/.test(text) && /카\s*드|사\s*업\s*자/.test(text) && /[\d,]{4,}\s*원/.test(text)) {
+          const r = checkReceipt(text);
+          upsert(R.receipt, {kind: '영수증', group, target: path + ' (글자로 된 영수증)', src, changed: CHANGE_RE.test(text), ...r, orig: clone(r.reasons)});
+        }
+        continue;
+      }
+      const r = checkReceipt(text);       // OCR 결과 → 영수증 내용 검사
+      upsert(R.receipt, {kind: '영수증', group, target: path, src, changed: CHANGE_RE.test(text), ...r, orig: clone(r.reasons)});
       continue;
     }
+    if (derived) continue;                // 추출 이미지 자체는 파일명 검사 대상이 아님(OCR 결과로 검사)
     const reasons = [];
     if (!parsed || !parsed.strict) reasons.push({level: 'check', type: 'F1', msg: `파일명이 규칙('00월 동호회 첨부증빙_동호회명')과 다릅니다: "${base}"` + (parsed ? ` → 동호회명을 '${parsed.group}'(으)로 추정` : '')});
     if (parsed && parsed.month != null && parsed.month !== mm) reasons.push({level: 'check', type: 'F1', msg: `파일명의 월(${parsed.month}월)이 활동 월(${mm}월)과 다릅니다.`});
@@ -474,15 +602,8 @@ $('#folderInput').onchange = $('#fileInput').onchange = async e => {
     if (!txtBases.has(noExt(path))) reasons.push({level: 'check', type: 'N', msg: OK_EXT.includes(ext)
       ? '영수증 내용은 검사하지 않았습니다. 같은 이름의 OCR 텍스트(.txt)를 함께 넣거나 ② 탭에 글자를 붙여넣어 검사하세요.'
       : '문서 안의 영수증은 검사하지 않았습니다. 이미지 추출기 → OCR 후 다시 검사하세요.'});
-    R.files.push({kind: '파일', group, target: path, status: statusOf(reasons), reasons, info: {크기: Math.round(f.size / 1024) + 'KB'}});
+    upsert(R.files, {kind: '파일', group, target: path, status: statusOf(reasons), reasons, info: {크기: Math.round(f.size / 1024) + 'KB'}});
   }
-  // 같은 원본 파일 안에 홈택스 용도변경 화면이 있으면, 소득공제 현금영수증은 반려 대신 더블체크로 낮춘다
-  const changedSrc = new Set(R.receipt.filter(r => r.changed).map(r => r.src));
-  R.receipt.forEach(r => {
-    if (!changedSrc.has(r.src)) return;
-    r.reasons.forEach(x => { if (x.type === 'E3' && x.level === 'reject') { x.level = 'check'; x.msg = '통과 대상(더블체크): 소득공제 현금영수증이지만 같은 파일에 홈택스 용도변경 화면이 있습니다. 금액·일자가 같은지 확인하세요.'; } });
-    r.status = statusOf(r.reasons);
-  });
   e.target.value = '';
   renderAll();
 };
@@ -518,7 +639,7 @@ $('#pRun').onclick = () => {
   })).filter(x => x.g);
   const groups = {};
   rows.forEach(x => (groups[x.g] = groups[x.g] || []).push(x));
-  R.people = [];
+  R.people = R.people.filter(x => !groups[x.group]);   // 이번에 입력한 동호회만 다시 계산
   for (const [g, list] of Object.entries(groups)) {
     list.sort((a, b) => a.r - b.r);
     const seen = new Set();
@@ -539,6 +660,8 @@ $('#pRun').onclick = () => {
         info: {'명단 인원': uniq.length ? uniq.length + '명' : '', '중복 인원': dup.length ? dup.length + '명' : '', '보고 인원': x.c != null ? x.c + '명' : ''}});
       uniq.forEach(n => seen.add(n));
     }
+    // 이번 달 활동 인원 = 회차 명단의 중복 제외 인원(명단이 없으면 보고 인원 − 중복 표기)
+    R.heads[g] = {...(R.heads[g] || {}), auto: seen.size || list.reduce((a, x) => a + (x.c || 0) - (x.dn || 0), 0)};
   }
   renderAll();
 };
@@ -569,6 +692,43 @@ function renderSummary() {
     Object.entries(byGroup).sort((a, b) => b[1].reject - a[1].reject).map(([g, v]) => `<tr><td>${esc(g)}</td><td class="num">${v.pass}</td><td class="num">${v.check}</td><td class="num">${v.reject}</td></tr>`).join('') +
     '</tbody></table>' : '<div class="empty">결과가 없습니다.</div>';
   $('#allResults').innerHTML = resultTable(all, true);
+  renderSupport();
+}
+const won = n => n.toLocaleString('ko-KR') + '원';
+function supportRows() {
+  const per = +String(S.perHead).replace(/[^\d]/g, '') || 20000;
+  const groups = [...new Set([...R.receipt.map(r => r.group), ...Object.keys(R.heads)].filter(Boolean))].sort();
+  return groups.map(g => {
+    const seen = new Set();
+    let ok = 0, bad = 0, unread = 0, n = 0;
+    for (const r of R.receipt.filter(x => x.group === g)) {
+      if (r.reasons.some(x => x.type === 'P') || r.excluded) continue;          // 영수증 아님 · 특이사항상 정산 제외
+      const a = +String(r.info?.['금액'] || '').replace(/[^\d]/g, '');
+      if (!a || a < 1000) { unread++; continue; }                   // 1,000원 미만은 OCR 오인식으로 보고 '못 읽음' 처리
+      const key = a + '|' + (r.info?.['결제일시'] || r.target);
+      if (seen.has(key)) continue;
+      seen.add(key); n++;
+      if (r.status === 'reject') bad += a; else ok += a;
+    }
+    const h = R.heads[g] || {};
+    const heads = h.manual != null && h.manual !== '' ? +h.manual : (h.auto || 0);
+    const cap = heads * per;
+    const support = heads ? Math.min(ok, cap) : null;
+    const note = !heads ? '활동 인원을 넣으세요' : ok < cap ? `한도 미달 → 실비 ${won(ok)} 지원` : ok > cap ? `한도 초과 ${won(ok - cap)}는 지원 불가` : '한도와 같음';
+    return {g, n, ok, bad, unread, heads, auto: h.auto, manual: h.manual, cap, support, note};
+  });
+}
+function renderSupport() {
+  const rows = supportRows();
+  $('#supportTable').innerHTML = rows.length ? `<table><thead><tr><th>동호회</th><th>영수증 수</th><th>인정 가능 합계</th><th>반려 영수증 금액</th><th>금액 못 읽음</th><th>활동 인원</th><th>지원 한도</th><th>예상 지원금</th><th>비고</th></tr></thead><tbody>` +
+    rows.map(x => `<tr><td>${esc(x.g)}</td><td class="num">${x.n}</td><td class="num">${won(x.ok)}</td><td class="num">${x.bad ? won(x.bad) : '-'}</td><td class="num">${x.unread ? x.unread + '건' : '-'}</td>
+      <td><input type="number" min="0" class="headIn" data-g="${esc(x.g)}" value="${x.manual ?? x.auto ?? ''}" style="width:70px" title="${x.auto != null ? '③ 인원 검사 기준 ' + x.auto + '명' : ''}">명</td>
+      <td class="num">${x.heads ? won(x.cap) : '-'}</td><td class="num"><b>${x.support != null ? won(x.support) : '-'}</b></td><td>${esc(x.note)}</td></tr>`).join('') + '</tbody></table>'
+    : '<div class="empty">영수증 검사 결과가 없습니다.</div>';
+  document.querySelectorAll('.headIn').forEach(inp => inp.onchange = () => {
+    const g = inp.dataset.g; R.heads[g] = {...(R.heads[g] || {}), manual: inp.value === '' ? null : +inp.value};
+    saveResults(); renderSupport();
+  });
 }
 $('#exportCsv').onclick = () => {
   const all = allResults();
@@ -588,7 +748,19 @@ $('#exportCsv').onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
-$('#clearAll').onclick = () => { if (confirm('모든 검사 결과를 지울까요?')) { R.files = []; R.receipt = []; R.people = []; renderAll(); renderSummary(); } };
+$('#exportSupport').onclick = () => {
+  const rows = supportRows();
+  if (!rows.length) return alert('내보낼 결과가 없습니다.');
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const lines = [['활동월', '동호회', '영수증 수', '인정 가능 합계', '반려 영수증 금액', '금액 못 읽음(건)', '활동 인원', '지원 한도', '예상 지원금', '비고'].map(q).join(',')]
+    .concat(rows.map(x => [S.month, x.g, x.n, x.ok, x.bad, x.unread, x.heads || '', x.heads ? x.cap : '', x.support ?? '', x.note].map(q).join(',')));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8'}));
+  a.download = `동호회_지원금계산_${S.month}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('#clearAll').onclick = () => { if (confirm(`${S.month} 활동 월의 검사 결과·특이사항·인원을 모두 지울까요?`)) { R.files = []; R.receipt = []; R.people = []; R.notes = []; R.heads = {}; renderAll(); renderSummary(); } };
 
 /* ---------- ⑤ 반려 안내문 ---------- */
 $('#msgBuild').onclick = () => {
@@ -632,17 +804,20 @@ function fallbackCopy(t, done) {
 }
 
 /* ---------- 설정 ---------- */
-const SMAP = {sMonth: 'month', sWorkStart: 'workStart', sWorkEnd: 'workEnd', sHq: 'hq', sHolidays: 'holidays', sPay: 'pay', sAlcohol: 'alcohol', sBook: 'book'};
+const SMAP = {sMonth: 'month', sWorkStart: 'workStart', sWorkEnd: 'workEnd', sHq: 'hq', sHolidays: 'holidays', sPay: 'pay', sAlcohol: 'alcohol', sBook: 'book', sPg: 'pg', sShop: 'shop', sPerHead: 'perHead'};
 function loadSettingsUI() { for (const [id, k] of Object.entries(SMAP)) document.getElementById(id).value = S[k]; }
 $('#sSave').onclick = () => {
   for (const [id, k] of Object.entries(SMAP)) S[k] = document.getElementById(id).value.trim() || DEFAULTS[k];
   const {month, ...keep} = S;
   localStorage.setItem(SKEY, JSON.stringify(keep));
+  loadResults(); renderAll();     // 활동 월을 바꾸면 그 달에 쌓인 결과를 불러온다
   $('#sSaved').textContent = '저장됨 ✓';
   setTimeout(() => $('#sSaved').textContent = '', 1500);
 };
 $('#sReset').onclick = () => { S = Object.assign({}, DEFAULTS); localStorage.removeItem(SKEY); loadSettingsUI(); };
 loadSettingsUI();
+loadResults();
+renderAll();
 </script>
 </body>
 </html>

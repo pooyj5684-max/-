@@ -58,13 +58,14 @@
 </head>
 <body>
 <header>
-  <h1>동호회 증빙 이미지 추출기 <small style="font-weight:400;color:#c4cbd2">담당자용 · v0.1</small></h1>
+  <h1>동호회 증빙 이미지 추출기 <small style="font-weight:400;color:#c4cbd2">담당자용 · v0.2</small></h1>
   <p>🔒 인터넷 연결 없이 이 PC 안에서만 동작합니다. 선택한 파일은 외부로 전송되지 않습니다(외부 통신 차단 설정 포함).</p>
 </header>
 <main>
   <div class="card">
     <h2>1. 증빙 파일 넣기</h2>
     <p class="hint">한글(HWP·HWPX), 파워포인트(PPT·PPTX), 워드(DOC·DOCX), PDF, 이미지(JPG·PNG 등) 안에 들어 있는 이미지를 꺼냅니다.<br>
+      문서에 적힌 글(예: "반차 사용", "도서구매 증빙용·금액 제외", "용도변경 내역")도 함께 꺼내 <code>원본파일명_본문.txt</code>로 저장합니다. 증빙 검사기가 이 글을 특이사항으로 읽습니다. (구형 PPT·DOC, 스캔 PDF는 글을 읽지 못합니다)<br>
       파일명이 <code>00월 동호회 첨부증빙_동호회명</code> 규칙을 따르면 동호회별 폴더로 자동 정리됩니다. 규칙이 다르면 상위 폴더 이름을 동호회명으로 사용합니다.</p>
     <div class="drop" id="drop">여기에 파일이나 폴더를 끌어다 놓으세요</div>
     <div class="row">
@@ -75,6 +76,7 @@
       <label>가로·세로 중 짧은 쪽이 <input type="number" id="minSide" value="200" min="0"> px 미만이면 제외 (로고·아이콘)</label>
       <label><input type="checkbox" id="dedup" checked> 같은 파일 안의 중복 이미지 제외</label>
       <label><input type="checkbox" id="pdfKeep" checked> 이미지가 없는 PDF는 원본 PDF 그대로 포함</label>
+      <label><input type="checkbox" id="bodyKeep" checked> 문서 안의 글(특이사항·금액 메모 등)도 저장 <code>_본문.txt</code></label>
     </div>
     <button class="btn ghost" id="reset">처음부터 다시</button>
     <div class="progress" id="progress"></div>
@@ -89,7 +91,7 @@
   <div class="card" id="saveCard" style="display:none">
     <h2>3. 확인하고 저장하기</h2>
     <p class="hint">체크된 이미지만 저장합니다. 영수증이 아닌 이미지는 체크를 해제하세요. 썸네일을 누르면 크게 볼 수 있습니다.<br>
-      저장 구조: <code>동호회명/원본파일명_01.jpg</code> + <code>추출목록.csv</code> → 이 폴더를 OCR에 넣고, OCR 결과(.txt)와 함께 <b>증빙 검사기</b>에서 폴더째 선택하면 됩니다.</p>
+      저장 구조: <code>동호회명/원본파일명_01.jpg</code> + <code>동호회명/원본파일명_본문.txt</code> + <code>추출목록.csv</code> → 이 폴더를 OCR에 넣고, OCR 결과(.txt)와 함께 <b>증빙 검사기</b>에서 폴더째 선택하면 됩니다.</p>
     <button class="btn" id="saveZip">ZIP으로 저장</button>
     <button class="btn ghost" id="saveDir" style="display:none">폴더에 바로 저장</button>
     <button class="btn ghost" id="checkAll">전체 선택</button>
@@ -104,6 +106,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BODY_SUFFIX = '_본문';
 const PREVIEW = new Set(['jpg', 'png', 'gif', 'bmp', 'webp']);
 
 /* ===== 상태 ===== */
@@ -385,7 +388,9 @@ async function fromZip(u8) {
     const type = sniff(data) || (en.name.match(/\.([a-z]+)$/i) || [])[1]?.toLowerCase().replace('jpeg', 'jpg');
     if (type && type !== 'zip' && type !== 'ole') out.push({type, data, inner: en.name});
   }
-  return {imgs: out};
+  let text = '';
+  try { text = await zipBodyText(z); } catch (e) { /* 글은 못 읽어도 이미지는 계속 */ }
+  return {imgs: out, text};
 }
 async function fromHwp(u8) {
   const cfb = readCFB(u8), out = [];
@@ -411,7 +416,9 @@ async function fromHwp(u8) {
     if (type === 'ole' || type === 'zip') continue;   // 문서 속 OLE 개체 등
     if (type) out.push({type, data, inner: s.path});
   }
-  return {imgs: out, note};
+  let text = '';
+  if (!note) { try { text = hwpBodyText(cfb, compressed); } catch (e) { /* 글은 못 읽어도 이미지는 계속 */ } }
+  return {imgs: out, note, text};
 }
 async function fromOle(u8) {           // PPT · DOC · XLS (구형 오피스)
   const cfb = readCFB(u8), out = [];
@@ -422,7 +429,284 @@ async function fromOle(u8) {           // PPT · DOC · XLS (구형 오피스)
   return {imgs: out};
 }
 async function fromPdf(u8) {
-  return {imgs: scanImages(u8).map(x => ({...x, inner: 'PDF 내 이미지'}))};
+  let text = '';
+  try { text = pdfText(u8); } catch (e) { /* 글자층이 없거나 읽을 수 없는 PDF */ }
+  return {imgs: scanImages(u8).map(x => ({...x, inner: 'PDF 내 이미지'})), text};
+}
+
+/* ===== 문서 안의 글 꺼내기 (특이사항·글자로 된 영수증 확인용) ===== */
+const TEXT_MAX = 20000;
+function xmlToText(xml, tTag, pTag) {
+  let out = '', inT = 0, m;
+  const re = /<(\/?)([\w:.-]+)[^>]*?(\/?)>|([^<]+)/g;
+  while ((m = re.exec(xml))) {
+    if (m[4] != null) { if (inT > 0) out += m[4]; continue; }
+    const [, close, name, self] = m;
+    if (name === tTag) { if (!self) inT = Math.max(0, inT + (close ? -1 : 1)); }
+    else if (close && name === pTag) out += '\n';
+    else if (/(^|:)(br|lineBreak)$/.test(name)) out += '\n';
+    else if (/(^|:)tab$/.test(name) && inT > 0) out += ' ';
+  }
+  return out.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16))).replace(/&amp;/g, '&');
+}
+const tidyText = s => s.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffd]/g, '').replace(/[ \t\u00a0\u2000-\u200b\u3000]+/g, ' ').split('\n').map(l => l.trim()).filter(Boolean).join('\n').slice(0, TEXT_MAX);
+
+// 한글(HWP5) 본문: BodyText/SectionN 안의 문단 글자 레코드(HWPTAG_PARA_TEXT = 67)
+function hwpBodyText(cfb, compressed) {
+  const secs = cfb.streams.filter(s => /^BodyText\/Section\d+$/.test(s.path))
+    .sort((a, b) => +a.path.match(/\d+$/)[0] - +b.path.match(/\d+$/)[0]);
+  const lines = [];
+  for (const s of secs) {
+    let d = cfb.read(s.entry);
+    if (compressed) { try { d = inflateRaw(d); } catch (e) { continue; } }
+    const dv = new DataView(d.buffer, d.byteOffset, d.byteLength);
+    for (let i = 0; i + 4 <= d.length;) {
+      const h = dv.getUint32(i, true); i += 4;
+      let size = h >>> 20;
+      if (size === 0xFFF) { if (i + 4 > d.length) break; size = dv.getUint32(i, true); i += 4; }
+      if ((h & 0x3FF) === 67) {
+        let t = '';
+        for (let j = i; j + 1 < i + size && j + 1 < d.length;) {
+          const c = d[j] | (d[j + 1] << 8);
+          if (c < 32) {
+            if (c === 10 || c === 13) t += '\n';
+            if (c === 9) t += ' ';
+            // 0·10·13·24~31은 글자 1칸, 나머지 제어문자(표·그림·탭 등)는 8칸
+            j += (c === 0 || c === 10 || c === 13 || c >= 24) ? 2 : 16;
+            continue;
+          }
+          t += String.fromCharCode(c); j += 2;
+        }
+        lines.push(t);
+      }
+      i += size;
+    }
+  }
+  return tidyText(lines.join('\n'));
+}
+
+// ZIP 계열(HWPX·PPTX·DOCX) 본문
+async function zipBodyText(z) {
+  const num = n => +(n.match(/(\d+)\.xml$/) || [0, 0])[1];
+  const pick = (re, t, p) => z.entries.filter(e => re.test(e.name)).sort((a, b) => num(a.name) - num(b.name)).map(e => ({e, t, p}));
+  const list = [...pick(/^Contents\/section\d+\.xml$/i, 'hp:t', 'hp:p'), ...pick(/^ppt\/slides\/slide\d+\.xml$/i, 'a:t', 'a:p'), ...pick(/^word\/document\.xml$/i, 'w:t', 'w:p')];
+  let out = '';
+  for (const {e, t, p} of list) {
+    try { out += xmlToText(new TextDecoder().decode(await z.read(e)), t, p) + '\n'; } catch (err) { /* 읽을 수 없는 부분은 건너뜀 */ }
+    if (out.length > TEXT_MAX) break;
+  }
+  return tidyText(out);
+}
+
+/* PDF 글자층: 한글 PDF 변환·앱 저장 PDF는 대부분 글자층이 있다(스캔본은 없음) */
+const PWS = new Set([0, 9, 10, 12, 13, 32]), PDL = new Set([40, 41, 60, 62, 91, 93, 123, 125, 47, 37]);
+function pdfLex(b, start = 0, end = b.length) {
+  let i = start;
+  const toks = [];
+  const str = a => String.fromCharCode(...a);
+  while (i < end) {
+    const c = b[i];
+    if (PWS.has(c)) { i++; continue; }
+    if (c === 37) { while (i < end && b[i] !== 10 && b[i] !== 13) i++; continue; }
+    if (c === 40) {                              // (문자열)
+      const out = []; let depth = 1; i++;
+      while (i < end && depth) {
+        let ch = b[i++];
+        if (ch === 92) {
+          const e = b[i++];
+          const map = {110: 10, 114: 13, 116: 9, 98: 8, 102: 12};
+          if (map[e] != null) out.push(map[e]);
+          else if (e >= 48 && e <= 55) { let v = e - 48; for (let k = 0; k < 2 && b[i] >= 48 && b[i] <= 55; k++) v = v * 8 + b[i++] - 48; out.push(v & 255); }
+          else if (e === 13) { if (b[i] === 10) i++; }
+          else if (e !== 10) out.push(e);
+          continue;
+        }
+        if (ch === 40) depth++;
+        else if (ch === 41 && !--depth) break;
+        out.push(ch);
+      }
+      toks.push({s: out}); continue;
+    }
+    if (c === 60 && b[i + 1] === 60) { toks.push('<<'); i += 2; continue; }
+    if (c === 62 && b[i + 1] === 62) { toks.push('>>'); i += 2; continue; }
+    if (c === 60) {                              // <16진수>
+      let h = ''; i++;
+      while (i < end && b[i] !== 62) { const ch = b[i++]; if (!PWS.has(ch)) h += String.fromCharCode(ch); }
+      i++;
+      if (h.length % 2) h += '0';
+      const out = [];
+      for (let k = 0; k < h.length; k += 2) out.push(parseInt(h.substr(k, 2), 16) || 0);
+      toks.push({s: out}); continue;
+    }
+    if (c === 91 || c === 93 || c === 123 || c === 125) { toks.push(String.fromCharCode(c)); i++; continue; }
+    if (c === 47) {
+      let j = i + 1; while (j < end && !PWS.has(b[j]) && !PDL.has(b[j])) j++;
+      toks.push({n: str(b.subarray(i + 1, j)).replace(/#([\da-f]{2})/gi, (_, x) => String.fromCharCode(parseInt(x, 16)))}); i = j; continue;
+    }
+    let j = i; while (j < end && !PWS.has(b[j]) && !PDL.has(b[j])) j++;
+    if (j === i) { i++; continue; }
+    const w = str(b.subarray(i, j));
+    toks.push(/^[+-]?(\d+\.?\d*|\.\d+)$/.test(w) ? +w : {k: w});
+    i = j;
+    if (w === 'ID') {                            // 인라인 이미지 데이터 건너뛰기
+      i++;
+      while (i < end - 2 && !(PWS.has(b[i]) && b[i + 1] === 69 && b[i + 2] === 73 && (i + 3 >= end || PWS.has(b[i + 3]))) ) i++;
+      i += 3;
+    }
+    if (w === 'stream') break;
+  }
+  return toks;
+}
+function pdfParse(toks) {                         // 토큰 → 값 (사전·배열·참조)
+  let p = 0;
+  const val = () => {
+    const t = toks[p++];
+    if (t === '<<') { const o = {}; while (p < toks.length && toks[p] !== '>>') { const k = toks[p++]; const v = val(); if (k && k.n != null) o[k.n] = v; } p++; return o; }
+    if (t === '[') { const a = []; while (p < toks.length && toks[p] !== ']') a.push(val()); p++; return a; }
+    if (typeof t === 'number' && typeof toks[p] === 'number' && toks[p + 1] && toks[p + 1].k === 'R') { p += 2; return {ref: t}; }
+    return t;
+  };
+  return {val, at: () => p, done: () => p >= toks.length, peek: () => toks[p]};
+}
+function pdfText(u8) {
+  const L = new TextDecoder('latin1').decode(u8);
+  const objs = new Map();
+  const re = /(\d+)\s+\d+\s+obj\b/g; let m;
+  while ((m = re.exec(L))) {
+    const s = m.index + m[0].length;
+    const e = L.indexOf('endobj', s);
+    if (e < 0) break;
+    const si = L.indexOf('stream', s);
+    const ent = {num: +m[1], b: u8, s, e};
+    if (si > 0 && si < e && !/end$/.test(L.slice(si - 3, si))) {
+      let ds = si + 6; if (u8[ds] === 13) ds++; if (u8[ds] === 10) ds++;
+      let de = L.indexOf('endstream', ds); if (de < 0 || de > e) de = e;
+      ent.ds = ds; ent.de = de; ent.e = si;
+    }
+    objs.set(+m[1], ent);
+    re.lastIndex = e;
+  }
+  const cache = new Map();
+  const obj = n => {
+    if (cache.has(n)) return cache.get(n);
+    const ent = objs.get(n); let v = null;
+    if (ent) { try { v = pdfParse(pdfLex(ent.b, ent.s, ent.e)).val(); } catch (err) { v = null; } }
+    cache.set(n, v); return v;
+  };
+  const R = v => { for (let g = 0; v && v.ref != null && g < 20; g++) v = obj(v.ref); return v; };
+  const streamOf = n => {
+    const ent = objs.get(n), d = R({ref: n});
+    if (!ent || ent.ds == null || !d) return null;
+    const raw = ent.b.subarray(ent.ds, ent.de);
+    const f = R(d.Filter), fl = (Array.isArray(f) ? f : [f]).filter(Boolean).map(x => x.n);
+    if (!fl.length) return raw;
+    if (fl.length === 1 && fl[0] === 'FlateDecode') { try { return inflateRaw(raw.subarray(2)); } catch (e) { return null; } }
+    return null;
+  };
+  // 압축 객체 묶음(ObjStm) 풀기
+  for (const [n, ent] of [...objs]) {
+    if (ent.ds == null) continue;
+    const d = obj(n);
+    if (!d || !d.Type || d.Type.n !== 'ObjStm') continue;
+    const data = streamOf(n); if (!data) continue;
+    const head = pdfLex(data, 0, Math.min(d.First, data.length)).filter(x => typeof x === 'number');
+    for (let k = 0; k + 1 < head.length; k += 2) {
+      const on = head[k], s = d.First + head[k + 1], e = k + 3 < head.length ? d.First + head[k + 3] : data.length;
+      if (!objs.has(on)) objs.set(on, {num: on, b: data, s, e});
+    }
+  }
+  if (/\/Encrypt\b/.test(L.slice(-4096)) || [...objs.keys()].some(n => { const o = obj(n); return o && o.Encrypt; })) return '';
+  // 페이지 순서대로
+  const pages = [];
+  const cat = [...objs.keys()].map(n => [n, obj(n)]).find(([, o]) => o && o.Type && o.Type.n === 'Catalog');
+  const walk = (node, inh, depth) => {
+    node = R(node); if (!node || depth > 30 || pages.length > 60) return;
+    const res = node.Resources || inh;
+    if (node.Kids) R(node.Kids).forEach(k => walk(k, res, depth + 1));
+    else pages.push({page: node, res});
+  };
+  if (cat) walk(cat[1].Pages, null, 0);
+  if (!pages.length) [...objs.keys()].sort((a, b) => a - b).forEach(n => { const o = obj(n); if (o && o.Type && o.Type.n === 'Page') pages.push({page: o, res: o.Resources}); });
+
+  const fontCache = new Map();
+  const loadFont = ref => {
+    const key = ref && ref.ref != null ? ref.ref : null;
+    if (key != null && fontCache.has(key)) return fontCache.get(key);
+    const fd = R(ref) || {};
+    const font = {two: fd.Subtype && fd.Subtype.n === 'Type0', map: null};
+    const tu = fd.ToUnicode && fd.ToUnicode.ref != null ? streamOf(fd.ToUnicode.ref) : null;
+    if (tu) {
+      const t = pdfLex(tu), map = new Map();
+      const hex = s => s.s.reduce((a, x) => a * 256 + x, 0);
+      const u16 = s => { let r = ''; for (let k = 0; k + 1 < s.s.length; k += 2) r += String.fromCharCode((s.s[k] << 8) | s.s[k + 1]); return r; };
+      for (let k = 0; k < t.length; k++) {
+        const w = t[k] && t[k].k;
+        if (w === 'begincodespacerange' && font.two && t[k + 1] && t[k + 1].s) font.two = t[k + 1].s.length === 2;
+        if (w === 'beginbfchar') for (k++; k + 1 < t.length && !(t[k].k === 'endbfchar'); k += 2) { if (t[k].s && t[k + 1].s) map.set(hex(t[k]), u16(t[k + 1])); }
+        if (w === 'beginbfrange') for (k++; k + 2 < t.length && !(t[k].k === 'endbfrange');) {
+          const lo = hex(t[k]), hi = hex(t[k + 1]);
+          if (t[k + 2] === '[') { let q = k + 3, c = lo; while (q < t.length && t[q] !== ']') { if (t[q].s) map.set(c++, u16(t[q])); q++; } k = q + 1; }
+          else { const base = t[k + 2].s || []; for (let c = lo; c <= hi && c - lo < 65536; c++) { const v = base.slice(); v[v.length - 1] += c - lo; map.set(c, u16({s: v})); } k += 3; }
+        }
+      }
+      font.map = map;
+    }
+    if (key != null) fontCache.set(key, font);
+    return font;
+  };
+  const decode = (font, bytes) => {
+    if (!font) return String.fromCharCode(...bytes);
+    if (font.map) {
+      let s = '';
+      if (font.two) for (let k = 0; k + 1 < bytes.length; k += 2) s += font.map.get((bytes[k] << 8) | bytes[k + 1]) ?? '';
+      else for (const x of bytes) s += font.map.get(x) ?? String.fromCharCode(x);
+      return s;
+    }
+    return font.two ? '' : new TextDecoder('windows-1252').decode(new Uint8Array(bytes));
+  };
+  let out = '';
+  const run = (data, res, depth) => {
+    if (!data || depth > 4 || out.length > TEXT_MAX) return;
+    res = R(res) || {};
+    const fonts = R(res.Font) || {}, xo = R(res.XObject) || {};
+    const ps = pdfParse(pdfLex(data));
+    const stack = [];
+    let font = null, lastY = null;
+    while (!ps.done()) {
+      const v = ps.val();
+      if (!(v && v.k)) { stack.push(v); if (stack.length > 64) stack.shift(); continue; }
+      const op = v.k, a = stack.splice(0);
+      if (op === 'Tf' && a[0] && a[0].n) font = loadFont(fonts[a[0].n]);
+      else if (op === 'Tj' || op === "'" || op === '"') { if (op !== 'Tj') out += '\n'; const s = a[a.length - 1]; if (s && s.s) out += decode(font, s.s); }
+      else if (op === 'TJ' && Array.isArray(a[0])) for (const x of a[0]) { if (x && x.s) out += decode(font, x.s); else if (typeof x === 'number' && x < -250) out += ' '; }
+      else if ((op === 'Td' || op === 'TD') && a[1]) out += '\n';
+      else if (op === 'T*') out += '\n';
+      else if (op === 'Tm') { if (lastY != null && a[5] !== lastY) out += '\n'; lastY = a[5]; }
+      else if (op === 'ET') out += ' ';
+      else if (op === 'Do' && a[0] && a[0].n && xo[a[0].n] && xo[a[0].n].ref != null) {
+        const x = R(xo[a[0].n]);
+        if (x && x.Subtype && x.Subtype.n === 'Form') { out += '\n'; run(streamOf(xo[a[0].n].ref), x.Resources || res, depth + 1); }
+      }
+    }
+  };
+  for (const {page, res} of pages) {
+    const c = R(page.Contents) == null ? [] : (Array.isArray(R(page.Contents)) ? R(page.Contents) : [page.Contents]);
+    const parts = c.map(x => x && x.ref != null ? streamOf(x.ref) : null).filter(Boolean);
+    const all = new Uint8Array(parts.reduce((s, x) => s + x.length + 1, 0));
+    let o = 0; for (const x of parts) { all.set(x, o); o += x.length; all[o++] = 10; }
+    run(all, res, 0);
+    out += '\n';
+    if (out.length > TEXT_MAX) break;
+  }
+  return tidyText(out);
+}
+
+// 양식 머리글(첨부증빙·소속·전산입력번호 등)만 있는 줄은 빼고, 남는 글이 있을 때만 의미 있는 본문으로 본다
+const FORM_LINE = /^(첨\s*부\s*증\s*빙|소\s*속|전\s*산\s*입\s*력\s*번?\s*호?|호|\(\s*\d*\s*\)\s*\/\s*\(\s*\d*\s*\)|\d+\s*\/\s*\d+|[▼▲▶■□]+)$/;
+const RECEIPT_TEXT = t => /승\s*인/.test(t) && /카\s*드|사\s*업\s*자/.test(t) && /[\d,]{4,}\s*원/.test(t);
+function cleanBody(t) {
+  return (t || '').split('\n').map(l => l.replace(/\(\s*\d*\s*\)\s*\/\s*\(\s*\d*\s*\)/g, ' ').replace(/전\s*산\s*입\s*력\s*번\s*호/g, ' ').replace(/\s+/g, ' ').trim()).filter(l => l && !FORM_LINE.test(l)).join('\n');
 }
 
 /* ===== 유틸 ===== */
@@ -481,6 +765,9 @@ async function processFile(f, relPath) {
     src.note = '파일 구조를 읽지 못했습니다(손상되었거나 다른 형식일 수 있음).'; src.level = 'bad'; return;
   }
   if (res.note) { src.note = res.note; src.level = 'warn'; }
+  src.text = cleanBody(res.text);
+  src.receiptText = RECEIPT_TEXT(src.text);
+  src.srcBase = safe(base);
 
   const minSide = +$('#minSide').value || 0, dedup = $('#dedup').checked;
   const seen = new Set();
@@ -502,12 +789,14 @@ async function processFile(f, relPath) {
     it.seq = ++k;
     items.push(it);
   }
-  if (src.kind === 'pdf' && res.imgs.length === 0 && $('#pdfKeep').checked) {
+  if (src.kind === 'pdf' && res.imgs.length === 0 && src.receiptText) {
+    src.note = '글자로 된 영수증 PDF입니다. OCR 없이 본문 글(_본문.txt)로 바로 검사합니다.';
+  } else if (src.kind === 'pdf' && res.imgs.length === 0 && $('#pdfKeep').checked) {
     items.push({id: nextId++, group, src: path, srcBase: safe(base), type: 'pdf', data: u8, w: 0, h: 0, url: '', keep: true, note: '이미지 없는 PDF(앱 매출전표 등) → 원본 그대로 OCR에 넣으세요', inner: '', seq: 0});
     src.note = src.note || '이미지가 없는 PDF라 원본을 그대로 포함했습니다.';
     src.level = 'warn';
   }
-  if (!res.imgs.length && src.kind !== 'pdf') { src.note = src.note || '이미지를 찾지 못했습니다. 영수증이 첨부되지 않았을 수 있습니다.'; src.level = 'bad'; }
+  if (!res.imgs.length && src.kind !== 'pdf' && !src.receiptText) { src.note = src.note || '이미지를 찾지 못했습니다. 영수증이 첨부되지 않았을 수 있습니다.'; src.level = 'bad'; }
 }
 
 /* ===== 파일 목록 처리 ===== */
@@ -553,11 +842,12 @@ function render() {
   $('#summaryCard').style.display = $('#saveCard').style.display = sources.length ? '' : 'none';
   sources.forEach(s => s.kept = items.filter(i => i.src === s.path && i.keep).length);
   const groups = [...new Set(items.map(i => i.group))];
-  $('#stats').innerHTML = [['처리한 파일', sources.length], ['찾은 이미지', items.length], ['저장할 이미지', kept], ['동호회', groups.length], ['문제 있는 파일', sources.filter(s => s.level === 'bad').length]]
+  $('#stats').innerHTML = [['처리한 파일', sources.length], ['찾은 이미지', items.length], ['저장할 이미지', kept], ['동호회', groups.length], ['본문 글 있는 파일', sources.filter(s => s.text).length], ['문제 있는 파일', sources.filter(s => s.level === 'bad').length]]
     .map(([l, v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
-  $('#srcTable').innerHTML = `<table><thead><tr><th>원본 파일</th><th>동호회</th><th>형식</th><th>찾은 이미지</th><th>저장</th><th>상태</th><th>메모</th></tr></thead><tbody>` +
+  $('#srcTable').innerHTML = `<table><thead><tr><th>원본 파일</th><th>동호회</th><th>형식</th><th>찾은 이미지</th><th>저장</th><th>상태</th><th>메모</th><th>본문 글</th></tr></thead><tbody>` +
     sources.map(s => `<tr><td>${esc(s.path)}</td><td>${esc(s.group)}</td><td>${esc(kindLabel[s.kind] || '-')}</td><td class="num">${s.found}</td><td class="num">${s.kept}</td>
-      <td><span class="badge b-${s.level}">${{ok: '정상', warn: '확인', bad: '문제'}[s.level]}</span></td><td>${esc(s.note)}</td></tr>`).join('') + '</tbody></table>';
+      <td><span class="badge b-${s.level}">${{ok: '정상', warn: '확인', bad: '문제'}[s.level]}</span></td><td>${esc(s.note)}</td>
+      <td title="${esc(s.text || '')}" style="max-width:260px;font-size:12px;color:var(--muted)">${s.text ? esc(s.text.replace(/\n/g, ' / ').slice(0, 70)) + (s.text.length > 70 ? '…' : '') : '-'}</td></tr>`).join('') + '</tbody></table>';
   $('#gallery').innerHTML = groups.map(g => {
     const srcs = [...new Set(items.filter(i => i.group === g).map(i => i.src))];
     return `<div class="group"><h3>📁 ${esc(g)}</h3>` + srcs.map(sp => `<div class="src">${esc(sp)}</div><div class="grid">` +
@@ -595,13 +885,20 @@ function outputFiles() {
     used.add(name);
     files.push({name, data: it.data, it});
   }
+  if ($('#bodyKeep').checked) for (const sc of sources.filter(x => x.text)) {
+    let name = `${sc.group}/${sc.srcBase}${BODY_SUFFIX}.txt`, n = 2;
+    while (used.has(name)) name = `${sc.group}/${sc.srcBase}${BODY_SUFFIX}(${n++}).txt`;
+    used.add(name);
+    files.push({name, data: new TextEncoder().encode('\ufeff' + sc.text), body: sc});
+  }
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const csv = [['동호회', '원본파일', '추출파일', '형식', '가로', '세로', '크기KB', '원본 내 위치', '메모'].map(q).join(',')]
-    .concat(files.map(f => [f.it.group, f.it.src, f.name, f.it.type, f.it.w || '', f.it.h || '', Math.round(f.it.data.length / 1024), f.it.inner, f.it.note].map(q).join(',')));
+    .concat(files.map(f => f.body ? [f.body.group, f.body.path, f.name, '본문 글', '', '', Math.max(1, Math.round(f.data.length / 1024)), '문서 안의 글', f.body.receiptText ? '글자로 된 영수증' : '특이사항·메모'].map(q).join(',') : [f.it.group, f.it.src, f.name, f.it.type, f.it.w || '', f.it.h || '', Math.round(f.it.data.length / 1024), f.it.inner, f.it.note].map(q).join(',')));
   files.push({name: '추출목록.csv', data: new TextEncoder().encode('﻿' + csv.join('\r\n'))});
   return files;
 }
 
+const saveCountMsg = files => `이미지 ${files.filter(f => f.it).length}개 + 본문 글 ${files.filter(f => f.body).length}개 + 추출목록.csv`;
 /* ===== ZIP 쓰기 (무압축, 한글 파일명 UTF-8) ===== */
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -633,21 +930,21 @@ function makeZip(files) {
 }
 $('#saveZip').onclick = () => {
   const files = outputFiles();
-  if (files.length <= 1) return alert('저장할 이미지가 없습니다.');
+  if (files.length <= 1) return alert('저장할 이미지·본문 글이 없습니다.');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(makeZip(files));
   const d = new Date(), p = n => String(n).padStart(2, '0');
   a.download = `동호회_증빙이미지_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.zip`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-  $('#saveMsg').textContent = `ZIP 저장: 이미지 ${files.length - 1}개 + 추출목록.csv`;
+  $('#saveMsg').textContent = `ZIP 저장: ${saveCountMsg(files)}`;
 };
 
 /* ===== 폴더에 바로 저장 (크롬·엣지) ===== */
 if ('showDirectoryPicker' in window) $('#saveDir').style.display = '';
 $('#saveDir').onclick = async () => {
   const files = outputFiles();
-  if (files.length <= 1) return alert('저장할 이미지가 없습니다.');
+  if (files.length <= 1) return alert('저장할 이미지·본문 글이 없습니다.');
   let dir;
   try { dir = await window.showDirectoryPicker({mode: 'readwrite'}); } catch (e) { return; }
   try {
@@ -658,7 +955,7 @@ $('#saveDir').onclick = async () => {
       const w = await (await h.getFileHandle(segs[segs.length - 1], {create: true})).createWritable();
       await w.write(f.data); await w.close();
     }
-    $('#saveMsg').textContent = `폴더 저장 완료: 이미지 ${files.length - 1}개 + 추출목록.csv`;
+    $('#saveMsg').textContent = `폴더 저장 완료: ${saveCountMsg(files)}`;
   } catch (e) { alert('폴더에 저장하지 못했습니다. ZIP으로 저장해 주세요.'); }
 };
 </script>
