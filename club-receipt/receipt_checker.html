@@ -202,6 +202,7 @@ const TYPES = {
   F1: ['파일명 규칙 위반', '첨부파일명을 \'00월 동호회 첨부증빙_동호회명\' 형식으로 맞춰주세요.'],
   F2: ['비표준 파일 형식', '영수증은 PDF 또는 이미지(JPG·PNG) 파일로 첨부해주세요.'],
   N:  ['내용 미검사 (OCR 텍스트 없음)', ''],
+  P:  ['영수증 아님 (활동사진 등)', ''],
   X:  ['기타', '']
 };
 const STATUS_LABEL = {pass: '통과', check: '확인 필요', reject: '반려'};
@@ -273,9 +274,13 @@ function checkReceipt(text) {
     .replace(/\(?\s*도서\s*소득\s*공제\s*용\s*\)?/g, ' ')
     .replace(/[^.。]*?(현금\s*영수증|매출\s*전표)[^.。]*?(필요하실|사용\s*하실\s*수\s*없|사용\s*할\s*수\s*있)[^.。]*/g, ' ')
     .replace(/현금\s*영수증\s*문의\s*[\d\-]*/g, ' ');
-  const isCash = /현금\s*영수증|지출\s*증빙|소득\s*공제|현금\s*\(/.test(core);
+  // '소득공제'만으로는 현금영수증으로 보지 않는다(도서 소득공제용 카드전표·도서 목록의 소득공제 표시 등)
+  const isCash = /현\s*금\s*영\s*수\s*증|지\s*출\s*증\s*빙|현\s*금\s*\(/.test(core) || (/소득\s*공제/.test(core) && /현\s*금/.test(core));
   const isCorp = /법인\s*카드|법인\s*\(|기업\s*카드/.test(core);
-  const hasApproval = /승인\s*(번호|No\.?|NO)|승인\s*[:：]\s*\d/.test(one);
+  // OCR 오타(슴인·숭인 등)와 글자 사이 공백 허용
+  const hasApproval = /[승슴숭송]\s*인\s*(번\s*호|No\.?|NO)|[승슴숭송]\s*인\s*[:：]\s*\d|approval\s*no/i.test(one);
+  // 카드사 앱의 '이용내역' 화면(원칙상 불인정, 매출전표 필요)
+  const appScreen = /상세\s*이용\s*내역|이용\s*내역|결제\s*내역|거래\s*내역|가맹점\s*상세|금액\s*상세|메모를\s*남겨|메모할\s*수|변경\s*하기/.test(one) && !/매\s*출\s*전\s*표|카드\s*영\s*수\s*증|신용\s*승인\s*정보/.test(one);
   const orderOnly = notStmt || /(주문|이용|결제|구매)\s*(내역|상세)|주문\s*영수증|거래\s*명세|내\s*역\s*서|송금\s*확인|이체\s*확인/.test(one);
 
   // 사업자번호
@@ -290,14 +295,27 @@ function checkReceipt(text) {
   info['사업자번호'] = bizs.join(', ');
 
   // 카드번호
-  const card = one.match(/(?<!\d)\d{4}[-\s]?[\d*xX#]{2,4}[-\s]?[\d*xX#]{4}[-\s]?[\d*xX#]{3,4}(?![\d*])/);
+  const card = one.match(/(?<!\d)\d{4}[-\s]?[\d*xX#%•·●]{2,4}[-\s]?[\d*xX#%•·●]{4}[-\s]?[\d*xX#%•·●]{3,4}(?![\d*])/)
+    || one.match(/(?<!\d)\d{4}-[0-9A-Za-z*%•·●]{2,4}-[0-9A-Za-z*%•·●]{3,4}-[0-9A-Za-z*%•·●]{3,4}/);
   info['카드번호'] = card ? card[0] : '';
 
   // 일시
-  let date = null, dIdx = -1;
-  let m = one.match(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/);
-  if (m) { date = new Date(+m[1], +m[2] - 1, +m[3]); dIdx = m.index + m[0].length; }
-  else if ((m = one.match(/(?<![\d.])(\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})(?!\d)/))) { date = new Date(2000 + +m[1], +m[2] - 1, +m[3]); dIdx = m.index + m[0].length; }
+  let date = null, dIdx = -1, issueOnly = false;
+  let m;
+  {
+    // 날짜 후보를 모두 모아 ① 말이 되는 날짜만 남기고(OCR 오독 2090년 등 제외) ② 발급일·출력일보다
+    // '거래·결제·승인·이용' 일시 라벨 옆 날짜를 ③ 그다음 활동 월 안의 날짜를 우선한다
+    const [ay, am] = S.month.split('-').map(Number);
+    const cands = [];
+    for (const x of one.matchAll(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/g)) cands.push({y: +x[1], mo: +x[2], d: +x[3], i: x.index, e: x.index + x[0].length});
+    for (const x of one.matchAll(/(?<![\d.\-])(\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})(?![\d\-])/g)) cands.push({y: 2000 + +x[1], mo: +x[2], d: +x[3], i: x.index, e: x.index + x[0].length});
+    const ok = cands.filter(c => Math.abs(c.y - ay) <= 1 && c.mo >= 1 && c.mo <= 12 && c.d >= 1 && c.d <= 31);
+    const score = c => (/(거래|결제|승인|이용|매출|구매)\s*(일시|일자|일|시간|시각)?\s*[:：\]]?\s*$/.test(one.slice(Math.max(0, c.i - 14), c.i)) ? 2 : 0)
+      - (/(발급|출력|발행|인쇄|조회)\s*(일시|일자|일)?\s*[:：]?\s*$/.test(one.slice(Math.max(0, c.i - 12), c.i)) ? 3 : 0)
+      + (c.y === ay && c.mo === am ? 1 : 0);
+    const best = ok.sort((a, b) => score(b) - score(a) || a.i - b.i)[0];
+    if (best) { date = new Date(best.y, best.mo - 1, best.d); dIdx = best.e; issueOnly = score(best) < 0; }
+  }
   let tm = null;
   const timeRe = /(오전|오후|AM|PM)?\s*(\d{1,2}):(\d{2})(?::\d{2})?/i;
   const tMatch = (dIdx >= 0 ? timeRe.exec(one.slice(dIdx)) : null) || timeRe.exec(one);
@@ -317,28 +335,42 @@ function checkReceipt(text) {
   info['금액'] = amt ? amt[2] + '원' : '';
   info['구분'] = isCash ? '현금영수증' : '카드';
 
+  /* 영수증이 아닌 이미지(활동사진·명부 등)는 판정하지 않는다 */
+  const signals = [/승\s*인/, /카\s*드/, /사\s*업\s*자/, /가\s*맹\s*점/, /합\s*계|결\s*제\s*금\s*액|이\s*용\s*금\s*액|승\s*인\s*금\s*액|금\s*액/, /현\s*금\s*영\s*수\s*증|매\s*출\s*전\s*표|영\s*수\s*증/, /부\s*가\s*세/, /[\d,]{4,}\s*원/, /내\s*역\s*서|명\s*세|주\s*문|거\s*래\s*(일|일시|금액|구분)/]
+    .filter(re => re.test(one)).length;
+  if (signals < 2) return {status: 'check', reasons: [{level: 'check', type: 'P', msg: '영수증 글자가 거의 없습니다(활동사진·명부 등). 영수증이라면 원본 화질을 확인하세요.'}], info};
+
   /* 규칙 */
   if (isCorp) add('reject', 'R3', '법인카드 결제로 보입니다.');
 
   if (notStmt) add('reject', 'R1', "'거래확인증'·거래명세표 등 증빙으로 쓸 수 없다고 적힌 자료입니다. 카드 매출전표 또는 지출증빙 현금영수증이 필요합니다.");
   else if (!hasApproval) {
+    // 글자는 못 읽었지만 승인번호로 보이는 8~9자리 숫자가 '번호' 옆에 있으면 확인 필요로 낮춘다
+    const guess = flat.split('\n').map(l => l.match(/번\s*호.*?(?<![\d-])(\d{8,9})(?![\d-])/)).find(m => m && !/사업자|가맹|전화|주문|일련|카드|등록|단말|확인|발급/.test(m.input));
     if (orderOnly) add('reject', 'R1', '주문·이용내역, 내역서 등 매출전표가 아닌 자료로 보입니다.');
+    else if (guess) add('check', 'E2', `'승인번호' 글자를 읽지 못했습니다. ${guess[1]}이(가) 승인번호인지 확인하세요(OCR 확인).`);
     else add('reject', 'E2', '승인번호가 보이지 않습니다.');
-  }
+  } else if (appScreen) add('check', 'R1', '카드사·간편결제 앱의 이용내역 화면입니다. 원칙은 매출전표(가맹점 사업자정보 포함)입니다.');
 
   const pay = findKw(kw(S.pay));
   if (pay.length && !isCash) add('reject', 'E1', `현금성 결제(${pay.join(', ')}) 후 현금영수증이 없습니다.`);
 
   if (isCash) {
-    if (/소득\s*공제/.test(one)) add('reject', 'E3', '개인 소득공제용으로 발급된 현금영수증입니다.');
+    if (/용도\s*변경|사업자\s*용으로/.test(core)) add('check', 'E3', '홈택스 용도변경(소득공제→지출증빙) 화면이 있습니다. 변경 완료됐는지 확인하세요.');
+    else if (/소득\s*공제/.test(core)) add('reject', 'E3', '개인 소득공제용으로 발급된 현금영수증입니다.');
     else if (!/지출\s*증빙/.test(one)) add('check', 'E3', "현금영수증 용도('지출증빙')가 확인되지 않습니다.");
     if (!hqList.length) add('check', 'E1', '설정에 본사 사업자번호가 없어 발급 대상을 확인하지 못했습니다.');
     else if (!bizs.some(isHq)) add('reject', 'E1', '본사 사업자번호로 발급된 현금영수증이 아닙니다.');
   } else {
-    const partial = one.match(/본인\s*\d{3,4}\s*\*|카드\s*\(\s*\d{4}\s*\)|\(\s*\*\s*\d{3,4}\s*\)/);
-    if (card || /카드\s*번호/.test(one)) { /* ok */ }
-    else if (partial) add('check', 'E2', `카드번호가 일부(${partial[0].trim()})만 보입니다. 인정 여부를 확인하세요.`);
-    else add('reject', 'E2', '카드정보(카드번호)가 보이지 않습니다.');
+    const partial = one.match(/(?:본인|가족|처음|카드)\s*\d{3,4}\s*\*|카드\s*\(\s*\d{4}\s*\)|\(\s*\*\s*\d{3,4}\s*\)|\*{4}[-\s]?\*{4}[-\s]?\*{4}[-\s]?[\d*]{4}/);
+    // 카드번호 일부만 보여도(예: 본인 717*, 모임 체크카드 (0350)) 카드 결제로 인정
+    if (!card && !/카드\s*번호/.test(one)) {
+      // 카드 이름만 있어도(결제 카드 네이버 현대카드, 카드종류 KB국민카드 등) 카드 결제로 인정
+      const named = one.match(/(?:결제|이용)\s*카드\s*[:：]?\s*([^\s:：][^\n]{0,20})|카드\s*(?:종류|명|사)\s*[:：\]]?\s*([가-힣A-Za-z][^\n]{0,15})|([가-힣A-Za-z]{2,}(?:체크|신용)?카드)/);
+      if (partial) info['카드번호'] = partial[0].trim();
+      else if (named) info['카드번호'] = '번호 없음 · ' + (named[1] || named[2] || named[3]).trim().slice(0, 20);
+      else add('reject', 'E2', '카드정보(카드번호)가 보이지 않습니다.');
+    }
   }
 
   if (!merchantBiz.length) add('reject', 'E2', '가맹점 사업자번호가 보이지 않습니다.');
@@ -348,14 +380,19 @@ function checkReceipt(text) {
   if (!date) add('reject', 'E2', '결제 일자가 보이지 않습니다.');
   else {
     const [yy, mm] = S.month.split('-').map(Number);
-    if (date.getFullYear() !== yy || date.getMonth() + 1 !== mm) add('reject', 'R2', `결제일 ${ymd(date)}이(가) 활동 월(${S.month}) 밖입니다.`);
+    if (issueOnly) add('check', 'E2', `발급·출력일(${ymd(date)})만 보이고 결제일이 안 보입니다. 결제일을 확인하세요.`);
+    else if (date.getFullYear() !== yy || date.getMonth() + 1 !== mm) add('reject', 'R2', `결제일 ${ymd(date)}이(가) 활동 월(${S.month}) 밖입니다.`);
     if (tm == null) add('check', 'E2', '결제 시간이 보이지 않습니다.');
     else {
       const ws = toMin(S.workStart), we = toMin(S.workEnd);
       const weekday = date.getDay() >= 1 && date.getDay() <= 5;
       const holiday = kw(S.holidays).includes(ymd(date));
-      if (weekday && !holiday && ws != null && we != null && tm >= ws && tm < we)
-        add('check', 'C1', `평일 업무시간(${S.workStart}~${S.workEnd}) 내 결제입니다.`);
+      if (weekday && !holiday && ws != null && we != null && tm >= ws && tm < we) {
+        const note = one.match(/반\s*반\s*차|반\s*차|연\s*차|휴\s*가|조\s*퇴|시\s*차|휴\s*무|대\s*휴/);
+        add('check', 'C1', note
+          ? `평일 업무시간(${S.workStart}~${S.workEnd}) 내 결제 — 특이사항 '${note[0]}' 기재 확인됨. 내용이 맞는지 확인하세요.`
+          : `평일 업무시간(${S.workStart}~${S.workEnd}) 내 결제 — 반차·연차 등 특이사항이 안 보입니다. 동호회에 연락해 확인하세요(사유 없으면 반려).`);
+      }
     }
   }
 
@@ -397,10 +434,11 @@ function parseClubName(base) {
   if (s) return {month: +s[1], group: s[2], strict: true};
   if (!/동호회|첨부\s*증빙/.test(base)) return null;
   const mm = base.match(/(\d{1,2})\s*월/);
-  const skip = /^(\d{2}\s*[.년]?\s*)?\d{1,2}\s*월$|^\d{2}\s*년$|^동호회$|^첨부\s*증빙(\(영수증\))?$|^양식(\(영수증부착)?$|^必\)?$|^\(?영수증\d*\)?$|^영수증부착$|^인원$|^명부$|^활동(결과)?보고서$|^결과보고서$|^\d+$|^$/;
-  const tok = base.replace(/\(\s*\d{2}\s*[.년]\s*\d{1,2}\s*월\s*\)/g, '_').split(/[_\s]+/).map(t => t.trim()).filter(t => !skip.test(t));
+  const skip = /^(\d{2}\s*[.년]?\s*)?\d{1,2}\s*월$|^\(?\d{1,2}\s*월\)?$|^\d{2}\s*년(\s*\d{1,2}\s*월)?$|^동호회$|^(첨부|지출|비용첨부)?\s*증빙(\(영수증\))?$|^양식(\(영수증부착)?$|^必\)?$|^\(?영수증\d*\)?$|^영수증(부착|첨부증빙)$|^활동$|^인원$|^명부$|^활동(결과)?보고서$|^결과보고서$|^\d+[.)]?$|^-$|^\d{2}\.\d{1,2}\.\d{1,2}$|^$/;
+  const tok = base.replace(/\(\s*\d{2}\s*[.년]\s*\d{1,2}\s*월\s*\)/g, '_').replace(/\(\s*\d{1,2}\s*월\s*\)/g, '').split(/[_\s]+/).map(t => t.trim()).filter(t => !skip.test(t));
   if (!tok.length) return null;
-  return {month: mm ? +mm[1] : null, group: tok[0], strict: false};
+  // 이름에 '_'가 들어간 동호회(광수의_한_페이지)도 있어 남은 토큰을 이어 붙인다. 규칙 밖 이름이라 F1로 따로 표시됨
+  return {month: mm ? +mm[1] : null, group: tok.join('_'), strict: false};
 }
 $('#folderInput').onchange = $('#fileInput').onchange = async e => {
   const files = [...e.target.files].filter(f => !f.name.startsWith('.') && !f.name.startsWith('~$'));
@@ -548,7 +586,7 @@ $('#msgBuild').onclick = () => {
   const [, mm] = S.month.split('-').map(Number);
   const byGroup = {};
   allResults().forEach(r => r.reasons.forEach(x => {
-    if (x.type !== 'N' && (x.level === 'reject' || inclCheck)) (byGroup[r.group || '(미지정)'] = byGroup[r.group || '(미지정)'] || []).push({...x, target: r.target});
+    if (x.type !== 'N' && x.type !== 'P' && (x.level === 'reject' || inclCheck)) (byGroup[r.group || '(미지정)'] = byGroup[r.group || '(미지정)'] || []).push({...x, target: r.target});
   }));
   const groups = Object.entries(byGroup);
   if (!groups.length) { $('#messages').innerHTML = '<div class="card empty">안내할 항목이 없습니다.</div>'; return; }
