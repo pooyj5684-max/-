@@ -455,7 +455,7 @@ function checkReceipt(text) {
     // 카드번호 일부만 보여도(예: 본인 717*, 모임 체크카드 (0350)) 카드 결제로 인정
     if (!card && !/카드\s*번호/.test(one)) {
       // 카드 이름만 있어도(결제 카드 네이버 현대카드, 카드종류 KB국민카드 등) 카드 결제로 인정
-      const named = one.match(/(?:결제|이용)\s*카드\s*[:：]?\s*([^\s:：][^\n]{0,20})|카드\s*(?:종류|명|사)\s*[:：\]]?\s*([가-힣A-Za-z][^\n]{0,15})|([가-힣A-Za-z]{2,}(?:체크|신용)?카드)/);
+      const named = one.match(/(?:결제|이용)\s*카드\s*[:：]?\s*([^\s:：][^\n]{0,20})|카드\s*(?:종류|명|사(?!\s*용))\s*[:：\]]?\s*([가-힣A-Za-z][^\n]{0,15})|([가-힣A-Za-z]{2,}(?:체크|신용)?카드)/);
       if (partial) info['카드번호'] = partial[0].trim();
       else if (named) info['카드번호'] = '번호 없음 · ' + (named[1] || named[2] || named[3]).trim().slice(0, 20);
       else add('reject', 'E2', '카드정보(카드번호)가 보이지 않습니다.');
@@ -488,7 +488,9 @@ function checkReceipt(text) {
   }
 
   // 가맹점명이 결제대행사뿐이면 실제 사용처 확인 (예: 가맹점 네이버파이낸셜(주)). '결제대행사 정보' 칸에 따로 있는 건 괜찮다
-  const mName = flat.match(/(?:가\s*맹\s*점\s*명?|상\s*호\s*명?|판\s*매\s*자\s*상\s*호|사\s*용\s*처)\s*[:：]?\s*([^\n]{2,30})/);
+  // '가맹점 정보'·'가맹점 주문번호' 같은 제목·다른 칸은 건너뛰고 실제 상호를 찾는다
+  const mName = [...flat.matchAll(/(?:가\s*맹\s*점\s*명?|상\s*호\s*명?|판\s*매\s*자\s*상\s*호|사\s*용\s*처)\s*[:：]?\s*([^\n]{2,30})/g)]
+    .find(m => !/^\s*(정\s*보|상\s*세|주\s*문|번\s*호|대\s*표|주\s*소|전\s*화|사\s*업\s*자|연\s*락|의|에|을|를|은|는|명\s*$)/.test(m[1]));
   if (mName) {
     info['가맹점'] = mName[1].trim().slice(0, 25);
     const pgHit = kw(S.pg).find(k => squash(mName[1]).includes(squash(k)));
@@ -551,6 +553,9 @@ async function readText(f) {
 function parseClubName(base) {
   const s = base.match(/^\s*(\d{1,2})\s*월\s*동호회\s*첨부\s*증빙\s*_\s*(.+?)\s*$/);
   if (s) return {month: +s[1], group: s[2], strict: true};
+  // '지출증빙(뛰어올라)'처럼 괄호 안에 동호회명을 쓴 경우
+  const inParen = base.match(/(?:첨부|지출|비용)?\s*(?:증빙|영수증)\s*\(([^()]{2,30})\)/);
+  if (inParen && !/영수증|부착|必|\d+\s*월/.test(inParen[1])) return {month: (base.match(/(\d{1,2})\s*월/) || [])[1] ? +base.match(/(\d{1,2})\s*월/)[1] : null, group: inParen[1].trim(), strict: false};
   if (!/동호회|첨부\s*증빙/.test(base)) return null;
   const mm = base.match(/(\d{1,2})\s*월/);
   const skip = /^(\d{2}\s*[.년]?\s*)?\d{1,2}\s*월$|^\(?\d{1,2}\s*월\)?$|^\d{2}\s*년(\s*\d{1,2}\s*월)?$|^동호회$|^(첨부|지출|비용첨부)?\s*증빙(\(영수증\))?$|^양식(\(영수증부착)?$|^必\)?$|^\(?영수증\d*\)?$|^영수증(부착|첨부증빙)$|^활동$|^인원$|^명부$|^활동(결과)?보고서$|^결과보고서$|^\d+[.)]?$|^-$|^\d{2}\.\d{1,2}\.\d{1,2}$|^$/;

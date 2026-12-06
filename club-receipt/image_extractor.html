@@ -715,6 +715,9 @@ function cleanBody(t) {
 function parseClubName(base) {
   const s = base.match(/^\s*(\d{1,2})\s*월\s*동호회\s*첨부\s*증빙\s*_\s*(.+?)\s*$/);
   if (s) return {month: +s[1], group: s[2], strict: true};
+  // '지출증빙(뛰어올라)'처럼 괄호 안에 동호회명을 쓴 경우
+  const inParen = base.match(/(?:첨부|지출|비용)?\s*(?:증빙|영수증)\s*\(([^()]{2,30})\)/);
+  if (inParen && !/영수증|부착|必|\d+\s*월/.test(inParen[1])) return {month: (base.match(/(\d{1,2})\s*월/) || [])[1] ? +base.match(/(\d{1,2})\s*월/)[1] : null, group: inParen[1].trim(), strict: false};
   if (!/동호회|첨부\s*증빙/.test(base)) return null;
   const mm = base.match(/(\d{1,2})\s*월/);
   const skip = /^(\d{2}\s*[.년]?\s*)?\d{1,2}\s*월$|^\(?\d{1,2}\s*월\)?$|^\d{2}\s*년(\s*\d{1,2}\s*월)?$|^동호회$|^(첨부|지출|비용첨부)?\s*증빙(\(영수증\))?$|^양식(\(영수증부착)?$|^必\)?$|^\(?영수증\d*\)?$|^영수증(부착|첨부증빙)$|^활동$|^인원$|^명부$|^활동(결과)?보고서$|^결과보고서$|^\d+[.)]?$|^-$|^\d{2}\.\d{1,2}\.\d{1,2}$|^$/;
