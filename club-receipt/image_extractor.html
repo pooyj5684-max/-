@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- 외부 통신 전면 차단: 이 파일은 PC 안에서만 동작하며 어떤 데이터도 밖으로 보내지 않습니다 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:;">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동호회 증빙 이미지 추출기 (담당자용)</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--line:#e3e6ea;--text:#1d2329;--muted:#66707a;--accent:#2f5bd3;
+        --ok:#1f8a4c;--okbg:#e6f4ec;--warn:#9a6700;--warnbg:#fff4d6;--bad:#c0322b;--badbg:#fde8e7;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+  header{background:#1d2329;color:#fff;padding:16px 24px}
+  header h1{margin:0;font-size:18px}
+  header p{margin:4px 0 0;color:#c4cbd2;font-size:12px}
+  main{padding:20px 24px;max-width:1200px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+  .card h2{margin:0 0 8px;font-size:15px}
+  .hint{color:var(--muted);font-size:12px;margin:4px 0 10px}
+  label.blk{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+  .drop{border:2px dashed #c9cfd6;border-radius:8px;padding:22px;text-align:center;color:var(--muted);background:#fafbfc}
+  .drop.over{border-color:var(--accent);background:#eef3ff;color:var(--accent)}
+  .row{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .row label{font-size:13px}
+  input[type=number]{width:80px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;font:inherit}
+  .btn{display:inline-block;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer;margin:8px 6px 0 0}
+  .btn.ghost{background:#fff;color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+  th{background:#fafbfc;color:var(--muted);font-weight:600;white-space:nowrap}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap}
+  .b-ok{background:var(--okbg);color:var(--ok)} .b-warn{background:var(--warnbg);color:var(--warn)} .b-bad{background:var(--badbg);color:var(--bad)}
+  .group{margin-top:18px}
+  .group h3{font-size:14px;margin:0 0 6px}
+  .src{font-size:12px;color:var(--muted);margin:10px 0 6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .tile{border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;position:relative}
+  .tile.off{opacity:.4}
+  .tile .ph{height:150px;display:flex;align-items:center;justify-content:center;background:#f0f2f4;cursor:zoom-in}
+  .tile img{max-width:100%;max-height:150px;display:block}
+  .tile .noprev{font-size:12px;color:var(--muted);padding:8px;text-align:center}
+  .tile .meta{padding:6px 8px;font-size:11px;color:var(--muted);word-break:break-all}
+  .tile .meta b{color:var(--text);font-weight:600}
+  .tile input{position:absolute;top:6px;left:6px;width:18px;height:18px}
+  .tile .flag{position:absolute;top:6px;right:6px}
+  .progress{font-size:13px;color:var(--muted);margin-top:8px;min-height:20px}
+  .viewer{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:10;cursor:zoom-out}
+  .viewer img{max-width:94vw;max-height:94vh;background:#fff}
+  code{background:#eef0f3;padding:1px 5px;border-radius:4px}
+  .stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .stat{background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+  .stat b{font-size:18px;display:block;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>동호회 증빙 이미지 추출기 <small style="font-weight:400;color:#c4cbd2">담당자용 · v0.1</small></h1>
+  <p>🔒 인터넷 연결 없이 이 PC 안에서만 동작합니다. 선택한 파일은 외부로 전송되지 않습니다(외부 통신 차단 설정 포함).</p>
+</header>
+<main>
+  <div class="card">
+    <h2>1. 증빙 파일 넣기</h2>
+    <p class="hint">한글(HWP·HWPX), 파워포인트(PPT·PPTX), 워드(DOC·DOCX), PDF, 이미지(JPG·PNG 등) 안에 들어 있는 이미지를 꺼냅니다.<br>
+      파일명이 <code>00월 동호회 첨부증빙_동호회명</code> 규칙을 따르면 동호회별 폴더로 자동 정리됩니다. 규칙이 다르면 상위 폴더 이름을 동호회명으로 사용합니다.</p>
+    <div class="drop" id="drop">여기에 파일이나 폴더를 끌어다 놓으세요</div>
+    <div class="row">
+      <label>폴더 선택 <input type="file" id="folderInput" webkitdirectory directory multiple></label>
+      <label>파일 선택 <input type="file" id="fileInput" multiple></label>
+    </div>
+    <div class="row">
+      <label>가로·세로 중 짧은 쪽이 <input type="number" id="minSide" value="200" min="0"> px 미만이면 제외 (로고·아이콘)</label>
+      <label><input type="checkbox" id="dedup" checked> 같은 파일 안의 중복 이미지 제외</label>
+      <label><input type="checkbox" id="pdfKeep" checked> 이미지가 없는 PDF는 원본 PDF 그대로 포함</label>
+    </div>
+    <button class="btn ghost" id="reset">처음부터 다시</button>
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <div class="card" id="summaryCard" style="display:none">
+    <h2>2. 추출 결과</h2>
+    <div class="stats" id="stats"></div>
+    <div id="srcTable"></div>
+  </div>
+
+  <div class="card" id="saveCard" style="display:none">
+    <h2>3. 확인하고 저장하기</h2>
+    <p class="hint">체크된 이미지만 저장합니다. 영수증이 아닌 이미지는 체크를 해제하세요. 썸네일을 누르면 크게 볼 수 있습니다.<br>
+      저장 구조: <code>동호회명/원본파일명_01.jpg</code> + <code>추출목록.csv</code> → 이 폴더를 OCR에 넣고, OCR 결과(.txt)와 함께 <b>증빙 검사기</b>에서 폴더째 선택하면 됩니다.</p>
+    <button class="btn" id="saveZip">ZIP으로 저장</button>
+    <button class="btn ghost" id="saveDir" style="display:none">폴더에 바로 저장</button>
+    <button class="btn ghost" id="checkAll">전체 선택</button>
+    <button class="btn ghost" id="uncheckAll">전체 해제</button>
+    <span class="progress" id="saveMsg"></span>
+    <div id="gallery"></div>
+  </div>
+</main>
+<div class="viewer" id="viewer"><img id="viewerImg" alt=""></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PREVIEW = new Set(['jpg', 'png', 'gif', 'bmp', 'webp']);
+
+/* ===== 상태 ===== */
+let items = [];     // {id, group, src, srcBase, type, data, w, h, url, keep, note}
+let sources = [];   // {path, group, kind, found, kept, note, level}
+let nextId = 1;
+
+/* ===== 파일 형식 판별 ===== */
+function sniff(u8) {
+  const b = i => u8[i];
+  if (u8.length < 12) return null;
+  if (b(0) === 0xFF && b(1) === 0xD8 && b(2) === 0xFF) return 'jpg';
+  if (b(0) === 0x89 && b(1) === 0x50 && b(2) === 0x4E && b(3) === 0x47) return 'png';
+  if (b(0) === 0x47 && b(1) === 0x49 && b(2) === 0x46 && b(3) === 0x38) return 'gif';
+  if (b(0) === 0x42 && b(1) === 0x4D) return 'bmp';
+  if ((b(0) === 0x49 && b(1) === 0x49 && b(2) === 0x2A && b(3) === 0) || (b(0) === 0x4D && b(1) === 0x4D && b(2) === 0 && b(3) === 0x2A)) return 'tif';
+  if (b(0) === 0x52 && b(1) === 0x49 && b(2) === 0x46 && b(3) === 0x46 && b(8) === 0x57 && b(9) === 0x45) return 'webp';
+  if (b(0) === 0xD7 && b(1) === 0xCD && b(2) === 0xC6 && b(3) === 0x9A) return 'wmf';
+  if (u8.length > 44 && b(0) === 1 && b(1) === 0 && b(2) === 0 && b(3) === 0 && b(40) === 0x20 && b(41) === 0x45 && b(42) === 0x4D && b(43) === 0x46) return 'emf';
+  if (b(0) === 0x25 && b(1) === 0x50 && b(2) === 0x44 && b(3) === 0x46) return 'pdf';
+  if (b(0) === 0x50 && b(1) === 0x4B && b(2) === 3 && b(3) === 4) return 'zip';
+  if (b(0) === 0xD0 && b(1) === 0xCF && b(2) === 0x11 && b(3) === 0xE0) return 'ole';
+  return null;
+}
+
+/* ===== 압축 해제 (브라우저 내장) ===== */
+async function inflate(u8, fmt) {
+  const s = new Blob([u8]).stream().pipeThrough(new DecompressionStream(fmt));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+
+/* ===== ZIP 읽기 (HWPX·PPTX·DOCX·XLSX) ===== */
+function readZip(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let e = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('ZIP 구조를 찾지 못했습니다');
+  const n = dv.getUint16(e + 10, true);
+  let p = dv.getUint32(e + 16, true);
+  const td = new TextDecoder(), out = [];
+  for (let k = 0; k < n && p + 46 <= u8.length; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+    out.push({name: td.decode(u8.subarray(p + 46, p + 46 + nl)), method: dv.getUint16(p + 10, true), csize: dv.getUint32(p + 20, true), lho: dv.getUint32(p + 42, true)});
+    p += 46 + nl + xl + cl;
+  }
+  return {entries: out, async read(en) {
+    const nl = dv.getUint16(en.lho + 26, true), xl = dv.getUint16(en.lho + 28, true);
+    const start = en.lho + 30 + nl + xl, raw = u8.subarray(start, start + en.csize);
+    if (en.method === 0) return raw;
+    if (en.method === 8) return inflate(raw, 'deflate-raw');
+    throw new Error('지원하지 않는 압축 방식');
+  }};
+}
+
+/* ===== OLE(복합 문서) 읽기 (HWP·PPT·DOC) ===== */
+function readCFB(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const END = 0xFFFFFFFA;
+  const ss = 1 << dv.getUint16(30, true), mss = 1 << dv.getUint16(32, true);
+  const nFat = dv.getUint32(44, true), dirStart = dv.getUint32(48, true), cutoff = dv.getUint32(56, true) || 4096;
+  const mfStart = dv.getUint32(60, true), difStart = dv.getUint32(68, true);
+  const off = s => (s + 1) * ss;
+  const fatSecs = [];
+  for (let i = 0; i < 109 && fatSecs.length < nFat; i++) { const s = dv.getUint32(76 + i * 4, true); if (s < END) fatSecs.push(s); }
+  for (let d = difStart, g = 0; d < END && fatSecs.length < nFat && g < 100000; g++) {
+    const per = ss / 4 - 1;
+    for (let i = 0; i < per && fatSecs.length < nFat; i++) { const s = dv.getUint32(off(d) + i * 4, true); if (s < END) fatSecs.push(s); }
+    d = dv.getUint32(off(d) + per * 4, true);
+  }
+  const fat = new Uint32Array(fatSecs.length * ss / 4);
+  let fi = 0;
+  for (const s of fatSecs) for (let i = 0; i < ss / 4; i++) fat[fi++] = off(s) + i * 4 + 4 <= u8.length ? dv.getUint32(off(s) + i * 4, true) : 0xFFFFFFFE;
+  const readChain = (start, size) => {
+    const secs = [];
+    for (let s = start, g = 0; s < END && s < fat.length && g <= fat.length; g++) { secs.push(s); s = fat[s]; }
+    const buf = new Uint8Array(secs.length * ss);
+    secs.forEach((s, i) => { const o = off(s); buf.set(u8.subarray(o, Math.min(o + ss, u8.length)), i * ss); });
+    return size != null ? buf.subarray(0, Math.min(size, buf.length)) : buf;
+  };
+  const dirBuf = readChain(dirStart);
+  const ents = [];
+  for (let i = 0; i + 128 <= dirBuf.length; i += 128) {
+    const d = new DataView(dirBuf.buffer, dirBuf.byteOffset + i, 128);
+    const type = dirBuf[i + 66];
+    if (!type) { ents.push(null); continue; }
+    const nl = Math.min(64, d.getUint16(64, true));
+    let name = '';
+    for (let k = 0; k + 1 < nl - 1; k += 2) name += String.fromCharCode(d.getUint16(k, true));
+    ents.push({name, type, left: d.getUint32(68, true), right: d.getUint32(72, true), child: d.getUint32(76, true), start: d.getUint32(116, true), size: d.getUint32(120, true)});
+  }
+  const root = ents[0];
+  // 경로 만들기 (트리 순회, 반복문)
+  const paths = new Map(), seen = new Set(), stack = [[root.child, '']];
+  while (stack.length) {
+    const [idx, prefix] = stack.pop();
+    if (idx >= ents.length || !ents[idx] || seen.has(idx)) continue;
+    seen.add(idx);
+    const e = ents[idx];
+    paths.set(idx, prefix + e.name);
+    stack.push([e.left, prefix], [e.right, prefix]);
+    if (e.type === 1) stack.push([e.child, prefix + e.name + '/']);
+  }
+  let mini = null, minifat = null;
+  const read = e => {
+    if (e.size < cutoff) {
+      if (!mini) {
+        mini = readChain(root.start, root.size);
+        const mf = readChain(mfStart);
+        minifat = new Uint32Array(mf.slice().buffer, 0, Math.floor(mf.length / 4));
+      }
+      const out = new Uint8Array(e.size);
+      for (let s = e.start, p = 0, g = 0; s < END && p < e.size && g <= minifat.length; g++) {
+        const n = Math.min(mss, e.size - p);
+        out.set(mini.subarray(s * mss, s * mss + n), p);
+        p += n; s = minifat[s];
+      }
+      return out;
+    }
+    return readChain(e.start, e.size);
+  };
+  const streams = [];
+  ents.forEach((e, i) => { if (e && e.type === 2) streams.push({path: paths.get(i) || e.name, entry: e}); });
+  return {streams, read};
+}
+
+/* ===== 바이트 안에 박힌 JPG·PNG 찾기 (PDF·PPT·DOC) ===== */
+function jpegEnd(u8, s) {
+  const n = u8.length;
+  let p = s + 2;
+  while (p + 4 <= n) {
+    if (u8[p] !== 0xFF) return -1;
+    const m = u8[p + 1];
+    if (m === 0xFF) { p++; continue; }
+    if (m === 0xD9) return p + 2;
+    if (m === 0x01 || (m >= 0xD0 && m <= 0xD7)) { p += 2; continue; }
+    const len = (u8[p + 2] << 8) | u8[p + 3];
+    if (len < 2) return -1;
+    p += 2 + len;
+    if (m === 0xDA) {
+      while (p + 1 < n) {
+        if (u8[p] === 0xFF) {
+          const q = u8[p + 1];
+          if (q === 0x00 || (q >= 0xD0 && q <= 0xD7)) { p += 2; continue; }
+          if (q === 0xFF) { p++; continue; }
+          break;
+        }
+        p++;
+      }
+    }
+  }
+  return -1;
+}
+function pngEnd(u8, s) {
+  const n = u8.length;
+  let p = s + 8;
+  while (p + 12 <= n) {
+    const len = ((u8[p] << 24) >>> 0) + (u8[p + 1] << 16) + (u8[p + 2] << 8) + u8[p + 3];
+    const t = String.fromCharCode(u8[p + 4], u8[p + 5], u8[p + 6], u8[p + 7]);
+    if (len > n) return -1;
+    p += 12 + len;
+    if (t === 'IEND') return p <= n ? p : -1;
+  }
+  return -1;
+}
+function scanImages(u8) {
+  const out = [];
+  for (let i = 0; i < u8.length - 8; i++) {
+    if (u8[i] === 0xFF && u8[i + 1] === 0xD8 && u8[i + 2] === 0xFF) {
+      const e = jpegEnd(u8, i);
+      if (e > 0) { out.push({type: 'jpg', data: u8.slice(i, e)}); i = e - 1; }
+    } else if (u8[i] === 0x89 && u8[i + 1] === 0x50 && u8[i + 2] === 0x4E && u8[i + 3] === 0x47 && u8[i + 4] === 0x0D && u8[i + 5] === 0x0A) {
+      const e = pngEnd(u8, i);
+      if (e > 0) { out.push({type: 'png', data: u8.slice(i, e)}); i = e - 1; }
+    }
+  }
+  return out;
+}
+
+/* ===== 형식별 추출 ===== */
+async function fromZip(u8) {
+  const z = readZip(u8), out = [];
+  for (const en of z.entries) {
+    if (/\/$/.test(en.name)) continue;
+    if (/(^|\/)(thumbnail|Preview\/)|docProps\/thumbnail/i.test(en.name)) continue;   // 문서 미리보기 썸네일 제외
+    const media = /(^|\/)(media|BinData|Pictures|images?)\//i.test(en.name);
+    const imgExt = /\.(jpe?g|png|gif|bmp|tiff?|webp|emf|wmf)$/i.test(en.name);
+    if (!media && !imgExt) continue;
+    const data = await z.read(en);
+    const type = sniff(data) || (en.name.match(/\.([a-z]+)$/i) || [])[1]?.toLowerCase().replace('jpeg', 'jpg');
+    if (type && type !== 'zip' && type !== 'ole') out.push({type, data, inner: en.name});
+  }
+  return {imgs: out};
+}
+async function fromHwp(u8) {
+  const cfb = readCFB(u8), out = [];
+  let compressed = true, note = '';
+  const fh = cfb.streams.find(s => s.path === 'FileHeader');
+  if (fh) {
+    const b = cfb.read(fh.entry);
+    const prop = b[36] | (b[37] << 8);
+    compressed = !!(prop & 1);
+    if (prop & 2) note = '암호가 걸린 문서입니다. 한글에서 암호를 해제한 뒤 다시 시도하세요.';
+    else if (prop & 4) note = '배포용 문서입니다. 일부 이미지는 추출되지 않을 수 있습니다.';
+  }
+  for (const s of cfb.streams.filter(s => /^BinData\//i.test(s.path))) {
+    const raw = cfb.read(s.entry);
+    let data = raw;
+    if (compressed) {
+      try { data = await inflate(raw, 'deflate-raw'); }
+      catch (e) { try { data = await inflate(raw, 'deflate'); } catch (e2) { data = raw; } }
+    }
+    const type = sniff(data) || (s.path.match(/\.([a-z]+)$/i) || [])[1]?.toLowerCase();
+    if (type === 'ole' || type === 'zip') continue;   // 문서 속 OLE 개체 등
+    if (type) out.push({type, data, inner: s.path});
+  }
+  return {imgs: out, note};
+}
+async function fromOle(u8) {           // PPT · DOC · XLS (구형 오피스)
+  const cfb = readCFB(u8), out = [];
+  for (const s of cfb.streams) {
+    if (/SummaryInformation|PrvImage|Thumbnail/i.test(s.path)) continue;
+    scanImages(cfb.read(s.entry)).forEach(x => out.push({...x, inner: s.path}));
+  }
+  return {imgs: out};
+}
+async function fromPdf(u8) {
+  return {imgs: scanImages(u8).map(x => ({...x, inner: 'PDF 내 이미지'}))};
+}
+
+/* ===== 유틸 ===== */
+function groupFromName(base) {
+  const m = base.match(/^\s*(\d{1,2})\s*월\s*동호회\s*첨부\s*증빙\s*_\s*(.+?)\s*$/);
+  return m ? m[2] : null;
+}
+const safe = s => String(s).replace(/[\\/:*?"<>|]/g, '_').replace(/\s+$/, '').slice(0, 80) || '이름없음';
+function hash(u8) { let h = 0x811c9dc5; for (let i = 0; i < u8.length; i++) { h ^= u8[i]; h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16) + ':' + u8.length; }
+function dims(url) {
+  return new Promise(res => { const im = new Image(); im.onload = () => res([im.naturalWidth, im.naturalHeight]); im.onerror = () => res([0, 0]); im.src = url; });
+}
+const kindLabel = {hwp: '한글(HWP)', hwpx: '한글(HWPX)', ppt: 'PPT(구형)', pptx: 'PPTX', doc: '워드(구형)', docx: 'DOCX', xls: '엑셀(구형)', xlsx: 'XLSX', pdf: 'PDF', image: '이미지'};
+
+/* ===== 파일 하나 처리 ===== */
+async function processFile(f, relPath) {
+  const path = relPath || f.webkitRelativePath || f.name;
+  const parts = path.split('/');
+  const dot = f.name.lastIndexOf('.');
+  const ext = dot > 0 ? f.name.slice(dot + 1).toLowerCase() : '';
+  const base = dot > 0 ? f.name.slice(0, dot) : f.name;
+  const group = safe(groupFromName(base) || (parts.length > 2 ? parts[parts.length - 2] : '') || '미분류');   // 선택한 폴더 바로 아래 파일은 '미분류'
+  const src = {path, group, kind: '', found: 0, kept: 0, note: '', level: 'ok'};
+  sources.push(src);
+
+  let u8;
+  try { u8 = new Uint8Array(await f.arrayBuffer()); }
+  catch (e) { src.note = '파일을 읽지 못했습니다(권한·잠금 확인).'; src.level = 'bad'; return; }
+
+  const sig = sniff(u8);
+  let res;
+  try {
+    if (['jpg', 'png', 'gif', 'bmp', 'tif', 'webp', 'emf', 'wmf'].includes(sig)) { src.kind = 'image'; res = {imgs: [{type: sig, data: u8, inner: ''}]}; }
+    else if (sig === 'pdf') { src.kind = 'pdf'; res = await fromPdf(u8); }
+    else if (sig === 'zip') { src.kind = ['hwpx', 'pptx', 'docx', 'xlsx'].includes(ext) ? ext : 'hwpx'; res = await fromZip(u8); }
+    else if (sig === 'ole') {
+      if (ext === 'hwp' || /HWP Document File/.test(new TextDecoder('latin1').decode(u8.subarray(0, 4096)))) { src.kind = 'hwp'; }
+      const cfb = readCFB(u8);
+      const isHwp = cfb.streams.some(s => s.path === 'FileHeader') && cfb.streams.some(s => /^BodyText\//.test(s.path));
+      if (isHwp) { src.kind = 'hwp'; res = await fromHwp(u8); }
+      else { src.kind = ['ppt', 'doc', 'xls'].includes(ext) ? ext : 'doc'; res = await fromOle(u8); }
+    } else {
+      src.note = `지원하지 않는 형식입니다${ext ? ` (.${ext})` : ''}.`; src.level = 'bad'; return;
+    }
+  } catch (e) {
+    src.note = '파일 구조를 읽지 못했습니다(손상되었거나 다른 형식일 수 있음).'; src.level = 'bad'; return;
+  }
+  if (res.note) { src.note = res.note; src.level = 'warn'; }
+
+  const minSide = +$('#minSide').value || 0, dedup = $('#dedup').checked;
+  const seen = new Set();
+  let k = 0;
+  for (const im of res.imgs) {
+    src.found++;
+    const it = {id: nextId++, group, src: path, srcBase: safe(base), type: im.type === 'jpeg' ? 'jpg' : im.type, data: im.data, w: 0, h: 0, url: '', keep: true, note: '', inner: im.inner};
+    if (PREVIEW.has(it.type)) {
+      it.url = URL.createObjectURL(new Blob([it.data], {type: 'image/' + (it.type === 'jpg' ? 'jpeg' : it.type)}));
+      [it.w, it.h] = await dims(it.url);
+      if (!it.w) { it.note = '이미지가 손상되었을 수 있음'; }
+      else if (Math.min(it.w, it.h) < minSide) { it.keep = false; it.note = '작은 이미지(로고·아이콘 추정)'; }
+    } else if (it.type !== 'pdf') {
+      it.note = `${it.type.toUpperCase()} 형식은 미리보기 불가 · OCR 전 변환이 필요할 수 있음`;
+    }
+    const h = hash(it.data);
+    if (dedup && seen.has(h)) { it.keep = false; it.note = '같은 파일 안의 중복 이미지'; }
+    seen.add(h);
+    it.seq = ++k;
+    items.push(it);
+  }
+  if (src.kind === 'pdf' && res.imgs.length === 0 && $('#pdfKeep').checked) {
+    items.push({id: nextId++, group, src: path, srcBase: safe(base), type: 'pdf', data: u8, w: 0, h: 0, url: '', keep: true, note: '이미지 없는 PDF(앱 매출전표 등) → 원본 그대로 OCR에 넣으세요', inner: '', seq: 0});
+    src.note = src.note || '이미지가 없는 PDF라 원본을 그대로 포함했습니다.';
+    src.level = 'warn';
+  }
+  if (!res.imgs.length && src.kind !== 'pdf') { src.note = src.note || '이미지를 찾지 못했습니다. 영수증이 첨부되지 않았을 수 있습니다.'; src.level = 'bad'; }
+}
+
+/* ===== 파일 목록 처리 ===== */
+async function handleFiles(list) {
+  const files = list.filter(x => !x.file.name.startsWith('.') && !x.file.name.startsWith('~$'));
+  if (!files.length) return;
+  for (let i = 0; i < files.length; i++) {
+    $('#progress').textContent = `처리 중… ${i + 1} / ${files.length}  ${files[i].file.name}`;
+    await processFile(files[i].file, files[i].path);
+  }
+  $('#progress').textContent = `완료: 파일 ${files.length}개 처리`;
+  render();
+}
+$('#folderInput').onchange = $('#fileInput').onchange = e => { const l = [...e.target.files].map(f => ({file: f, path: f.webkitRelativePath || f.name})); e.target.value = ''; handleFiles(l); };
+
+// 끌어다 놓기 (폴더 포함)
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', async e => {
+  const entries = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  const out = [];
+  const walk = async (en, prefix) => {
+    if (en.isFile) { const f = await new Promise((res, rej) => en.file(res, rej)); out.push({file: f, path: prefix + f.name}); }
+    else if (en.isDirectory) {
+      const rd = en.createReader();
+      let batch;
+      do { batch = await new Promise((res, rej) => rd.readEntries(res, rej)); for (const c of batch) await walk(c, prefix + en.name + '/'); } while (batch.length);
+    }
+  };
+  if (entries.length) { for (const en of entries) await walk(en, ''); }
+  else [...e.dataTransfer.files].forEach(f => out.push({file: f, path: f.name}));
+  handleFiles(out);
+});
+
+/* ===== 화면 ===== */
+function outName(it) {
+  const ext = it.type === 'tif' ? 'tif' : it.type;
+  return it.type === 'pdf' && !it.seq ? `${it.srcBase}.pdf` : `${it.srcBase}_${String(it.seq).padStart(2, '0')}.${ext}`;
+}
+function render() {
+  const kept = items.filter(i => i.keep).length;
+  $('#summaryCard').style.display = $('#saveCard').style.display = sources.length ? '' : 'none';
+  sources.forEach(s => s.kept = items.filter(i => i.src === s.path && i.keep).length);
+  const groups = [...new Set(items.map(i => i.group))];
+  $('#stats').innerHTML = [['처리한 파일', sources.length], ['찾은 이미지', items.length], ['저장할 이미지', kept], ['동호회', groups.length], ['문제 있는 파일', sources.filter(s => s.level === 'bad').length]]
+    .map(([l, v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('#srcTable').innerHTML = `<table><thead><tr><th>원본 파일</th><th>동호회</th><th>형식</th><th>찾은 이미지</th><th>저장</th><th>상태</th><th>메모</th></tr></thead><tbody>` +
+    sources.map(s => `<tr><td>${esc(s.path)}</td><td>${esc(s.group)}</td><td>${esc(kindLabel[s.kind] || '-')}</td><td class="num">${s.found}</td><td class="num">${s.kept}</td>
+      <td><span class="badge b-${s.level}">${{ok: '정상', warn: '확인', bad: '문제'}[s.level]}</span></td><td>${esc(s.note)}</td></tr>`).join('') + '</tbody></table>';
+  $('#gallery').innerHTML = groups.map(g => {
+    const srcs = [...new Set(items.filter(i => i.group === g).map(i => i.src))];
+    return `<div class="group"><h3>📁 ${esc(g)}</h3>` + srcs.map(sp => `<div class="src">${esc(sp)}</div><div class="grid">` +
+      items.filter(i => i.src === sp).map(it => `<div class="tile ${it.keep ? '' : 'off'}" data-id="${it.id}">
+        <input type="checkbox" ${it.keep ? 'checked' : ''} title="저장 여부">
+        ${it.note ? `<span class="flag badge b-warn" title="${esc(it.note)}">!</span>` : ''}
+        <div class="ph">${it.url ? `<img src="${it.url}" alt="">` : `<div class="noprev">${esc(it.type.toUpperCase())}<br>미리보기 없음</div>`}</div>
+        <div class="meta"><b>${esc(outName(it))}</b><br>${it.w ? `${it.w}×${it.h}px · ` : ''}${Math.max(1, Math.round(it.data.length / 1024))}KB${it.note ? `<br>${esc(it.note)}` : ''}</div>
+      </div>`).join('') + '</div>').join('') + '</div>';
+  }).join('');
+  document.querySelectorAll('.tile').forEach(t => {
+    const it = items.find(i => i.id === +t.dataset.id);
+    t.querySelector('input').onchange = e => { it.keep = e.target.checked; t.classList.toggle('off', !it.keep); refreshCounts(); };
+    const img = t.querySelector('img');
+    if (img) t.querySelector('.ph').onclick = () => { $('#viewerImg').src = it.url; $('#viewer').style.display = 'flex'; };
+  });
+}
+function refreshCounts() {
+  sources.forEach(s => s.kept = items.filter(i => i.src === s.path && i.keep).length);
+  const stats = document.querySelectorAll('#stats .stat b');
+  if (stats[2]) stats[2].textContent = items.filter(i => i.keep).length;
+  document.querySelectorAll('#srcTable tbody tr').forEach((tr, i) => { tr.children[4].textContent = sources[i].kept; });
+}
+$('#viewer').onclick = () => { $('#viewer').style.display = 'none'; };
+$('#checkAll').onclick = () => { items.forEach(i => i.keep = true); render(); };
+$('#uncheckAll').onclick = () => { items.forEach(i => i.keep = false); render(); };
+$('#reset').onclick = () => { items.forEach(i => i.url && URL.revokeObjectURL(i.url)); items = []; sources = []; $('#progress').textContent = ''; render(); };
+
+/* ===== 저장 목록 ===== */
+function outputFiles() {
+  const used = new Set(), files = [];
+  for (const it of items.filter(i => i.keep)) {
+    let name = `${it.group}/${outName(it)}`, n = 2;
+    while (used.has(name)) name = `${it.group}/${outName(it).replace(/(\.[a-z]+)$/i, `(${n++})$1`)}`;
+    used.add(name);
+    files.push({name, data: it.data, it});
+  }
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const csv = [['동호회', '원본파일', '추출파일', '형식', '가로', '세로', '크기KB', '원본 내 위치', '메모'].map(q).join(',')]
+    .concat(files.map(f => [f.it.group, f.it.src, f.name, f.it.type, f.it.w || '', f.it.h || '', Math.round(f.it.data.length / 1024), f.it.inner, f.it.note].map(q).join(',')));
+  files.push({name: '추출목록.csv', data: new TextEncoder().encode('﻿' + csv.join('\r\n'))});
+  return files;
+}
+
+/* ===== ZIP 쓰기 (무압축, 한글 파일명 UTF-8) ===== */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  const d = new Date();
+  const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, time, true); lh.setUint16(12, date, true); lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true);
+    lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    parts.push(lh.buffer, name, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, time, true); ch.setUint16(14, date, true); ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true);
+    ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+    central.push(ch.buffer, name);
+    offset += 30 + name.length + size;
+  }
+  const cdSize = central.reduce((a, b) => a + b.byteLength, 0);
+  const eo = new DataView(new ArrayBuffer(22));
+  eo.setUint32(0, 0x06054b50, true); eo.setUint16(8, files.length, true); eo.setUint16(10, files.length, true);
+  eo.setUint32(12, cdSize, true); eo.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, eo.buffer], {type: 'application/zip'});
+}
+$('#saveZip').onclick = () => {
+  const files = outputFiles();
+  if (files.length <= 1) return alert('저장할 이미지가 없습니다.');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(makeZip(files));
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  a.download = `동호회_증빙이미지_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.zip`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  $('#saveMsg').textContent = `ZIP 저장: 이미지 ${files.length - 1}개 + 추출목록.csv`;
+};
+
+/* ===== 폴더에 바로 저장 (크롬·엣지) ===== */
+if ('showDirectoryPicker' in window) $('#saveDir').style.display = '';
+$('#saveDir').onclick = async () => {
+  const files = outputFiles();
+  if (files.length <= 1) return alert('저장할 이미지가 없습니다.');
+  let dir;
+  try { dir = await window.showDirectoryPicker({mode: 'readwrite'}); } catch (e) { return; }
+  try {
+    for (const f of files) {
+      const segs = f.name.split('/');
+      let h = dir;
+      for (const s of segs.slice(0, -1)) h = await h.getDirectoryHandle(s, {create: true});
+      const w = await (await h.getFileHandle(segs[segs.length - 1], {create: true})).createWritable();
+      await w.write(f.data); await w.close();
+    }
+    $('#saveMsg').textContent = `폴더 저장 완료: 이미지 ${files.length - 1}개 + 추출목록.csv`;
+  } catch (e) { alert('폴더에 저장하지 못했습니다. ZIP으로 저장해 주세요.'); }
+};
+</script>
+</body>
+</html>
