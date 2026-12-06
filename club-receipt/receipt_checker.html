@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- 외부 통신 전면 차단: 이 파일은 PC 안에서만 동작하며 어떤 데이터도 밖으로 보내지 않습니다 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:;">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동호회 증빙 검사기 (담당자용)</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--line:#e3e6ea;--text:#1d2329;--muted:#66707a;--accent:#2f5bd3;
+        --ok:#1f8a4c;--okbg:#e6f4ec;--warn:#9a6700;--warnbg:#fff4d6;--bad:#c0322b;--badbg:#fde8e7;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+  header{background:#1d2329;color:#fff;padding:16px 24px}
+  header h1{margin:0;font-size:18px}
+  header p{margin:4px 0 0;color:#c4cbd2;font-size:12px}
+  nav{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  nav button{border:0;background:none;padding:12px 14px;font:inherit;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+  nav button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+  main{padding:20px 24px;max-width:1200px}
+  section{display:none}
+  section.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+  .card h2{margin:0 0 8px;font-size:15px}
+  .hint{color:var(--muted);font-size:12px;margin:4px 0 10px}
+  label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}
+  input[type=text],input[type=month],input[type=number],textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff}
+  textarea{min-height:90px;resize:vertical}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .btn{display:inline-block;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer;margin:8px 6px 0 0}
+  .btn.ghost{background:#fff;color:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+  th{background:#fafbfc;color:var(--muted);font-weight:600;white-space:nowrap}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap}
+  .b-pass{background:var(--okbg);color:var(--ok)}
+  .b-check{background:var(--warnbg);color:var(--warn)}
+  .b-reject{background:var(--badbg);color:var(--bad)}
+  ul.reasons{margin:0;padding-left:16px}
+  ul.reasons li.reject{color:var(--bad)}
+  ul.reasons li.check{color:var(--warn)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px}
+  .kpi .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+  .kpi .l{font-size:12px;color:var(--muted)}
+  .msg{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);border-radius:6px;padding:12px;font-size:13px;margin-bottom:8px}
+  .people-row{display:grid;grid-template-columns:1.2fr .6fr 3fr .7fr .7fr .7fr auto;gap:8px;align-items:start;margin-bottom:8px}
+  .people-row textarea{min-height:38px}
+  .people-head{font-size:12px;color:var(--muted)}
+  .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;padding:6px}
+  .empty{color:var(--muted);padding:12px 0}
+  code{background:#eef0f3;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>동호회 증빙 검사기 <small style="font-weight:400;color:#c4cbd2">담당자용 · v0.1</small></h1>
+  <p>🔒 인터넷 연결 없이 이 PC 안에서만 동작합니다. 선택한 파일과 입력 내용은 외부로 전송되지 않습니다(외부 통신 차단 설정 포함).</p>
+</header>
+<nav id="tabs">
+  <button data-t="files" class="on">① 파일 검사</button>
+  <button data-t="receipt">② 영수증 내용 검사</button>
+  <button data-t="people">③ 활동 인원 검사</button>
+  <button data-t="summary">④ 결과·통계</button>
+  <button data-t="message">⑤ 반려 안내문</button>
+  <button data-t="settings">⚙ 설정</button>
+</nav>
+<main>
+
+<!-- ① 파일 검사 -->
+<section id="files" class="on">
+  <div class="card">
+    <h2>증빙 폴더 선택</h2>
+    <p class="hint">동호회 증빙 파일이 있는 폴더를 선택하세요. 하위 폴더까지 검사합니다.<br>
+      · 파일명 규칙(<code>00월 동호회 첨부증빙_동호회명</code>)과 파일 형식을 검사합니다.<br>
+      · 폴더 안에 OCR 결과 <code>.txt</code> 파일이 있으면 자동으로 ② 영수증 내용 검사까지 진행합니다.</p>
+    <label style="color:var(--text)">폴더 통째로 선택</label>
+    <input type="file" id="folderInput" webkitdirectory directory multiple>
+    <label style="color:var(--text)">또는 파일 여러 개 선택</label>
+    <input type="file" id="fileInput" multiple>
+    <button class="btn ghost" id="clearFiles">결과 지우기</button>
+  </div>
+  <div class="card"><h2>파일 검사 결과</h2><div id="fileResults" class="empty">아직 선택한 폴더가 없습니다.</div></div>
+</section>
+
+<!-- ② 영수증 내용 검사 -->
+<section id="receipt">
+  <div class="card">
+    <h2>영수증 텍스트 검사</h2>
+    <p class="hint">OCR로 추출한 영수증 글자를 붙여넣으세요. (사내 OCR 결과, Windows 캡처도구 '텍스트 작업' 등)<br>
+      매출전표 여부, 카드·가맹점 정보, 현금영수증 용도, 결제 기간·시간, 회식성 지출을 검사합니다.</p>
+    <div class="row">
+      <div><label>동호회명</label><input type="text" id="rcGroup" placeholder="예: 러닝"></div>
+      <div><label>파일명 / 영수증 구분 (선택)</label><input type="text" id="rcLabel" placeholder="예: 11월 동호회 첨부증빙_러닝 p.2"></div>
+    </div>
+    <label>영수증 텍스트</label>
+    <textarea id="rcText" style="min-height:160px" placeholder="여기에 영수증 글자를 붙여넣으세요"></textarea>
+    <button class="btn" id="rcRun">검사하기</button>
+    <button class="btn ghost" id="rcSample">예시 넣어보기</button>
+    <button class="btn ghost" id="rcClear">결과 지우기</button>
+  </div>
+  <div class="card"><h2>영수증 검사 결과</h2><div id="receiptResults" class="empty">아직 검사한 영수증이 없습니다.</div></div>
+</section>
+
+<!-- ③ 활동 인원 검사 -->
+<section id="people">
+  <div class="card">
+    <h2>회차별 참여 인원 입력</h2>
+    <p class="hint">같은 동호회의 1·2회차를 각각 한 줄로 입력하세요. 명단은 쉼표나 줄바꿈으로 구분합니다.<br>
+      · 2회차 이후에 1회차 참여자가 다시 포함됐는지(중복 인원), 보고 인원과 명단이 맞는지, 10인 이상인데 명부가 없는지 검사합니다.</p>
+    <div class="people-row people-head"><div>동호회명</div><div>회차</div><div>참여자 명단</div><div>보고 인원</div><div>표기한 중복인원</div><div>명부 첨부</div><div></div></div>
+    <div id="peopleRows"></div>
+    <button class="btn ghost" id="pAdd">+ 행 추가</button>
+    <button class="btn" id="pRun">검사하기</button>
+    <button class="btn ghost" id="pSample">예시 넣어보기</button>
+  </div>
+  <div class="card"><h2>인원 검사 결과</h2><div id="peopleResults" class="empty">아직 검사하지 않았습니다.</div></div>
+</section>
+
+<!-- ④ 결과·통계 -->
+<section id="summary">
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><h2>오류 유형별 건수</h2><p class="hint">한 건에 여러 사유가 있으면 각각 집계합니다. 기준선(9~11월) 비교와 자동화 우선순위 판단에 사용하세요.</p><div id="typeTable"></div></div>
+  <div class="card"><h2>동호회별 현황</h2><div id="groupTable"></div></div>
+  <div class="card">
+    <h2>전체 결과</h2>
+    <button class="btn" id="exportCsv">엑셀(CSV)로 내보내기</button>
+    <button class="btn ghost" id="clearAll">전체 결과 지우기</button>
+    <div id="allResults" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<!-- ⑤ 반려 안내문 -->
+<section id="message">
+  <div class="card">
+    <h2>동호회별 보완 요청 안내문</h2>
+    <p class="hint">검사 결과를 바탕으로 동호회별 안내문을 만듭니다. 복사해서 e-HR 반려 의견이나 메신저에 붙여넣으세요.</p>
+    <div class="row">
+      <div><label>보완 기한</label><input type="text" id="msgDue" placeholder="예: 12.03(목) 18:00"></div>
+      <div><label>&nbsp;</label><label style="color:var(--text)"><input type="checkbox" id="msgIncludeCheck"> '확인 필요' 항목도 포함</label></div>
+    </div>
+    <button class="btn" id="msgBuild">안내문 만들기</button>
+  </div>
+  <div id="messages"></div>
+</section>
+
+<!-- 설정 -->
+<section id="settings">
+  <div class="card">
+    <h2>검사 기준 설정</h2>
+    <p class="hint">설정은 이 PC의 브라우저에만 저장됩니다.</p>
+    <div class="row">
+      <div><label>활동 월</label><input type="month" id="sMonth"></div>
+      <div><label>업무시간 시작</label><input type="text" id="sWorkStart" placeholder="09:00"></div>
+      <div><label>업무시간 종료</label><input type="text" id="sWorkEnd" placeholder="18:00"></div>
+    </div>
+    <label>본사 사업자번호 (현금영수증 지출증빙 확인용, 쉼표로 구분 · 예: BGF, BGF리테일)</label>
+    <input type="text" id="sHq" placeholder="000-00-00000, 000-00-00000">
+    <label>공휴일 (업무시간 판정에서 제외, YYYY-MM-DD 쉼표 구분)</label>
+    <input type="text" id="sHolidays" placeholder="2026-12-25">
+    <label>현금성 결제 키워드 (현금영수증 필요)</label>
+    <input type="text" id="sPay">
+    <label>회식성 지출 키워드 (확인 필요 표시)</label>
+    <input type="text" id="sAlcohol">
+    <label>도서 구매 키워드 (주문내역 함께 첨부 확인)</label>
+    <input type="text" id="sBook">
+    <button class="btn" id="sSave">저장</button>
+    <button class="btn ghost" id="sReset">기본값으로</button>
+    <span id="sSaved" class="hint"></span>
+  </div>
+</section>
+</main>
+
+<script>
+'use strict';
+/* ---------- 기본 설정 ---------- */
+const SKEY = 'clubChecker.settings.v1';
+const DEFAULTS = {
+  month: '2026-11', workStart: '09:00', workEnd: '18:00', hq: '', holidays: '',
+  pay: '페이머니,카카오페이머니,카카오페이 머니,네이버페이 포인트,네이버페이머니,네이버페이 머니,CU머니,씨유머니,페이코 포인트,상품권,교보캐시,계좌이체,무통장,송금',
+  alcohol: '주점,호프,포차,포장마차,이자카야,술집,소주,맥주,생맥,하이볼,사케,와인바,노래방,노래연습장',
+  book: '도서,교보문고,예스24,yes24,알라딘,영풍문고,반디앤루니스'
+};
+let S = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(SKEY) || '{}'));
+
+/* ---------- 오류 유형 & 보완 방법 ---------- */
+const TYPES = {
+  E1: ['① 현금성 결제 · 현금영수증 미발급', '카드 결제가 원칙입니다. 현금·계좌이체·페이머니 결제는 본사 사업자번호로 현금영수증(지출증빙)을 발급받아 첨부해주세요. (거래명세서·송금확인증 불가)'],
+  E2: ['② 영수증 정보 누락 · 잘림', '가맹점(상호·사업자번호·주소)·일시·금액·승인번호·카드정보가 모두 보이는 전체 매출전표를 첨부해주세요. (앱 매출전표 가능)'],
+  E3: ['③ 현금영수증 소득공제 발급', '본사 사업자(지출증빙)로 변경 신청 후 홈택스 승인내역을 첨부해주세요.'],
+  E4: ['④ 회차 중복 인원 포함', '1회차 참여자를 제외한 인원으로 기입하고, 장소란에 \'(중복인원 n명)\'을 표기해주세요.'],
+  R1: ['매출전표 아님 (이용·주문내역)', '이용내역·주문내역·결제내역은 증빙으로 인정되지 않습니다. 매출전표로 다시 첨부해주세요.'],
+  R2: ['활동 기간 외 결제', '해당 월 활동 기간 내 결제 건만 인정됩니다.'],
+  R3: ['법인카드 사용', '법인카드 결제 건은 활동비 지원 대상이 아닙니다.'],
+  R4: ['10인 이상 명부 누락', '10인 이상 활동 시 자필 활동 명부를 첨부해주세요.'],
+  R5: ['보고 인원 · 명단 불일치', '실제 참여 인원과 명단이 일치하도록 기입해주세요.'],
+  C1: ['업무시간 내 결제', '업무시간(점심 포함) 내 활동은 인정되지 않습니다. 활동 시간을 확인해주세요.'],
+  C2: ['회식성 지출 확인', '동호회 주제와 관련된 활동 내용과 사진을 함께 확인해주세요.'],
+  C3: ['도서 주문내역 확인', '도서 구입 시 도서명이 포함된 주문내역과 매출전표를 함께 첨부해주세요.'],
+  F1: ['파일명 규칙 위반', '첨부파일명을 \'00월 동호회 첨부증빙_동호회명\' 형식으로 맞춰주세요.'],
+  F2: ['비표준 파일 형식', '영수증은 PDF 또는 이미지(JPG·PNG) 파일로 첨부해주세요.'],
+  X:  ['기타', '']
+};
+const STATUS_LABEL = {pass: '통과', check: '확인 필요', reject: '반려'};
+
+/* ---------- 상태 ---------- */
+const R = {files: [], receipt: [], people: []};   // 각 결과: {kind, group, target, status, reasons:[{level,type,msg}], info}
+
+/* ---------- 유틸 ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kw = str => str.split(',').map(s => s.trim()).filter(Boolean);
+const digits = s => String(s).replace(/[^\d*]/g, '');
+const statusOf = reasons => reasons.some(r => r.level === 'reject') ? 'reject' : reasons.length ? 'check' : 'pass';
+const badge = st => `<span class="badge b-${st}">${STATUS_LABEL[st]}</span>`;
+const toMin = hm => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm).trim()); return m ? +m[1] * 60 + +m[2] : null; };
+
+/* 사업자등록번호 체크섬 (국세청 산식) */
+function bizChecksum(d) {
+  if (!/^\d{10}$/.test(d)) return null;
+  const w = [1, 3, 7, 1, 3, 7, 1, 3, 5];
+  let s = 0;
+  for (let i = 0; i < 9; i++) s += w[i] * +d[i];
+  s += Math.floor((5 * +d[8]) / 10);
+  return (10 - (s % 10)) % 10 === +d[9];
+}
+/* 마스킹(*) 허용 비교 */
+function maskedEq(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== '*' && b[i] !== '*' && a[i] !== b[i]) return false;
+  return true;
+}
+
+/* ---------- 탭 ---------- */
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === b.dataset.t));
+  if (b.dataset.t === 'summary') renderSummary();
+});
+
+/* ---------- 결과 표 ---------- */
+function resultTable(list, showKind) {
+  if (!list.length) return '<div class="empty">결과가 없습니다.</div>';
+  return `<table><thead><tr>${showKind ? '<th>구분</th>' : ''}<th>동호회</th><th>대상</th><th>결과</th><th>사유</th><th>추출 정보</th></tr></thead><tbody>` +
+    list.map(r => `<tr>${showKind ? `<td>${esc(r.kind)}</td>` : ''}<td>${esc(r.group || '-')}</td><td>${esc(r.target)}</td><td>${badge(r.status)}</td>
+      <td>${r.reasons.length ? '<ul class="reasons">' + r.reasons.map(x => `<li class="${x.level}">[${esc(TYPES[x.type][0])}] ${esc(x.msg)}</li>`).join('') + '</ul>' : '-'}</td>
+      <td style="font-size:12px;color:var(--muted)">${r.info ? Object.entries(r.info).filter(([, v]) => v).map(([k, v]) => `${esc(k)}: ${esc(v)}`).join('<br>') : ''}</td></tr>`).join('') +
+    '</tbody></table>';
+}
+function renderAll() {
+  $('#fileResults').innerHTML = R.files.length ? resultTable(R.files) : '<div class="empty">아직 선택한 폴더가 없습니다.</div>';
+  $('#receiptResults').innerHTML = R.receipt.length ? resultTable(R.receipt) : '<div class="empty">아직 검사한 영수증이 없습니다.</div>';
+  $('#peopleResults').innerHTML = R.people.length ? resultTable(R.people) : '<div class="empty">아직 검사하지 않았습니다.</div>';
+}
+
+/* ---------- ② 영수증 텍스트 검사 ---------- */
+function checkReceipt(text) {
+  const flat = String(text).replace(/\r/g, '').replace(/[ \t]+/g, ' ');
+  const one = flat.replace(/\s+/g, ' ');
+  const reasons = [], info = {};
+  const add = (level, type, msg) => reasons.push({level, type, msg});
+  const findKw = list => list.filter(k => one.toLowerCase().includes(k.toLowerCase()));
+
+  const isCash = /현금\s*영수증|지출\s*증빙|소득\s*공제/.test(one);
+  const isCorp = /법인\s*카드|법인\s*\(|기업\s*카드/.test(one);
+  const hasApproval = /승인\s*(번호|No\.?|NO)|승인\s*[:：]\s*\d/.test(one);
+  const orderOnly = /(주문|이용|결제|구매)\s*(내역|상세)|거래\s*명세|송금\s*확인|이체\s*확인/.test(one);
+
+  // 사업자번호
+  const hqList = kw(S.hq).map(digits).filter(d => d.length === 10);
+  const bizRaw = [...one.matchAll(/(\d{3})\s*-\s*(\d{2})\s*-\s*([\d*]{5})/g)].map(m => m[1] + m[2] + m[3]);
+  for (const m of one.matchAll(/사업자\s*(?:등록)?\s*(?:번호)?\s*[:：]?\s*([\d*]{10})(?!\d)/g)) bizRaw.push(m[1]);
+  const bizs = [...new Set(bizRaw)];
+  const isHq = b => hqList.some(h => maskedEq(h, b));
+  const merchantBiz = bizs.filter(b => !isHq(b));
+  info['사업자번호'] = bizs.join(', ');
+
+  // 카드번호
+  const card = one.match(/(?<!\d)\d{4}[-\s]?[\d*xX#]{2,4}[-\s]?[\d*xX#]{4}[-\s]?[\d*xX#]{3,4}(?![\d*])/);
+  info['카드번호'] = card ? card[0] : '';
+
+  // 일시
+  let date = null, dIdx = -1;
+  let m = one.match(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/);
+  if (m) { date = new Date(+m[1], +m[2] - 1, +m[3]); dIdx = m.index + m[0].length; }
+  else if ((m = one.match(/(?<!\d)(\d{2})[.\-\/](\d{1,2})[.\-\/](\d{1,2})(?!\d)/))) { date = new Date(2000 + +m[1], +m[2] - 1, +m[3]); dIdx = m.index + m[0].length; }
+  let tm = null;
+  const timeRe = /(오전|오후|AM|PM)?\s*(\d{1,2}):(\d{2})(?::\d{2})?/i;
+  const tMatch = (dIdx >= 0 ? timeRe.exec(one.slice(dIdx)) : null) || timeRe.exec(one);
+  if (tMatch) {
+    let h = +tMatch[2];
+    const ap = (tMatch[1] || '').toUpperCase();
+    if ((ap === '오후' || ap === 'PM') && h < 12) h += 12;
+    if ((ap === '오전' || ap === 'AM') && h === 12) h = 0;
+    if (h < 24 && +tMatch[3] < 60) tm = h * 60 + +tMatch[3];
+  }
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  info['결제일시'] = date ? ymd(date) + (tm != null ? ` ${pad(Math.floor(tm / 60))}:${pad(tm % 60)}` : '') : '';
+
+  // 금액
+  const amt = one.match(/(합\s*계|결제\s*금액|승인\s*금액|총\s*액|받을\s*금액|합계\s*금액|판매\s*금액)\s*[:：]?\s*(?:₩|\\)?\s*([\d,]{3,})/);
+  info['금액'] = amt ? amt[2] + '원' : '';
+  info['구분'] = isCash ? '현금영수증' : '카드';
+
+  /* 규칙 */
+  if (isCorp) add('reject', 'R3', '법인카드 결제로 보입니다.');
+
+  if (!hasApproval) {
+    if (orderOnly) add('reject', 'R1', '주문·이용·결제내역 등 매출전표가 아닌 자료로 보입니다.');
+    else add('reject', 'E2', '승인번호가 보이지 않습니다.');
+  }
+
+  const pay = findKw(kw(S.pay));
+  if (pay.length && !isCash) add('reject', 'E1', `현금성 결제(${pay.join(', ')}) 후 현금영수증이 없습니다.`);
+
+  if (isCash) {
+    if (/소득\s*공제/.test(one)) add('reject', 'E3', '개인 소득공제용으로 발급된 현금영수증입니다.');
+    else if (!/지출\s*증빙/.test(one)) add('check', 'E3', "현금영수증 용도('지출증빙')가 확인되지 않습니다.");
+    if (!hqList.length) add('check', 'E1', '설정에 본사 사업자번호가 없어 발급 대상을 확인하지 못했습니다.');
+    else if (!bizs.some(isHq)) add('reject', 'E1', '본사 사업자번호로 발급된 현금영수증이 아닙니다.');
+  } else {
+    if (!card && !/카드\s*번호/.test(one)) add('reject', 'E2', '카드정보(카드번호)가 보이지 않습니다.');
+  }
+
+  if (!merchantBiz.length) add('reject', 'E2', '가맹점 사업자번호가 보이지 않습니다.');
+  else merchantBiz.forEach(b => { if (bizChecksum(b) === false) add('check', 'E2', `사업자번호 ${b.slice(0,3)}-${b.slice(3,5)}-${b.slice(5)} 형식이 맞지 않습니다(오타·OCR 오류 가능).`); });
+  if (!/(가맹점|상\s*호|매장\s*명|점\s*포\s*명|업\s*체\s*명)/.test(one)) add('check', 'E2', '상호(가맹점명) 항목이 보이지 않습니다.');
+  if (!/(주\s*소|[가-힣]+(시|도|군|구)\s+[가-힣0-9]+(로|길|동|읍|면))/.test(one)) add('check', 'E2', '가맹점 주소가 보이지 않습니다.');
+
+  if (!date) add('reject', 'E2', '결제 일자가 보이지 않습니다.');
+  else {
+    const [yy, mm] = S.month.split('-').map(Number);
+    if (date.getFullYear() !== yy || date.getMonth() + 1 !== mm) add('reject', 'R2', `결제일 ${ymd(date)}이(가) 활동 월(${S.month}) 밖입니다.`);
+    if (tm == null) add('check', 'E2', '결제 시간이 보이지 않습니다.');
+    else {
+      const ws = toMin(S.workStart), we = toMin(S.workEnd);
+      const weekday = date.getDay() >= 1 && date.getDay() <= 5;
+      const holiday = kw(S.holidays).includes(ymd(date));
+      if (weekday && !holiday && ws != null && we != null && tm >= ws && tm < we)
+        add('check', 'C1', `평일 업무시간(${S.workStart}~${S.workEnd}) 내 결제입니다.`);
+    }
+  }
+
+  const alc = findKw(kw(S.alcohol));
+  if (alc.length) add('check', 'C2', `회식성 지출 키워드: ${alc.join(', ')}`);
+  const book = findKw(kw(S.book));
+  if (book.length) add('check', 'C3', '도서 구매 건입니다. 도서명이 포함된 주문내역이 함께 있는지 확인하세요.');
+
+  return {status: statusOf(reasons), reasons, info};
+}
+
+$('#rcRun').onclick = () => {
+  const text = $('#rcText').value.trim();
+  if (!text) return alert('영수증 텍스트를 붙여넣어 주세요.');
+  const r = checkReceipt(text);
+  R.receipt.unshift({kind: '영수증', group: $('#rcGroup').value.trim(), target: $('#rcLabel').value.trim() || `영수증 #${R.receipt.length + 1}`, ...r});
+  renderAll();
+};
+$('#rcClear').onclick = () => { R.receipt = []; renderAll(); };
+$('#rcSample').onclick = () => {
+  $('#rcGroup').value = '러닝';
+  $('#rcLabel').value = '예시 - 소득공제 현금영수증';
+  $('#rcText').value = `현금영수증\n상호: 한강러너스 카페\n사업자번호: 220-81-62517\n주소: 서울시 강남구 테헤란로 123\n거래일시: 2026-11-14 19:32:10\n승인번호: 12345678\n거래구분: 소득공제\n합계: 48,000원\n카카오페이머니 결제`;
+};
+
+/* ---------- ① 파일 검사 ---------- */
+const OK_EXT = ['pdf', 'jpg', 'jpeg', 'png'];
+/* txt 읽기: UTF-8 우선, 깨지면 EUC-KR(윈도우 메모장 ANSI) */
+async function readText(f) {
+  const buf = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error); fr.readAsArrayBuffer(f); });
+  const u = new TextDecoder('utf-8').decode(buf);
+  if (!u.includes('\uFFFD')) return u;
+  try { return new TextDecoder('euc-kr').decode(buf); } catch (e) { return u; }
+}
+function groupFromName(base) {
+  const m = base.match(/^\s*(\d{1,2})\s*월\s*동호회\s*첨부\s*증빙\s*_\s*(.+?)\s*$/);
+  return m ? {month: +m[1], group: m[2]} : null;
+}
+$('#folderInput').onchange = $('#fileInput').onchange = async e => {
+  const files = [...e.target.files].filter(f => !f.name.startsWith('.') && !f.name.startsWith('~$'));
+  const [, mm] = S.month.split('-').map(Number);
+  for (const f of files) {
+    const path = f.webkitRelativePath || f.name;
+    const parts = path.split('/');
+    const folder = parts.length > 2 ? parts[parts.length - 2] : '';
+    const dot = f.name.lastIndexOf('.');
+    const ext = dot > 0 ? f.name.slice(dot + 1).toLowerCase() : '';
+    const base = dot > 0 ? f.name.slice(0, dot) : f.name;
+    const parsed = groupFromName(base);
+    const group = parsed ? parsed.group : folder;
+
+    if (ext === 'txt') {          // OCR 결과 → 영수증 내용 검사
+      let text;
+      try { text = await readText(f); }
+      catch (err) { R.files.push({kind: '파일', group, target: path, status: 'check', reasons: [{level: 'check', type: 'X', msg: '파일을 읽지 못했습니다(권한·잠금 확인).'}]}); continue; }
+      const r = checkReceipt(text);
+      R.receipt.push({kind: '영수증', group, target: path, ...r});
+      continue;
+    }
+    const reasons = [];
+    if (!parsed) reasons.push({level: 'check', type: 'F1', msg: `파일명이 규칙과 다릅니다: "${base}"`});
+    else if (parsed.month !== mm) reasons.push({level: 'check', type: 'F1', msg: `파일명의 월(${parsed.month}월)이 활동 월(${mm}월)과 다릅니다.`});
+    if (!OK_EXT.includes(ext)) reasons.push({level: 'check', type: 'F2', msg: `${ext ? ext.toUpperCase() : '확장자 없음'} 형식입니다. OCR·검토가 어렵습니다.`});
+    R.files.push({kind: '파일', group, target: path, status: statusOf(reasons), reasons, info: {크기: Math.round(f.size / 1024) + 'KB'}});
+  }
+  e.target.value = '';
+  renderAll();
+};
+$('#clearFiles').onclick = () => { R.files = []; renderAll(); };
+
+/* ---------- ③ 활동 인원 검사 ---------- */
+function addPeopleRow(v = {}) {
+  const d = document.createElement('div');
+  d.className = 'people-row';
+  d.innerHTML = `<input type="text" class="pg" placeholder="동호회명" value="${esc(v.g || '')}">
+    <input type="number" class="pr" min="1" placeholder="1" value="${esc(v.r || '')}">
+    <textarea class="pn" placeholder="홍길동, 김철수, ...">${esc(v.n || '')}</textarea>
+    <input type="number" class="pc" min="0" placeholder="명" value="${esc(v.c ?? '')}">
+    <input type="number" class="pd" min="0" placeholder="0" value="${esc(v.d ?? '')}">
+    <label style="margin:8px 0 0;color:var(--text)"><input type="checkbox" class="pm" ${v.m ? 'checked' : ''}> 있음</label>
+    <button class="x" title="삭제">✕</button>`;
+  d.querySelector('.x').onclick = () => d.remove();
+  $('#peopleRows').appendChild(d);
+}
+$('#pAdd').onclick = () => addPeopleRow();
+$('#pSample').onclick = () => {
+  $('#peopleRows').innerHTML = '';
+  addPeopleRow({g: '러닝', r: 1, n: '김가람, 이나래, 박다솜, 최라온, 정마루', c: 5, d: 0});
+  addPeopleRow({g: '러닝', r: 2, n: '김가람, 이나래, 한바다, 윤사랑', c: 4, d: 0});
+  addPeopleRow({g: '독서', r: 1, n: '가, 나, 다, 라, 마, 바, 사, 아, 자, 차, 카', c: 11, d: 0, m: false});
+};
+$('#pRun').onclick = () => {
+  const rows = [...document.querySelectorAll('.people-row:not(.people-head)')].map(d => ({
+    g: d.querySelector('.pg').value.trim(), r: +d.querySelector('.pr').value || 1,
+    names: d.querySelector('.pn').value.split(/[,\n·/、]+/).map(s => s.trim()).filter(Boolean),
+    c: d.querySelector('.pc').value === '' ? null : +d.querySelector('.pc').value,
+    dn: +d.querySelector('.pd').value || 0, m: d.querySelector('.pm').checked
+  })).filter(x => x.g);
+  const groups = {};
+  rows.forEach(x => (groups[x.g] = groups[x.g] || []).push(x));
+  R.people = [];
+  for (const [g, list] of Object.entries(groups)) {
+    list.sort((a, b) => a.r - b.r);
+    const seen = new Set();
+    for (const x of list) {
+      const reasons = [];
+      const uniq = [...new Set(x.names)];
+      if (uniq.length !== x.names.length) reasons.push({level: 'check', type: 'R5', msg: '같은 회차 명단에 같은 이름이 두 번 있습니다.'});
+      const dup = uniq.filter(n => seen.has(n));
+      const fresh = uniq.length - dup.length;
+      if (uniq.length && x.c != null) {
+        if (dup.length && x.c === uniq.length) reasons.push({level: 'reject', type: 'E4', msg: `이전 회차 참여자 ${dup.length}명(${dup.join(', ')})을 포함해 ${x.c}명으로 보고했습니다. 중복 제외 시 ${fresh}명입니다.`});
+        else if (x.c !== fresh) reasons.push({level: 'check', type: 'R5', msg: `명단 기준 ${fresh}명(중복 제외)인데 ${x.c}명으로 보고했습니다.`});
+      }
+      if (dup.length && x.dn !== dup.length) reasons.push({level: 'check', type: 'E4', msg: `'(중복인원 ${dup.length}명)' 표기가 필요합니다. (현재 ${x.dn}명 표기)`});
+      const head = uniq.length || x.c || 0;
+      if (head >= 10 && !x.m) reasons.push({level: 'reject', type: 'R4', msg: `${head}명 활동인데 자필 명부가 없습니다.`});
+      R.people.push({kind: '인원', group: g, target: `${x.r}회차`, status: statusOf(reasons), reasons,
+        info: {'명단 인원': uniq.length ? uniq.length + '명' : '', '중복 인원': dup.length ? dup.length + '명' : '', '보고 인원': x.c != null ? x.c + '명' : ''}});
+      uniq.forEach(n => seen.add(n));
+    }
+  }
+  renderAll();
+};
+addPeopleRow(); addPeopleRow();
+
+/* ---------- ④ 결과·통계 ---------- */
+const allResults = () => [...R.files, ...R.receipt, ...R.people];
+function renderSummary() {
+  const all = allResults();
+  const cnt = st => all.filter(r => r.status === st).length;
+  const reasonsAll = all.flatMap(r => r.reasons.map(x => ({...x, group: r.group})));
+  $('#kpis').innerHTML = [
+    ['검사 건수', all.length], ['통과', cnt('pass')], ['확인 필요', cnt('check')], ['반려', cnt('reject')],
+    ['반려율', all.length ? Math.round(cnt('reject') / all.length * 100) + '%' : '-']
+  ].map(([l, v]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+
+  const byType = {};
+  reasonsAll.forEach(x => { const t = byType[x.type] = byType[x.type] || {reject: 0, check: 0}; t[x.level]++; });
+  const typeRows = Object.entries(byType).sort((a, b) => (b[1].reject + b[1].check) - (a[1].reject + a[1].check));
+  const total = reasonsAll.length || 1;
+  $('#typeTable').innerHTML = typeRows.length ? `<table><thead><tr><th>오류 유형</th><th>반려</th><th>확인 필요</th><th>합계</th><th>비중</th></tr></thead><tbody>` +
+    typeRows.map(([t, v]) => `<tr><td>${esc(TYPES[t][0])}</td><td class="num">${v.reject}</td><td class="num">${v.check}</td><td class="num">${v.reject + v.check}</td><td class="num">${Math.round((v.reject + v.check) / total * 100)}%</td></tr>`).join('') +
+    '</tbody></table>' : '<div class="empty">아직 오류가 없습니다.</div>';
+
+  const byGroup = {};
+  all.forEach(r => { const k = r.group || '(미지정)'; const g = byGroup[k] = byGroup[k] || {pass: 0, check: 0, reject: 0}; g[r.status]++; });
+  $('#groupTable').innerHTML = Object.keys(byGroup).length ? `<table><thead><tr><th>동호회</th><th>통과</th><th>확인 필요</th><th>반려</th></tr></thead><tbody>` +
+    Object.entries(byGroup).sort((a, b) => b[1].reject - a[1].reject).map(([g, v]) => `<tr><td>${esc(g)}</td><td class="num">${v.pass}</td><td class="num">${v.check}</td><td class="num">${v.reject}</td></tr>`).join('') +
+    '</tbody></table>' : '<div class="empty">결과가 없습니다.</div>';
+  $('#allResults').innerHTML = resultTable(all, true);
+}
+$('#exportCsv').onclick = () => {
+  const all = allResults();
+  if (!all.length) return alert('내보낼 결과가 없습니다.');
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const lines = [['활동월', '구분', '동호회', '대상', '결과', '사유수준', '오류유형', '사유', '결제일시', '금액', '사업자번호'].map(q).join(',')];
+  all.forEach(r => {
+    const base = [S.month, r.kind, r.group, r.target, STATUS_LABEL[r.status]];
+    const tail = [r.info?.['결제일시'], r.info?.['금액'], r.info?.['사업자번호']];
+    if (!r.reasons.length) lines.push([...base, '', '', '', ...tail].map(q).join(','));
+    r.reasons.forEach(x => lines.push([...base, STATUS_LABEL[x.level], TYPES[x.type][0], x.msg, ...tail].map(q).join(',')));
+  });
+  const blob = new Blob(['﻿' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `동호회_증빙검사_${S.month}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('#clearAll').onclick = () => { if (confirm('모든 검사 결과를 지울까요?')) { R.files = []; R.receipt = []; R.people = []; renderAll(); renderSummary(); } };
+
+/* ---------- ⑤ 반려 안내문 ---------- */
+$('#msgBuild').onclick = () => {
+  const inclCheck = $('#msgIncludeCheck').checked;
+  const due = $('#msgDue').value.trim() || '____';
+  const [, mm] = S.month.split('-').map(Number);
+  const byGroup = {};
+  allResults().forEach(r => r.reasons.forEach(x => {
+    if (x.level === 'reject' || inclCheck) (byGroup[r.group || '(미지정)'] = byGroup[r.group || '(미지정)'] || []).push({...x, target: r.target});
+  }));
+  const groups = Object.entries(byGroup);
+  if (!groups.length) { $('#messages').innerHTML = '<div class="card empty">안내할 항목이 없습니다.</div>'; return; }
+  $('#messages').innerHTML = groups.map(([g, items], i) => {
+    const types = [...new Set(items.map(x => x.type))];
+    const body =
+`[${g}] ${mm}월 동호회 활동 보고 보완 요청
+
+안녕하세요. ${mm}월 활동 보고 증빙을 검토한 결과, 아래 항목이 증빙 기준에 맞지 않아 보완을 요청드립니다.
+
+■ 확인된 내용
+${items.map((x, n) => `${n + 1}. ${x.target} - ${x.msg}`).join('\n')}
+
+■ 이렇게 보완해주세요
+${types.filter(t => TYPES[t][1]).map(t => `· ${TYPES[t][0]}: ${TYPES[t][1]}`).join('\n')}
+
+보완 기한: ${due}까지 재상신 부탁드립니다.
+기한 내 보완이 어려운 경우 지원금 지급이 지연될 수 있습니다.`;
+    return `<div class="card"><h2>${esc(g)} <span class="hint">(${items.length}건)</span></h2><div class="msg" id="msg${i}">${esc(body)}</div><button class="btn ghost" data-copy="msg${i}">복사</button></div>`;
+  }).join('');
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => {
+    const t = document.getElementById(b.dataset.copy).textContent;
+    const done = () => { b.textContent = '복사됨 ✓'; setTimeout(() => b.textContent = '복사', 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => fallbackCopy(t, done));
+    else fallbackCopy(t, done);
+  });
+};
+function fallbackCopy(t, done) {
+  const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) { alert('복사가 막혀 있습니다. 직접 드래그해서 복사해주세요.'); }
+  ta.remove();
+}
+
+/* ---------- 설정 ---------- */
+const SMAP = {sMonth: 'month', sWorkStart: 'workStart', sWorkEnd: 'workEnd', sHq: 'hq', sHolidays: 'holidays', sPay: 'pay', sAlcohol: 'alcohol', sBook: 'book'};
+function loadSettingsUI() { for (const [id, k] of Object.entries(SMAP)) document.getElementById(id).value = S[k]; }
+$('#sSave').onclick = () => {
+  for (const [id, k] of Object.entries(SMAP)) S[k] = document.getElementById(id).value.trim() || DEFAULTS[k];
+  localStorage.setItem(SKEY, JSON.stringify(S));
+  $('#sSaved').textContent = '저장됨 ✓';
+  setTimeout(() => $('#sSaved').textContent = '', 1500);
+};
+$('#sReset').onclick = () => { S = Object.assign({}, DEFAULTS); localStorage.removeItem(SKEY); loadSettingsUI(); };
+loadSettingsUI();
+</script>
+</body>
+</html>
