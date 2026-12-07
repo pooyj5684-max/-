@@ -7,26 +7,26 @@
 <title>영수증 글자 읽기(OCR) 실행 가이드</title>
 <style>
 :root{
-  --brand:#10295c; --brand2:#0b1d42; --point:#1fb5a8; --pointbg:#e3f6f4;
-  --bg:#f4f6fa; --surface:#ffffff; --ink:#1c2433; --muted:#5d6779; --line:#dfe4ec;
-  --accent:#10295c; --soft:#eef2f8;
+  --brand:#652f8d; --brand2:#4e2370; --point:#a6ce39; --pointbg:#f1f8de;
+  --bg:#f6f4f9; --surface:#ffffff; --ink:#241f2b; --muted:#665f72; --line:#e5e0ec;
+  --accent:#652f8d; --soft:#f2eef7;
   --good:#0a8a1f; --goodbg:#e8f6ea; --warn:#b77900; --warnbg:#fff5dc; --bad:#c62f30; --badbg:#fdecec;
-  --term:#0c1a33; --termink:#e6ecf5;
+  --term:#1d1828; --termink:#e6ecf5;
   --font-display:'Nanum Gothic','Noto Sans KR','Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',sans-serif;
   --font-body:'Noto Sans KR','Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',sans-serif;
   --mono:Consolas,'D2Coding','Cascadia Mono',monospace;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#111723; --surface:#1a2230; --ink:#e7ecf4; --muted:#a3adbf; --line:#2e3949;
-  --accent:#8fb4ff; --soft:#222c3c; --pointbg:#173431; --brand:#0d2147; --brand2:#091733;
+  --bg:#17141c; --surface:#211d28; --ink:#ece8f2; --muted:#aaa2b8; --line:#363042;
+  --accent:#c9a6e8; --soft:#2a2533; --pointbg:#2b3320; --brand:#4e2370; --brand2:#3a1a54;
   --goodbg:#16301b; --warnbg:#33290f; --badbg:#3a1c1d; --good:#5cd06e; --warn:#f0bb45; --bad:#ff7b7b;
-  --term:#070e1c; color-scheme:dark;}}
+  --term:#120f17; color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --bg:#111723; --surface:#1a2230; --ink:#e7ecf4; --muted:#a3adbf; --line:#2e3949;
-  --accent:#8fb4ff; --soft:#222c3c; --pointbg:#173431; --brand:#0d2147; --brand2:#091733;
+  --bg:#17141c; --surface:#211d28; --ink:#ece8f2; --muted:#aaa2b8; --line:#363042;
+  --accent:#c9a6e8; --soft:#2a2533; --pointbg:#2b3320; --brand:#4e2370; --brand2:#3a1a54;
   --goodbg:#16301b; --warnbg:#33290f; --badbg:#3a1c1d; --good:#5cd06e; --warn:#f0bb45; --bad:#ff7b7b;
-  --term:#070e1c; color-scheme:dark;}
+  --term:#120f17; color-scheme:dark;}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.6;
   word-break:keep-all;overflow-wrap:break-word}
@@ -50,9 +50,9 @@ section{margin-bottom:34px}
 /* 한눈에 보기 */
 .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:st}
 .fstep{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 16px 16px}
-.fstep:not(:last-child)::after{content:"";position:absolute;right:-12px;top:50%;width:10px;height:10px;border-top:2px solid var(--point);border-right:2px solid var(--point);transform:translateY(-50%) rotate(45deg);z-index:1}
+.fstep:not(:last-child)::after{content:"";position:absolute;right:-12px;top:50%;width:10px;height:10px;border-top:2px solid var(--accent);border-right:2px solid var(--accent);transform:translateY(-50%) rotate(45deg);z-index:1}
 .fstep .ic{width:42px;height:42px;border-radius:12px;background:var(--soft);display:grid;place-items:center;margin-bottom:10px;color:var(--accent)}
-.fstep .no{font-size:12px;font-weight:700;color:var(--point)}
+.fstep .no{font-size:12px;font-weight:700;color:var(--accent)}
 .fstep h3{font-size:16px;margin:2px 0 4px}
 .fstep p{margin:0;font-size:13.5px;color:var(--muted)}
 a.fstep{color:inherit;text-decoration:none;display:block}
@@ -121,7 +121,7 @@ details.t[open] summary .chev{transform:rotate(180deg)}
 /* 대안 */
 .alt{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .altc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
-.altc .no{font-size:12px;font-weight:700;color:var(--point)}
+.altc .no{font-size:12px;font-weight:700;color:var(--accent)}
 .altc h3{font-size:15.5px;margin:2px 0 8px}
 .altc p{margin:0;font-size:13.5px;color:var(--muted)}
 .or{margin-top:14px;display:flex;gap:10px;align-items:center;background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:12px 16px;font-size:14px}
@@ -305,6 +305,14 @@ footer{color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padd
   <section>
     <div class="sh"><h2>이런 메시지가 나오면</h2><span>눌러서 해결 방법 보기</span></div>
     <div class="trouble">
+
+      <details class="t" open>
+        <summary><div><h3>windows_ocr.ps1을 못 찾는대요</h3><span class="msg">'.\windows_ocr.ps1' 용어가 cmdlet, 함수, 스크립트 파일 … 인식되지 않습니다</span></div><span class="chev">▾</span></summary>
+        <dl class="tb">
+          <dt>왜 그런가요</dt><dd>지금 있는 폴더(PS 뒤에 보이는 경로)에 <b>windows_ocr.ps1 파일이 없어요.</b> 다운로드 폴더에 그대로 있거나, 이름이 <code style="font-family:var(--mono)">windows_ocr.ps1.txt</code>처럼 바뀐 경우가 많아요.</dd>
+          <dt>어떻게 하나요</dt><dd><ol><li>다운로드 폴더에서 <b>windows_ocr.ps1</b>을 찾아 <b class="v-script">auto_donghohei</b> 폴더로 옮기기</li><li>탐색기 <b>보기 → 표시 → 파일 확장명</b>을 켜고, 이름 끝에 <b>.txt</b>가 붙어 있으면 지우기</li><li>② 명령 다시 실행. 또는 검토실 ① 넣기의 <b>OCR 명령 복사</b> 버튼을 쓰면 위치를 직접 지정할 수 있어요.</li></ol></dd>
+        </dl>
+      </details>
 
       <details class="t">
         <summary><div><h3>스크립트 실행이 막혔어요</h3><span class="msg">이 시스템에서 스크립트를 실행할 수 없으므로 … 로드할 수 없습니다</span></div><span class="chev">▾</span></summary>
