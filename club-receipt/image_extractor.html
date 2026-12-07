@@ -713,7 +713,7 @@ function cleanBody(t) {
 /* 규칙대로면 strict. 아니어도 '11월_동호회_첨부증빙_양식_강동러너', '첨부증빙_양식(영수증부착_必)_럭키볼_11월_…'처럼
    흔한 변형에서 동호회명을 최대한 뽑는다(loose). 동호회명 뒤에 붙은 메모(예: _사업자번호정보)는 버린다. */
 function parseClubName(base) {
-  const s = base.match(/^\s*(\d{1,2})\s*월\s*동호회\s*첨부\s*증빙\s*_\s*(.+?)\s*$/);
+  const s = base.match(/^\s*(?:\d{1,3}\s*[._)]\s*)?(\d{1,2})\s*월\s*동호회\s*첨부\s*증빙\s*_\s*(.+?)\s*$/);
   if (s) return {month: +s[1], group: s[2], strict: true};
   const mOf = b => { const m = b.match(/(\d{1,2})\s*월/); return m ? +m[1] : null; };
   // '[킹지한과 아이들] - 11월 …', '「…」', '【…】'처럼 앞에 괄호로 동호회명을 쓴 경우
