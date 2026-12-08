@@ -14,53 +14,71 @@
     --font-display:'Nanum Gothic','Noto Sans KR','Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',sans-serif;
     --font-body:'Noto Sans KR','Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',sans-serif;
     --ok:#1f8a4c;--okbg:#e6f4ec;--warn:#9a6700;--warnbg:#fff4d6;--bad:#c0322b;--badbg:#fde8e7;--none:#5b6570;--nonebg:#eef0f3;--suppc:#b07a00;
-    --series-1:#257de0;--st-good:#0aac23;--st-warn:#fbb315;--st-crit:#dc3c3d;--st-doing:#9aa3ad;--st-todo:#d5dade;
+    --series-1:#257de0;--series-2:#f47230;--series-3:#00b894;--series-4:#f2a600;
+    --st-good:#0aac23;--st-warn:#fbb315;--st-crit:#dc3c3d;--st-doing:#9aa3ad;--st-todo:#d5dade;
     color-scheme:light;
   }
   @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
     --bg:#17141c;--surface:#211d28;--ink:#ece8f2;--muted:#aaa2b8;--line:#363042;--accent:#c9a6e8;--soft:#2a2533;--tint:#1c1922;--ph:#2a2533;
     --limebg:#2b3320;--brand:#4e2370;--brand2:#3a1a54;
     --ok:#5cd06e;--okbg:#16301b;--warn:#f0bb45;--warnbg:#33290f;--bad:#ff7b7b;--badbg:#3a1c1d;--none:#b5bcc5;--nonebg:#2c3038;--suppc:#d79a1c;
-    --series-1:#3987e5;--st-todo:#3a3f47;--st-doing:#6b7480;color-scheme:dark;}}
+    --series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--series-4:#d28e05;--st-todo:#3a3f47;--st-doing:#6b7480;color-scheme:dark;}}
   :root[data-theme="dark"]{
     --bg:#17141c;--surface:#211d28;--ink:#ece8f2;--muted:#aaa2b8;--line:#363042;--accent:#c9a6e8;--soft:#2a2533;--tint:#1c1922;--ph:#2a2533;
     --limebg:#2b3320;--brand:#4e2370;--brand2:#3a1a54;
     --ok:#5cd06e;--okbg:#16301b;--warn:#f0bb45;--warnbg:#33290f;--bad:#ff7b7b;--badbg:#3a1c1d;--none:#b5bcc5;--nonebg:#2c3038;--suppc:#d79a1c;
-    --series-1:#3987e5;--st-todo:#3a3f47;--st-doing:#6b7480;color-scheme:dark;}
+    --series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--series-4:#d28e05;--st-todo:#3a3f47;--st-doing:#6b7480;color-scheme:dark;}
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:14.5px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
   h1,h2,h3,h4{font-family:var(--font-display);font-weight:800;text-wrap:balance;letter-spacing:-.01em}
-  header{background:var(--brand);color:#fff;padding:16px 24px 10px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-  header h1{margin:0;font-size:19px}
-  header h1 small{font-weight:400;font-size:12px;color:rgba(255,255,255,.75);margin-left:6px;font-family:var(--font-body)}
-  header p{margin:2px 0 0;color:rgba(255,255,255,.75);font-size:12px}
-  header .hr{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:rgba(255,255,255,.85)}
-  header .month input{margin-left:6px;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font:inherit;color-scheme:dark}
-  .hbtn{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;cursor:pointer}
+  /* 헤더 + 단계 탭 */
+  header{background:var(--brand);color:#fff;padding:14px 28px 0;position:sticky;top:0;z-index:5;border-bottom:4px solid var(--lime)}
+  .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .top h1{margin:0;font-size:19px}
+  .top h1 small{font-weight:400;font-size:12.5px;color:rgba(255,255,255,.75);margin-left:8px;font-family:var(--font-body)}
+  .top .r{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .hbtn{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:5px 13px;font:inherit;font-size:12.5px;cursor:pointer}
   .hbtn:hover{background:rgba(255,255,255,.12)}
-  nav{display:flex;gap:2px;padding:0 24px;background:var(--brand);border-bottom:4px solid var(--lime);position:sticky;top:0;z-index:5;overflow-x:auto}
-  nav button{border:0;background:none;padding:10px 14px 9px;font:inherit;font-weight:700;color:rgba(255,255,255,.78);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-4px;white-space:nowrap}
+  .hbtn.on{background:#fff;color:var(--brand)}
+  #month{padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:12.5px;color-scheme:dark}
+  nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
+  nav button{display:flex;align-items:center;gap:9px;border:0;background:none;padding:9px 16px 11px;font:inherit;font-weight:700;font-size:15px;color:rgba(255,255,255,.75);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-4px;white-space:nowrap}
   nav button:hover{color:#fff}
+  nav button .n{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.6);display:grid;place-items:center;font-size:12px;flex:none}
   nav button.on{color:#fff;border-bottom-color:#fff}
-  nav .cnt{font-size:11px;background:var(--lime);color:#2a3310;border-radius:999px;padding:0 7px;margin-left:4px}
-  main{padding:22px 24px 48px}
+  nav button.on .n{background:#fff;color:var(--brand);border-color:#fff}
+  nav button.done .n{background:var(--lime);border-color:var(--lime);color:#2a3310}
+  nav button .s{font-weight:400;font-size:12px;opacity:.85}
+  main{padding:24px 28px 48px;max-width:1480px;margin:0 auto}
   section{display:none} section.on{display:block}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
-  .card h2{margin:0 0 8px;font-size:16px}
-  .card h3{margin:14px 0 6px;font-size:13.5px}
-  .hint{color:var(--muted);font-size:12.5px;margin:4px 0 10px}
-  label.l{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px;font-weight:700}
-  input[type=text],input[type=number],input[type=month],textarea,select{padding:7px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--surface);color:var(--ink)}
-  input:focus,textarea:focus,select:focus{outline:2px solid var(--lime);outline-offset:1px}
-  textarea{width:100%;min-height:90px;resize:vertical;font-size:13px}
+  /* 공통 부품 */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+  .card h2{margin:0 0 6px;font-size:17px}
+  .card h3{margin:16px 0 6px;font-size:14.5px}
+  .hint{color:var(--muted);font-size:13px;margin:2px 0 10px}
+  label.l{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px;font-weight:700}
+  input[type=text],input[type=number],input[type=month],textarea,select{padding:8px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--surface);color:var(--ink)}
+  input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--lime);outline-offset:1px}
+  textarea{width:100%;min-height:90px;resize:vertical;font-size:13.5px;line-height:1.7}
   .full{width:100%}
-  .btn{display:inline-block;border:1px solid var(--accent);background:var(--accent);color:var(--bg);border-radius:999px;padding:7px 15px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;margin:4px 4px 0 0}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);border-radius:999px;padding:8px 16px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;margin:4px 4px 0 0}
+  .btn.big{padding:11px 24px;font-size:15.5px}
   .btn.ghost{background:var(--soft);color:var(--ink);border-color:var(--line)}
-  .btn.sm{padding:4px 11px;font-size:12px}
+  .btn.sm{padding:5px 12px;font-size:12.5px}
   .btn:disabled{opacity:.45;cursor:default}
-  .drop{border:2px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--muted);background:var(--tint)}
+  details.more{margin-top:14px}
+  details.more>summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:14px;list-style:none}
+  details.more>summary::before{content:'▸ ';}
+  details.more[open]>summary::before{content:'▾ ';}
+  details.more>.inner{margin-top:12px}
+  .drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:30px 20px;text-align:center;color:var(--muted);background:var(--tint);cursor:pointer}
+  .drop b{display:block;color:var(--ink);font-size:15.5px;margin-top:4px}
+  .drop .ic{font-size:30px;line-height:1}
   .drop.over{border-color:var(--lime);background:var(--limebg);color:var(--ink)}
-  .row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:8px}
+  .ok-line{color:var(--ok);font-size:13.5px;margin-top:8px;font-weight:700}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:8px}
+  .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+  .g2>.card{margin-bottom:0}
   table{width:100%;border-collapse:collapse;font-size:13px}
   th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
   th{background:var(--tint);color:var(--muted);font-weight:700;white-space:nowrap}
@@ -69,250 +87,372 @@
   .b-pass{background:var(--okbg);color:var(--ok)} .b-check{background:var(--warnbg);color:var(--warn)} .b-reject{background:var(--badbg);color:var(--bad)}
   .b-none,.b-todo,.b-doing{background:var(--nonebg);color:var(--none)} .b-supp{background:var(--warnbg);color:var(--warn)} .b-skip{background:var(--nonebg);color:var(--none)}
   .pill{display:inline-block;background:var(--limebg);border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:700}
-  .progress{font-size:13px;color:var(--muted);margin-top:8px;min-height:20px}
-  ul.reasons{margin:0;padding-left:16px;font-size:13px}
+  .progress{font-size:13.5px;color:var(--muted);margin-top:8px;min-height:20px}
+  ul.reasons{margin:0;padding-left:18px;font-size:13px}
   ul.reasons li.reject{color:var(--bad)} ul.reasons li.check{color:var(--warn)}
-  .empty{color:var(--muted);padding:12px 0}
-  /* 검토 화면 */
-  .rv{display:grid;grid-template-columns:250px minmax(0,1fr) 320px;gap:14px;align-items:start}
-  .rv aside{position:sticky;top:60px;max-height:calc(100vh - 74px);overflow:auto}
-  .clist .f{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
-  .clist .f button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--muted)}
-  .clist .f button.on{border-color:var(--accent);color:var(--accent);font-weight:700}
-  .clist .it{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 10px;margin-bottom:6px;cursor:pointer;font:inherit}
-  .clist .it.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-  .clist .it .n{font-weight:700;font-size:13px;word-break:break-all}
-  .clist .it .s{font-size:11px;color:var(--muted);margin-top:2px}
-  .bar{height:4px;background:var(--st-todo);border-radius:2px;margin-top:5px;overflow:hidden}
-  .bar i{display:block;height:100%;background:var(--series-1)}
-  .doc{margin-bottom:18px}
-  .doc .dh{font-size:12px;color:var(--muted);margin:0 0 6px;word-break:break-all}
-  .doc .body{font-size:12px;background:var(--tint);border:1px solid var(--line);border-radius:10px;padding:6px 10px;white-space:pre-wrap;margin-bottom:8px;max-height:120px;overflow:auto}
-  .rc{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--surface);outline:none}
-  .rc.focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--soft)}
-  .rc.decided{background:var(--tint)}
-  .rc .ph{background:var(--ph);border-radius:10px;min-height:160px;display:flex;align-items:center;justify-content:center;cursor:zoom-in;overflow:hidden}
-  .rc .ph img{max-width:100%;max-height:420px;display:block}
-  .rc .ph .noimg{font-size:12px;color:var(--muted);padding:12px;text-align:center}
-  .rc .nm{font-size:12px;color:var(--muted);word-break:break-all}
-  .rc .info{font-size:12px;color:var(--muted);margin:6px 0}
-  .rc .info b{color:var(--ink);font-weight:600}
-  .rc details{margin:6px 0}
-  .rc summary{cursor:pointer;font-size:12px;color:var(--accent)}
-  .dec{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
-  .dec button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
-  .dec button.on[data-d=pass]{background:var(--ok);border-color:var(--ok);color:#fff}
-  .dec button.on[data-d=reject]{background:var(--bad);border-color:var(--bad);color:#fff}
-  .dec button.on[data-d=supp]{background:var(--suppc);border-color:var(--suppc);color:#fff}
-  .dec button.on[data-d=skip]{background:var(--none);border-color:var(--none);color:#fff}
-  .dec kbd{font-size:10px;color:var(--muted);margin-left:3px}
-  .dec button.on kbd{color:#fff}
-  .dec input{flex:1;min-width:140px}
-  .side .card{padding:14px}
-  .msg{white-space:pre-wrap;background:var(--tint);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;max-height:300px;overflow:auto}
-  .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px}
-  .kv .v{text-align:right;font-variant-numeric:tabular-nums}
-  /* 대시보드 */
-  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:16px}
-  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
-  .kpi .v{font-size:24px;font-weight:800;font-family:var(--font-display);font-variant-numeric:tabular-nums}
-  .kpi .l{font-size:12px;color:var(--muted)}
-  .kpi .sub{font-size:11px;color:var(--muted)}
-  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-  .hbar{display:grid;grid-template-columns:170px minmax(0,1fr) 48px;gap:8px;align-items:center;font-size:12px;margin:3px 0}
-  .hbar .lb{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .hbar .tr{height:16px;position:relative}
-  .hbar .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--series-1);border-radius:0 4px 4px 0;min-width:2px}
-  .hbar .vl{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
-  .seg{display:flex;height:22px;border-radius:4px;overflow:hidden;gap:2px;background:var(--surface)}
-  .seg i{display:block;height:100%}
-  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-top:8px;color:var(--ink)}
-  .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
-  .vbars{display:flex;align-items:flex-end;gap:14px;height:150px;border-bottom:1px solid var(--line);padding:0 6px}
-  .vbars .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px}
-  .vbars .c i{display:block;width:28px;background:var(--series-1);border-radius:4px 4px 0 0;min-height:2px}
-  .vbars .c .vl{margin-bottom:3px;font-variant-numeric:tabular-nums}
-  .vlabels{display:flex;gap:14px;padding:4px 6px 0;font-size:12px;color:var(--muted)}
-  .vlabels span{flex:1;text-align:center}
-  #tip{position:fixed;pointer-events:none;background:#241f2b;color:#fff;font-size:12px;padding:5px 8px;border-radius:8px;display:none;z-index:20;max-width:320px}
-  .viewer{position:fixed;inset:0;background:rgba(12,15,24,.82);display:none;align-items:center;justify-content:center;z-index:30;cursor:zoom-out}
-  .viewer img{max-width:96vw;max-height:96vh;background:#fff}
+  .empty{color:var(--muted);padding:14px 0}
+  .empty-big{text-align:center;padding:48px 20px;color:var(--muted)}
+  .empty-big b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
   code{background:var(--soft);padding:1px 6px;border-radius:6px}
-  ol.steps{margin:6px 0 0;padding-left:20px;font-size:13px}
-  ol.steps li{margin:4px 0}
-  /* 이름 정리 */
-  .rn-grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start}
-  .rn-step{display:flex;align-items:center;gap:8px;margin:0 0 8px}
-  .rn-step .no{width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
-  .rn-step h2{margin:0}
-  .rn-sum{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
-  .rn-sum span{border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700}
+  ol.steps{margin:6px 0 0;padding-left:20px;font-size:13.5px}
+  ol.steps li{margin:6px 0}
+  .cmdbox{white-space:pre;overflow:auto;max-height:180px;background:#1d1828;color:#ece8f2;border-radius:10px;padding:10px 12px;font-family:Consolas,'D2Coding',monospace;font-size:12px}
+  .seg-tabs{display:inline-flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:16px}
+  .seg-tabs button{border:0;background:none;border-radius:999px;padding:6px 16px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
+  .seg-tabs button.on{background:var(--soft);color:var(--accent)}
+  .banner{display:block;border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:14px}
+  .banner::after{content:"";display:block;clear:both}
+  .banner.lime{background:var(--limebg)} .banner.warn{background:var(--warnbg);color:var(--ink)}
+  .banner .btn{float:right;margin:-3px 0 0 12px}
+  /* 1. 파일 넣기 */
+  .tiles{display:flex;gap:12px;margin:4px 0 14px;flex-wrap:wrap}
+  .tile{flex:1;min-width:150px;border-radius:14px;padding:12px 16px}
+  .tile b{display:block;font-size:28px;line-height:1.15;font-family:var(--font-display)}
+  .tile span{font-size:13px}
+  .t-ok{background:var(--okbg);color:var(--ok)} .t-warn{background:var(--warnbg);color:var(--warn)} .t-none{background:var(--nonebg);color:var(--none)} .t-bad{background:var(--badbg);color:var(--bad)}
+  .fix{border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:12px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:12px;align-items:center;margin-bottom:8px;font-size:14px}
+  .fix select{width:100%}
+  .fix.miss{border-left-color:var(--none)}
   #rnTable td{vertical-align:middle}
   #rnTable input[type=text]{width:100%;padding:5px 8px}
   #rnTable select{width:100%;max-width:340px;padding:5px 8px;font-size:12px}
   #rnTable tr.miss td{background:var(--badbg)}
   #rnTable tr.manual td:first-child{box-shadow:inset 4px 0 0 var(--lime)}
   #rnTable .newname{font-size:12px;color:var(--muted);word-break:break-all}
-  .cmdbox{white-space:pre;overflow:auto;max-height:180px;background:#1d1828;color:#ece8f2;border-radius:10px;padding:10px 12px;font-family:Consolas,'D2Coding',monospace;font-size:12px}
-  @media (max-width:1200px){.rv{grid-template-columns:220px minmax(0,1fr)}.rv .side{grid-column:1/-1;position:static;max-height:none}.grid2,.rn-grid{grid-template-columns:1fr}}
+  .rn-sum{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+  .rn-sum span{border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700}
+  /* 2. 검토하기 */
+  .rv{display:grid;grid-template-columns:240px minmax(0,1fr) 300px;gap:16px;align-items:start}
+  .rv aside{position:sticky;top:120px;max-height:calc(100vh - 136px);overflow:auto}
+  .cl .prog{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+  .cl .prog i{display:block;height:100%;background:var(--accent);border-right:6px solid var(--lime)}
+  .cl .lg{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:var(--muted);margin-bottom:8px}
+  .cl .f{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+  .cl .f button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--muted)}
+  .cl .f button.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+  .cl .it{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 11px;margin-bottom:6px;cursor:pointer;font:inherit;font-size:14px}
+  .cl .it.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .cl .it .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cl .it small{margin-left:auto;color:var(--muted);font-size:12px;flex:none}
+  .dot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
+  .d-todo{background:var(--st-todo)} .d-check{background:var(--st-warn)} .d-bad{background:var(--st-crit)} .d-done{background:var(--st-good)}
+  .rhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .rhead h2{margin:0;font-size:21px}
+  .rhead .nav{margin-left:auto;display:flex;gap:6px}
+  .rcpt{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px}
+  .ph{background:var(--ph);border-radius:12px;min-height:380px;display:flex;align-items:center;justify-content:center;cursor:zoom-in;overflow:hidden}
+  .ph img{max-width:100%;max-height:560px;display:block}
+  .ph .noimg{font-size:13px;color:var(--muted);padding:16px;text-align:center}
+  .fname{font-size:12px;color:var(--muted);word-break:break-all;margin-top:6px}
+  .verdict{border-radius:14px;padding:14px 16px;font-size:16px;font-weight:800;margin-bottom:14px}
+  .verdict p{margin:6px 0 0;font-weight:400;font-size:14px}
+  .v-pass{background:var(--okbg);color:var(--ok)} .v-check{background:var(--warnbg);color:var(--warn)} .v-reject{background:var(--badbg);color:var(--bad)} .v-none{background:var(--nonebg);color:var(--none)}
+  .verdict p,.verdict li{color:var(--ink)}
+  .kv{display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px 10px;font-size:14px;margin-bottom:14px}
+  .kv>span{color:var(--muted)} .kv>b{font-weight:700;word-break:break-all}
+  .decs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+  .decs button{border:2px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;font:inherit;font-weight:800;font-size:14.5px;background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+  .decs button kbd{display:block;font-family:inherit;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:1px}
+  .decs [data-d=pass]{border-color:var(--ok);color:var(--ok)} .decs [data-d=reject]{border-color:var(--bad);color:var(--bad)} .decs [data-d=supp]{border-color:var(--suppc);color:var(--suppc)}
+  .decs button.on[data-d=pass]{background:var(--ok);color:#fff} .decs button.on[data-d=reject]{background:var(--bad);color:#fff}
+  .decs button.on[data-d=supp]{background:var(--suppc);color:#fff} .decs button.on[data-d=skip]{background:var(--none);border-color:var(--none);color:#fff}
+  .decs button.on kbd{color:#fff}
+  .decs button.sug{box-shadow:0 0 0 3px var(--soft)}
+  .rmain details{margin:8px 0}
+  .rmain summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:700}
+  .autostrip{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .autostrip button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
+  .donebox{text-align:center;padding:36px 16px}
+  .donebox .bigicon{font-size:40px}
+  .side .card{padding:16px}
+  .stabs{display:flex;gap:4px;margin-bottom:12px}
+  .stabs button{border:0;background:none;border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;font-weight:700;color:var(--muted);cursor:pointer}
+  .stabs button.on{background:var(--soft);color:var(--accent)}
+  .msg{white-space:pre-wrap;background:var(--tint);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;max-height:340px;overflow:auto;margin-bottom:8px}
+  .tipbox{background:var(--limebg);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:8px}
+  .kv2{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:13.5px}
+  .kv2 .v{text-align:right;font-variant-numeric:tabular-nums}
+  /* 3·4. 결과·사례 */
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .kpi .l{font-size:13px;color:var(--muted)}
+  .kpi .v{font-size:30px;font-weight:800;font-family:var(--font-display);font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
+  .kpi .v small{font-size:14px;font-weight:700}
+  .kpi .sub{font-size:12px;color:var(--muted)}
+  .kpi.bad{background:var(--badbg);border-color:transparent} .kpi.bad .l,.kpi.bad .v{color:var(--bad)}
+  .kpi.warn{background:var(--warnbg);border-color:transparent} .kpi.warn .l,.kpi.warn .v{color:var(--warn)}
+  .kpi.ok{background:var(--okbg);border-color:transparent} .kpi.ok .l,.kpi.ok .v{color:var(--ok)}
+  .summ{background:var(--soft);border-radius:12px;padding:12px 16px;font-size:15px;margin-bottom:14px}
+  .ins{margin:0;padding:0;list-style:none}
+  .ins li{margin:8px 0;font-size:14px}
+  .ins b.k{margin-right:6px}
+  .k-good{color:var(--ok)} .k-warn{color:var(--warn)} .k-next{color:var(--accent)}
+  .hbar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:13.5px;margin:7px 0}
+  .hbar .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hbar .tr{height:16px;position:relative}
+  .hbar .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--series-1);border-radius:0 4px 4px 0;min-width:2px}
+  .hbar .vl{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+  .seg{display:flex;height:24px;border-radius:4px;overflow:hidden;gap:2px;background:var(--surface)}
+  .seg i{display:block;height:100%}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-top:8px;color:var(--ink)}
+  .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+  .legend span.line::before{height:0;border-top:2px dashed var(--c);background:none;width:14px;vertical-align:3px}
+  .vbars{position:relative;display:flex;align-items:flex-end;gap:10px;height:160px;border-bottom:1px solid var(--line);padding:0 6px}
+  .vbars .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;min-width:0}
+  .vbars .c i{display:block;width:min(30px,80%);background:var(--series-1);border-radius:4px 4px 0 0;min-height:2px}
+  .vbars .c .vl{margin-bottom:3px;font-variant-numeric:tabular-nums}
+  .vbars .base{position:absolute;left:0;right:0;border-top:2px dashed var(--muted);pointer-events:none}
+  .vlabels{display:flex;gap:10px;padding:4px 6px 0;font-size:12px;color:var(--muted)}
+  .vlabels span{flex:1;text-align:center;min-width:0}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .tags button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+  .tags button.on{border-color:var(--accent);color:var(--accent);font-weight:700;background:var(--soft)}
+  .tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .tg-good{background:var(--okbg);color:var(--ok)} .tg-mid{background:var(--nonebg);color:var(--none)} .tg-warn{background:var(--warnbg);color:var(--warn)} .tg-sleep{background:var(--badbg);color:var(--bad)}
+  .ccards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+  .cc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface);cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+  .cc:hover{border-color:var(--accent)}
+  .cc .t{display:flex;align-items:center;gap:6px;justify-content:space-between}
+  .cc .t b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cc .m{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .cc .months{display:flex;gap:3px;margin-top:8px}
+  .cc .months i{width:14px;height:8px;border-radius:2px;background:var(--st-todo)}
+  .cc .months i.on{background:var(--series-1)}
+  .case{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:16px;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--surface);margin-bottom:12px}
+  .case h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .case .score{font-size:13px;font-weight:800;color:var(--accent);background:var(--soft);border-radius:999px;padding:1px 10px}
+  .case .why{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+  .case .ex{font-size:13.5px;background:var(--tint);border-radius:10px;padding:10px 12px;white-space:pre-wrap;max-height:150px;overflow:auto}
+  .case .pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start}
+  .case .pics img{width:100%;height:110px;object-fit:cover;border-radius:8px;cursor:zoom-in;background:var(--ph)}
+  .case .pics .np{grid-column:1/-1;font-size:12.5px;color:var(--muted);background:var(--ph);border-radius:8px;padding:20px 10px;text-align:center}
+  .case .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .case.picked{border-color:var(--lime);box-shadow:inset 5px 0 0 var(--lime)}
+  /* 팝업 */
+  .modal{position:fixed;inset:0;background:rgba(12,15,24,.55);display:none;align-items:center;justify-content:center;z-index:40;padding:20px}
+  .modal.on{display:flex}
+  .modal .box{background:var(--surface);border-radius:20px;max-width:820px;width:100%;max-height:90vh;overflow:auto;padding:24px;position:relative}
+  .modal .x{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--soft);font-size:16px;cursor:pointer;color:var(--ink)}
+  .modal h2{margin:0 0 10px;font-size:19px;padding-right:40px}
+  #tip{position:fixed;pointer-events:none;background:#241f2b;color:#fff;font-size:12px;padding:5px 8px;border-radius:8px;display:none;z-index:50;max-width:320px}
+  .viewer{position:fixed;inset:0;background:rgba(12,15,24,.82);display:none;align-items:center;justify-content:center;z-index:60;cursor:zoom-out}
+  .viewer img{max-width:96vw;max-height:96vh;background:#fff}
+  #printArea{display:none}
+  @media print{
+    body>*:not(#printArea){display:none!important}
+    #printArea{display:block!important;padding:10mm;color:#000;font-size:12pt}
+    #printArea h1{font-size:20pt;margin:0 0 6mm} #printArea table{font-size:10pt}
+  }
+  @media (max-width:1200px){.rv{grid-template-columns:220px minmax(0,1fr)}.rv .side{grid-column:1/-1;position:static;max-height:none}.g2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:760px){main{padding:16px}.rv,.rcpt,.case,.fix{grid-template-columns:1fr}.rv aside{position:static;max-height:none}.rv .cl{max-height:300px;overflow:auto}header{padding:12px 16px 0;position:static}}
 </style>
 </head>
 <body>
 <header>
-  <div>
-    <h1>동호회 증빙 검토실<small>담당자용 · v0.2</small></h1>
-    <p>🔒 인터넷 연결 없이 이 PC 안에서만 동작해요. 넣은 파일과 검토 내용은 밖으로 보내지 않아요.</p>
+  <div class="top">
+    <h1>동호회 증빙 검토실<small id="hSub"></small></h1>
+    <div class="r">
+      <input type="month" id="month" aria-label="활동 월">
+      <button class="hbtn" id="setBtn" type="button">⚙ 설정</button>
+      <button class="hbtn" id="themeBtn" type="button">화면 밝기</button>
+    </div>
   </div>
-  <div class="hr">
-    <span class="month">활동 월<input type="month" id="month"></span>
-    <button class="hbtn" id="themeBtn" type="button">화면 밝기</button>
-  </div>
+  <nav id="tabs">
+    <button data-t="inbox" class="on"><span class="n">1</span>파일 넣기</button>
+    <button data-t="review"><span class="n">2</span>검토하기 <span class="s" id="cntReview"></span></button>
+    <button data-t="dash"><span class="n">3</span>결과 보기</button>
+    <button data-t="story"><span class="n">4</span>사례·연간 성과</button>
+  </nav>
 </header>
-<nav id="tabs">
-  <button data-t="rename">📂 이름 정리</button>
-  <button data-t="inbox" class="on">① 넣기</button>
-  <button data-t="review">② 검토 <span class="cnt" id="cntReview">0</span></button>
-  <button data-t="dash">③ 대시보드</button>
-  <button data-t="settings">⚙ 설정</button>
-</nav>
 <main>
 
-<!-- ① 넣기 -->
+<!-- 1. 파일 넣기 -->
 <section id="inbox" class="on">
-  <div class="card">
-    <h2>첨부파일 넣기</h2>
-    <p class="hint">e-HR에서 받은 첨부파일(한글·PDF·PPT·워드·이미지)을 폴더째 넣으세요. 영수증 이미지와 문서 안의 글을 꺼내 동호회별로 정리하고 자동 검사합니다.<br>
-      매일 새로 들어온 파일만 넣으면 이어서 쌓입니다. 같은 파일을 다시 넣으면 다시 추출하되, 이미 내린 결정·메모는 유지됩니다.</p>
-    <div class="drop" id="drop">여기에 파일이나 폴더를 끌어다 놓으세요</div>
-    <div class="row">
-      <label>폴더 선택 <input type="file" id="folderInput" webkitdirectory directory multiple></label>
-      <label>파일 선택 <input type="file" id="fileInput" multiple></label>
+  <div class="banner lime" id="firstRun" style="display:none">👋 처음이신가요? 이번 달 <b>동호회 명단</b>을 붙여 넣고, e-HR에서 받은 <b>첨부증빙 폴더</b>를 끌어다 놓으면 끝이에요. 나머지는 자동으로 해요.</div>
+  <div class="g2">
+    <div class="card">
+      <h2>① 이번 달 동호회 명단</h2>
+      <p class="hint">한 줄에 하나씩 · 이 순서가 파일 번호가 돼요 · 엑셀에서 <b>동호회명 / 회원 수 / 지원금 한도</b> 세 칸을 그대로 복사해도 돼요</p>
+      <textarea id="rnRoster" style="min-height:200px" placeholder="온고을로 북투게더&#9;12&#9;240000&#10;실적왕! 대탁구&#9;8&#9;160000&#10;핑퐁프렌즈&#10;…"></textarea>
+      <div class="ok-line" id="rnRosterInfo"></div>
+    </div>
+    <div class="card">
+      <h2>② 첨부증빙 폴더</h2>
+      <p class="hint">e-HR에서 받은 폴더를 통째로 놓으세요 (한글·PDF·PPT·이미지 모두 돼요)</p>
+      <label class="drop" id="rnDrop"><span class="ic">📂</span><b>여기에 폴더를 끌어다 놓기</b>또는 눌러서 폴더 고르기
+        <input type="file" id="rnFolder" webkitdirectory directory multiple hidden></label>
+      <div class="row"><label class="hint" style="margin:0;cursor:pointer">파일만 고르기 <input type="file" id="rnFiles" multiple></label></div>
+      <div class="ok-line" id="rnFileInfo"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>③ 맞춰보기 결과</h2>
+    <div id="matchArea"><p class="empty">①과 ②를 넣으면 동호회와 파일을 자동으로 짝지어 보여드려요.</p></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn big" id="goCheck" disabled>검사 시작하기 →</button>
+      <span class="hint" style="margin:0" id="goHint"></span>
     </div>
     <div class="progress" id="progress"></div>
+    <details class="more"><summary>더 보기: 전체 표 · 이름 바꾼 파일 ZIP 받기 · 원래 폴더 이름 바꾸기</summary><div class="inner">
+      <label class="l" for="rnPrefix">파일 이름 형식 (번호 뒤, 동호회명 앞) — 예: <span id="rnExample"></span></label>
+      <input type="text" class="full" id="rnPrefix">
+      <div class="rn-sum" id="rnSum"></div>
+      <div style="overflow:auto;max-height:480px"><table id="rnTable"></table></div>
+      <div id="rnLeft"></div>
+      <h3>이름 바꾼 복사본 저장 (원본은 그대로)</h3>
+      <button class="btn" id="rnDir" style="display:none">새 폴더에 저장</button><button class="btn" id="rnZip">ZIP으로 받기</button><button class="btn ghost" id="rnCsv">목록 CSV</button>
+      <div id="rnSaveInfo" class="hint"></div>
+      <h3>원래 폴더에서 이름을 바로 바꾸기 (PowerShell)</h3>
+      <p class="hint">공용 폴더라면 먼저 폴더를 복사해 백업해 두세요. 바꾼 기록은 상위 폴더에 CSV로 남고, 되돌리기 명령으로 원래대로 돌릴 수 있어요.</p>
+      <label class="l" for="rnPath">첨부파일이 있는 폴더 경로 (탐색기 주소창에서 복사)</label>
+      <input type="text" class="full" id="rnPath" placeholder="D:\1. 조직문화팀\8. 사내 동호회 운영\첨부증빙\26.11\[BGFR] 2026년 11월 동호회 첨부증빙">
+      <div><button class="btn" id="rnCmd">이름 바꾸기 명령 복사</button><button class="btn ghost" id="rnUndo">되돌리기 명령 복사</button></div>
+      <div class="cmdbox" id="rnCmdBox" style="margin-top:8px;display:none"></div>
+    </div></details>
   </div>
 
   <div class="card">
-    <h2>OCR로 영수증 글자 읽기 <span class="hint">(선택 · 안 해도 ② 검토에서 이미지를 보고 판정할 수 있습니다)</span></h2>
-    <div id="ocrState" class="hint"></div>
-    <ol class="steps">
-      <li><button class="btn sm" id="ocrZip">OCR용 이미지 저장 (ZIP)</button><button class="btn sm ghost" id="ocrDir" style="display:none">폴더에 바로 저장</button>
-        <label style="display:inline;font-size:12px;color:var(--muted)"><input type="checkbox" id="ocrOnlyMissing" checked> 아직 글자가 없는 영수증만</label></li>
-      <li>PowerShell에서 OCR 실행 → 이미지마다 같은 이름의 <code>.txt</code>가 생깁니다.
-        <div class="row" style="margin-top:6px">
-          <div style="flex:1;min-width:260px"><label class="l" for="ocrScript">windows_ocr.ps1 파일 위치</label><input type="text" class="full" id="ocrScript"></div>
-          <div style="flex:1;min-width:260px"><label class="l" for="ocrFolder">OCR용 이미지를 저장(압축 해제)한 폴더</label><input type="text" class="full" id="ocrFolder"></div>
-        </div>
-        <button class="btn sm ghost" id="ocrPsDl">windows_ocr.ps1 받기</button><button class="btn sm" id="ocrCmdCopy">OCR 명령 복사</button> <span class="hint">복사 → PowerShell 창에 마우스 오른쪽 클릭 → Enter</span>
-        <div class="cmdbox" id="ocrCmdBox" style="margin-top:6px"></div></li>
-      <li>그 폴더를 위 '첨부파일 넣기'에 다시 넣으면 글자가 영수증에 자동 연결되고 검사됩니다.</li>
-    </ol>
-    <p class="hint" style="margin-top:8px">OCR 없이 한 장씩: Windows 캡처 도구의 '텍스트 작업'으로 영수증 글자를 복사해 ② 검토 카드의 '글자 붙여넣기'에 넣어도 됩니다.</p>
+    <details class="more" style="margin:0"><summary>글자 읽기(OCR) — IT 허용 후 사용 · 없어도 검토할 수 있어요</summary><div class="inner">
+      <div id="ocrState" class="hint"></div>
+      <ol class="steps">
+        <li><button class="btn sm" id="ocrZip">글자 읽을 사진 저장 (ZIP)</button><button class="btn sm ghost" id="ocrDir" style="display:none">폴더에 바로 저장</button>
+          <label style="font-size:12.5px;color:var(--muted)"><input type="checkbox" id="ocrOnlyMissing" checked> 아직 글자가 없는 영수증만</label></li>
+        <li>PowerShell에서 글자 읽기 실행 → 사진마다 같은 이름의 <code>.txt</code>가 생겨요.
+          <div class="row" style="margin-top:6px">
+            <div style="flex:1;min-width:240px"><label class="l" for="ocrScript">windows_ocr.ps1 파일 위치</label><input type="text" class="full" id="ocrScript"></div>
+            <div style="flex:1;min-width:240px"><label class="l" for="ocrFolder">사진을 저장(압축 해제)한 폴더</label><input type="text" class="full" id="ocrFolder"></div>
+          </div>
+          <button class="btn sm ghost" id="ocrPsDl">windows_ocr.ps1 받기</button><button class="btn sm" id="ocrCmdCopy">명령 복사</button>
+          <div class="cmdbox" id="ocrCmdBox" style="margin-top:6px"></div></li>
+        <li>끝난 폴더를 위 <b>② 첨부증빙 폴더</b> 칸에 다시 놓으면 글자가 영수증에 연결되고 자동으로 다시 검사돼요.</li>
+      </ol>
+      <p class="hint" style="margin-top:8px">스크립트 실행이 회사 정책으로 막혀 있으면 IT·정보보안팀 허용을 기다려 주세요. 영수증 한 장씩은 Windows 캡처 도구의 '텍스트 작업'으로 글자를 복사해 검토 화면의 '읽은 글자'에 붙여 넣어도 돼요.</p>
+    </div></details>
   </div>
 
   <div class="card">
-    <h2>넣은 파일 <span class="hint" id="docCount"></span></h2>
-    <div id="docTable" class="empty">아직 넣은 파일이 없습니다.</div>
-  </div>
-
-  <div class="card">
-    <h2>이 달 데이터</h2>
-    <p class="hint" id="storeInfo"></p>
-    <p class="hint" id="storeWarn" style="color:var(--bad)"></p>
-    <button class="btn ghost sm" id="wipeMonth">이 달 데이터 모두 지우기</button>
+    <details class="more" style="margin:0"><summary>넣은 파일 목록 · 이 달 데이터 <span class="hint" id="docCount"></span></summary><div class="inner">
+      <div id="docTable" class="empty">아직 넣은 파일이 없어요.</div>
+      <p class="hint" id="storeInfo" style="margin-top:12px"></p>
+      <p class="hint" id="storeWarn" style="color:var(--bad)"></p>
+      <button class="btn ghost sm" id="wipeMonth">이 달 데이터 모두 지우기</button>
+    </div></details>
   </div>
 </section>
 
-<!-- ② 검토 -->
+<!-- 2. 검토하기 -->
 <section id="review">
+  <div id="rvBanner"></div>
   <div class="rv">
-    <aside class="clist" id="clubList"></aside>
-    <div id="clubMain"><div class="card empty">① 넣기에서 첨부파일을 넣으면 동호회별로 여기 나타납니다.</div></div>
+    <aside class="cl" id="clubList"></aside>
+    <div id="clubMain"></div>
     <aside class="side" id="clubSide"></aside>
   </div>
 </section>
 
-<!-- ③ 대시보드 -->
+<!-- 3. 결과 보기 -->
 <section id="dash">
-  <div class="kpis" id="kpis"></div>
-  <div class="grid2">
-    <div class="card"><h2>동호회 검토 현황</h2><div id="statusSeg"></div></div>
-    <div class="card"><h2>자동 판정 오류 유형별 영수증 수</h2><p class="hint">영수증 한 장에 사유가 여러 개면 각각 셉니다. 반려·확인 필요 사유 모두 포함.</p><div id="typeBars"></div></div>
-  </div>
-  <div class="card">
-    <h2>월별 추이</h2>
-    <p class="hint">활동 월을 바꿔 9·10·11월 파일을 넣어두면 기준선으로 비교됩니다. 검토 시간은 ② 검토 화면에서 동호회를 열어 작업한 시간(2분 넘게 손을 안 대면 멈춤)입니다.</p>
-    <div class="grid2">
-      <div><h3>월별 총 검토 시간 (분)</h3><div id="trendBars"></div></div>
-      <div id="trendTable"></div>
+  <div class="seg-tabs" id="dashTabs"><button data-v="month" class="on">이번 달 검토 결과</button><button data-v="ops">동호회 운영 현황</button></div>
+  <div id="dashMonth">
+    <div id="backupNag"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="g2">
+      <div class="card"><h2>이번 달 한 줄 요약</h2><div id="mInsight"></div>
+        <button class="btn" id="allNotices">반려·보완 안내문 모아 보기</button><button class="btn ghost" id="csvGroups">엑셀(CSV) 받기</button></div>
+      <div class="card"><h2>반려·보완 사유 순위</h2><p class="hint">영수증 수 기준 · 자동 검사가 찾은 사유</p><div id="typeBars"></div></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <details class="more" style="margin:0"><summary>자세히: 동호회별 표 · 월별 추이 · 자동 검사와 다르게 결정한 건</summary><div class="inner">
+        <h3>동호회 검토 상태</h3><div id="statusSeg"></div>
+        <h3>동호회별 현황</h3><button class="btn sm ghost" id="csvRecs">영수증별 CSV</button><div id="groupTable" style="margin-top:8px;overflow:auto"></div>
+        <h3>월별 검토 시간 (분)</h3><div id="trendBars"></div><div id="trendTable" style="margin-top:10px;overflow:auto"></div>
+        <h3>자동 검사와 담당자 결정이 다른 건</h3><p class="hint">검사 규칙을 고칠 때 참고해요. 예: 자동 '반려 후보'인데 '통과'로 결정 → 규칙이 너무 엄격하거나 글자를 잘못 읽은 경우</p><div id="diffTable"></div>
+      </div></details>
     </div>
   </div>
-  <div class="card">
-    <h2>동호회별 현황</h2>
-    <button class="btn sm" id="csvGroups">동호회별 CSV</button><button class="btn sm ghost" id="csvRecs">영수증별 CSV</button>
-    <div id="groupTable" style="margin-top:10px"></div>
-  </div>
-  <div class="card">
-    <h2>자동 판정과 담당자 결정이 다른 건</h2>
-    <p class="hint">검사 규칙을 고칠 때 참고합니다. 예: 자동 '반려'인데 담당자가 '통과' → 규칙이 너무 엄격하거나 OCR이 못 읽은 경우.</p>
-    <div id="diffTable"></div>
+  <div id="dashOps" style="display:none">
+    <div class="kpis" id="oKpis"></div>
+    <div class="g2">
+      <div class="card"><h2>운영 인사이트</h2><div id="oInsight"></div></div>
+      <div class="card"><h2>언제 활동하나요</h2><p class="hint">영수증 결제 시각 기준</p><div id="oSlots"></div>
+        <h3>어디서 활동하나요</h3><p class="hint">가맹점 이름으로 추정 · 글자를 읽은 영수증만</p><div id="oPlaces"></div></div>
+    </div>
+    <div class="g2" style="margin-top:16px">
+      <div class="card"><h2>월별 활동 동호회 수</h2><div id="oTrendN"></div></div>
+      <div class="card"><h2>월별 사용 금액</h2><div id="oTrendA"></div></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>동호회별 운영 상태</h2>
+      <p class="hint">꼬리표는 최근 3개월 기록으로 자동으로 붙어요 · 카드를 누르면 자세히 보여요 · 칸은 최근 6개월 활동(파랑 = 활동함)</p>
+      <div class="row" style="margin:0 0 10px"><div class="tags" id="oTagF" style="margin:0"></div><input type="text" id="oQ" placeholder="동호회 찾기" style="margin-left:auto"><select id="oSort"><option value="name">이름순</option><option value="amt">사용 금액 많은 순</option><option value="per">1인당 사용액 많은 순</option><option value="recs">영수증 많은 순</option></select></div>
+      <div class="ccards" id="oCards"></div>
+    </div>
   </div>
 </section>
 
-<!-- 📂 이름 정리 -->
-<section id="rename">
-  <div class="card">
-    <h2>첨부파일 이름 정리</h2>
-    <p class="hint" style="margin-bottom:0">이번 달 <b>활동 동호회 명단</b>을 붙여넣고 첨부파일을 넣으면, 명단 순서대로 <b id="rnExample">01. 11월 동호회 첨부증빙_동호회명</b> 으로 이름을 맞춰요. 명단에 있는데 파일이 없는 동호회도 바로 보여요. 파일 내용은 바꾸지 않아요.</p>
+<!-- 4. 사례·연간 성과 -->
+<section id="story">
+  <div class="seg-tabs" id="storyTabs"><button data-v="cases" class="on">사례 발굴</button><button data-v="year">연간 성과</button></div>
+  <div id="storyCases">
+    <div class="g2">
+      <div class="card">
+        <h2>이번 달 활동보고서 넣기</h2>
+        <p class="hint">매달 받은 <b>활동보고서(PPT)</b> 폴더를 놓으면 동호회와 짝지어 글과 사진을 읽고, 사례 후보를 추천해요. 인터넷 없이 이 PC 안에서만 읽어요.</p>
+        <label class="drop" id="repDrop"><span class="ic">📊</span><b>활동보고서 폴더를 끌어다 놓기</b>또는 눌러서 폴더 고르기
+          <input type="file" id="repFolder" webkitdirectory directory multiple hidden></label>
+        <div class="progress" id="repProg"></div>
+      </div>
+      <div class="card">
+        <h2>추천 기준</h2>
+        <ul class="ins" style="font-size:13.5px">
+          <li>📝 활동 내용이 구체적인가 (글 분량·설명)</li>
+          <li>📷 활동 사진이 있는가</li>
+          <li>👥 회원 수 대비 참여 규모</li>
+          <li>📅 몇 달 연속 꾸준히 활동했나</li>
+          <li>✨ 특별한 활동 (봉사·대회·다른 부서와 교류·첫 도전 등)</li>
+          <li>✅ 반려 없이 깔끔하게 운영됐나</li>
+        </ul>
+        <p class="hint">점수는 참고용이에요. 고르는 건 담당자님 몫이에요.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>이달의 사례 후보 <span class="hint" id="repCount"></span></h2>
+      <div class="tags" id="repF"></div>
+      <div id="repList"><p class="empty">활동보고서를 넣으면 점수 높은 순서로 여기에 나와요.</p></div>
+    </div>
+    <div class="card">
+      <h2>사례 보관함 <span class="hint" id="caseCount"></span></h2>
+      <p class="hint">⭐ 우수사례와 📝 콘텐츠 소재로 고른 사례가 달마다 쌓여요. 연말 우수 동호회를 고를 때 1년치를 한눈에 볼 수 있어요.<br>
+        활동 사진에는 얼굴이, 보고서에는 이름이 있어요. <b>콘텐츠로 쓰기 전에 동호회 동의</b>를 받고 체크해 주세요. 초안의 사람 이름은 기본으로 가려요.</p>
+      <div class="tags" id="caseF"></div>
+      <div id="caseList"></div>
+    </div>
   </div>
-  <div class="rn-grid">
-    <div>
-      <div class="card">
-        <div class="rn-step"><span class="no">1</span><h2>동호회 명단 붙여넣기</h2></div>
-        <p class="hint">한 줄에 한 동호회. <b>이 순서가 파일 번호</b>가 돼요. 이름이 같은 동호회(예: 북적북적)는 있는 만큼 여러 줄 적어 주세요.</p>
-        <textarea id="rnRoster" style="min-height:220px" placeholder="온고을로 북투게더&#10;실적왕! 대탁구&#10;핑퐁프렌즈&#10;…"></textarea>
-        <div class="hint" id="rnRosterInfo"></div>
-      </div>
-      <div class="card">
-        <div class="rn-step"><span class="no">2</span><h2>첨부파일 넣기</h2></div>
-        <div class="drop" id="rnDrop">첨부증빙 폴더를 여기에 끌어다 놓으세요</div>
-        <div class="row">
-          <label>폴더 선택 <input type="file" id="rnFolder" webkitdirectory directory multiple></label>
-          <label>파일 선택 <input type="file" id="rnFiles" multiple></label>
-        </div>
-        <p class="hint" id="rnFileInfo">하위 폴더(반려·소통필요 등) 안의 파일은 빼고, 폴더 바로 안의 파일만 써요.</p>
-        <label class="l" for="rnPrefix">이름 형식 (번호 뒤, 동호회명 앞)</label>
-        <input type="text" class="full" id="rnPrefix">
+  <div id="storyYear" style="display:none">
+    <div class="card">
+      <div class="row" style="margin:0">
+        <label class="hint" style="margin:0">연도 <select id="yearSel"></select></label>
+        <label class="hint" style="margin:0">예전(수작업) 한 달 검토 시간 <input type="number" id="baseH" min="0" step="0.5" style="width:90px"> 시간</label>
+        <span class="hint" style="margin:0" id="baseHint"></span>
       </div>
     </div>
-    <div>
-      <div class="card">
-        <div class="rn-step"><span class="no">3</span><h2>맞춰보기</h2></div>
-        <div class="rn-sum" id="rnSum"></div>
-        <p class="hint">자동으로 못 찾은 줄은 <b>파일 칸에서 직접 고르면</b> 돼요. 직접 고른 짝(예: 테니스405 → 핫테핫해)은 기억해 두었다가 다음 달에 자동으로 맞춰요. 동호회명 칸을 고치면 새 이름에 반영돼요.</p>
-        <div style="overflow:auto"><table id="rnTable"></table></div>
-        <div id="rnLeft"></div>
-      </div>
-      <div class="card">
-        <div class="rn-step"><span class="no">4</span><h2>저장하기</h2></div>
-        <p class="hint">원본은 그대로 두고 <b>이름 바꾼 복사본</b>을 만들어요.</p>
-        <button class="btn" id="rnDir" style="display:none">새 폴더에 저장</button><button class="btn" id="rnZip">ZIP으로 받기</button><button class="btn ghost" id="rnIngest">검토실 ① 넣기로 바로 보내기</button><button class="btn ghost" id="rnCsv">목록 CSV</button>
-        <div id="rnSaveInfo" class="hint"></div>
-        <h3>원래 폴더에서 이름을 바로 바꾸려면 (PowerShell)</h3>
-        <p class="hint">공용 폴더라면 먼저 폴더를 복사해 백업해 두세요. 바꾼 기록은 상위 폴더에 CSV로 남고, 같은 명령에 들어 있는 되돌리기 줄로 원래대로 돌릴 수 있어요.</p>
-        <label class="l" for="rnPath">첨부파일이 있는 폴더 경로 (탐색기 주소창에서 복사)</label>
-        <input type="text" class="full" id="rnPath" placeholder="D:\1. 조직문화팀\8. 사내 동호회 운영\첨부증빙\26.11\[BGFR] 2026년 11월 동호회 첨부증빙">
-        <div><button class="btn" id="rnCmd">이름 바꾸기 명령 복사</button><button class="btn ghost" id="rnUndo">되돌리기 명령 복사</button></div>
-        <div class="cmdbox" id="rnCmdBox" style="margin-top:8px;display:none"></div>
-      </div>
+    <div class="kpis" id="yKpis"></div>
+    <div class="g2">
+      <div class="card"><h2>월별 검토 시간</h2><div id="yBars"></div></div>
+      <div class="card"><h2>연간 요약 한 장</h2><div id="ySumm"></div>
+        <button class="btn" id="yPrint">인쇄 · PDF로 저장</button><button class="btn ghost" id="yCsv">엑셀(CSV) 받기</button></div>
     </div>
+    <div class="card" style="margin-top:16px"><h2>월별 기록</h2><div id="yTable" style="overflow:auto"></div>
+      <p class="hint" style="margin-top:8px">검토 시간은 1·2 탭에서 실제로 작업한 시간이에요 (2분 넘게 손을 안 대면 멈춰요). 인사이트는 관리가 필요한 동호회(주의·휴면 우려) 수예요.</p></div>
   </div>
 </section>
 
 <!-- 설정 -->
 <section id="settings">
   <div class="card">
-    <h2>검사 기준 설정</h2>
-    <p class="hint">증빙 검사기와 같은 설정을 씁니다(이 PC 브라우저에 저장).</p>
+    <h2>검사 기준</h2>
+    <p class="hint">이 PC 브라우저에 저장돼요. 바꾸면 이미 넣은 영수증도 다시 검사해요.</p>
     <div class="row">
       <div><label class="l">업무시간 시작</label><input type="text" id="sWorkStart" placeholder="09:00"></div>
       <div><label class="l">업무시간 종료</label><input type="text" id="sWorkEnd" placeholder="18:00"></div>
@@ -328,10 +468,19 @@
     <label class="l">쇼핑몰</label><input type="text" class="full" id="sShop">
     <button class="btn" id="sSave">저장</button><button class="btn ghost" id="sReset">기본값으로</button><span id="sSaved" class="hint"></span>
   </div>
+  <div class="card">
+    <h2>백업 · 불러오기</h2>
+    <p class="hint">1년치 기록은 이 PC 브라우저에만 있어요. 브라우저 기록 삭제나 PC 교체 때 사라지니 <b>매달 검토를 끝내고 백업 파일을 저장</b>해 두세요. 새 PC에서는 불러오기로 이어서 쓰면 돼요.<br>
+      백업 파일에는 카드번호 일부·사업자번호·특이사항이 들어 있어요. 개인 PC나 팀 보안 폴더에만 두세요.</p>
+    <button class="btn" id="bkSave">백업 파일 저장</button><label class="btn ghost">백업 불러오기<input type="file" id="bkLoad" accept=".json,application/json" hidden></label>
+    <span class="hint" id="bkInfo"></span>
+  </div>
 </section>
 </main>
+<div class="modal" id="modal"><div class="box"><button class="x" id="modalX" aria-label="닫기">✕</button><div id="modalBody"></div></div></div>
 <div class="viewer" id="viewer"><img id="viewerImg" alt=""></div>
 <div id="tip"></div>
+<div id="printArea"></div>
 
 <script>
 'use strict';
@@ -1241,7 +1390,7 @@ const SUMKEY = m => 'clubReview.sum.' + m;
 const TKEY = m => 'clubReview.time.' + m;            // 검토 시간은 자주 바뀌어 작은 키에 따로 저장
 const BLOB = new Map();                    // recId → {url, data, type}
 let D;
-const blank = () => ({docs: {}, recs: {}, notes: [], heads: {}, timing: {}, due: ''});
+const blank = () => ({docs: {}, recs: {}, notes: [], heads: {}, timing: {}, due: '', gdec: {}, gack: {}});
 function loadMonth() {
   try { D = Object.assign(blank(), JSON.parse(localStorage.getItem(VKEY(S.month)) || '{}')); } catch (e) { D = blank(); }
   try { D.timing = Object.assign({}, D.timing, JSON.parse(localStorage.getItem(TKEY(S.month)) || '{}')); } catch (e) {}
@@ -1256,7 +1405,7 @@ function save(now) {
     try {
       localStorage.setItem(VKEY(S.month), JSON.stringify(D, (k, v) => k === 'view' ? undefined : v));   // 계산값(view)은 저장하지 않음
       localStorage.setItem(TKEY(S.month), JSON.stringify(D.timing));
-      localStorage.setItem(SUMKEY(S.month), JSON.stringify(monthSummary()));
+      if (Object.keys(D.docs).length) localStorage.setItem(SUMKEY(S.month), JSON.stringify(monthSummary())); else localStorage.removeItem(SUMKEY(S.month));
       $('#storeWarn').textContent = '';
     } catch (e) { $('#storeWarn').textContent = '⚠ 브라우저 저장 공간이 부족해 저장하지 못했습니다. 지난 달 데이터를 지워주세요.'; }
   };
@@ -1285,12 +1434,12 @@ function recheck(r) {
   r.auto = {status: c.status, reasons: c.reasons, info: c.info};
   r.changed = CHANGE_RE.test(r.ocr);
 }
-async function extractDoc(f, path) {
+async function extractDoc(f, path, gOverride) {
   const parts = path.split('/');
   const dot = f.name.lastIndexOf('.');
   const ext = dot > 0 ? f.name.slice(dot + 1).toLowerCase() : '';
   const base = dot > 0 ? f.name.slice(0, dot) : f.name;
-  const group = safe(groupFromName(base) || (parts.length > 2 ? parts[parts.length - 2] : '') || '미분류');
+  const group = gOverride || safe(groupFromName(base) || (parts.length > 2 ? parts[parts.length - 2] : '') || '미분류');
   const key = f.name;
   const doc = D.docs[key] = {name: key, path, group, kind: '', note: '', level: 'ok', text: '', receiptText: false, recIds: [], skipped: 0, added: D.docs[key]?.added || Date.now()};
   let u8;
@@ -1358,7 +1507,7 @@ async function ingest(list) {
   const later = [];
   let nDoc = 0, nTxt = 0, nImg = 0, nSkip = 0;
   for (let i = 0; i < list.length; i++) {
-    const {file: f, path} = list[i];
+    const {file: f, path, group: gOv} = list[i];
     const dot = f.name.lastIndexOf('.'), ext = dot > 0 ? f.name.slice(dot + 1).toLowerCase() : '', stem = dot > 0 ? f.name.slice(0, dot) : f.name;
     const parts = path.split('/'), folder = parts.length > 1 ? parts[parts.length - 2] : '';
     if (ext === 'txt') { later.push(list[i]); continue; }
@@ -1372,7 +1521,7 @@ async function ingest(list) {
       nImg++; continue;
     }
     $('#progress').textContent = `추출 중… ${i + 1} / ${list.length}  ${f.name}`;
-    await extractDoc(f, path); nDoc++;
+    await extractDoc(f, path, gOv); nDoc++;
   }
   for (const {file: f, path} of later) {
     const stem = f.name.replace(/\.txt$/i, ''), parts = path.split('/'), folder = parts.length > 1 ? parts[parts.length - 2] : '';
@@ -1386,26 +1535,8 @@ async function ingest(list) {
   $('#progress').textContent = `완료: 첨부파일 ${nDoc}개 추출` + (nTxt ? ` · OCR 글자 ${nTxt}개 연결` : '') + (nImg ? ` · 이미지 ${nImg}개 다시 연결` : '') + (nSkip ? ` · 연결 못 한 .txt ${nSkip}개` : '');
   save(true);
   renderAllViews();
+  return {nDoc, nTxt};
 }
-$('#folderInput').onchange = $('#fileInput').onchange = e => { const l = [...e.target.files].map(f => ({file: f, path: f.webkitRelativePath || f.name})); e.target.value = ''; ingest(l); };
-const drop = $('#drop');
-['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
-['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', async e => {
-  const entries = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
-  const out = [];
-  const walk = async (en, prefix) => {
-    if (en.isFile) { const f = await new Promise((res, rej) => en.file(res, rej)); out.push({file: f, path: prefix + f.name}); }
-    else if (en.isDirectory) {
-      const rd = en.createReader(); let batch;
-      do { batch = await new Promise((res, rej) => rd.readEntries(res, rej)); for (const c of batch) await walk(c, prefix + en.name + '/'); } while (batch.length);
-    }
-  };
-  if (entries.length) { for (const en of entries) await walk(en, ''); }
-  else [...e.dataTransfer.files].forEach(f => out.push({file: f, path: f.name}));
-  ingest(out);
-});
-
 /* ---------- OCR용 저장 ---------- */
 /* Windows·브라우저가 거부하는 이름(끝의 점·공백, 예약어)을 피한다. 예: '거.목.탈.' → '거.목.탈' */
 const winSafe = s => String(s).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/[. ]+$/, '').replace(/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i, '_$1$2') || '_';
@@ -1479,10 +1610,17 @@ function computeViews() {
 }
 const autoOf = r => r.view ? r.view.status : 'none';
 const amountOf = r => r.amount != null && r.amount !== '' ? +r.amount : (+String(r.auto?.info?.['금액'] || '').replace(/[^\d]/g, '') || 0);
+const decOf = r => r.decision || (r.view && r.view.notReceipt && r.view.reasons.every(x => x.type === 'P') ? 'skip' : r.view && r.view.status === 'pass' ? 'pass' : null);
 function groupState(g) {
-  const rs = recsOf(g), n = rs.length, done = rs.filter(r => r.decision).length;
-  const st = !n ? 'empty' : done < n ? (done ? 'doing' : 'todo') : rs.some(r => r.decision === 'reject') ? 'reject' : rs.some(r => r.decision === 'supp') ? 'supp' : 'pass';
-  return {n, done, st, autoReject: rs.filter(r => autoOf(r) === 'reject').length, autoCheck: rs.filter(r => autoOf(r) === 'check').length, none: rs.filter(r => !r.auto).length};
+  const rs = recsOf(g), n = rs.length, dd = rs.map(decOf), done = dd.filter(Boolean).length;
+  const sp = support(g), limitOver = !!(sp.limit && sp.ok > sp.limit && !D.gack[g]);
+  let st = !n ? (D.gdec[g] === 'supp' ? 'supp' : D.gdec[g] === 'ok' ? 'pass' : 'empty') : done < n ? (done ? 'doing' : 'todo') : dd.includes('reject') ? 'reject' : dd.includes('supp') ? 'supp' : 'pass';
+  const open = rs.filter(r => !decOf(r));
+  const need = open.length > 0 || st === 'empty' || limitOver;
+  return {n, done, st, need, limitOver, open: open.length,
+    openReject: open.filter(r => autoOf(r) === 'reject').length, openCheck: open.filter(r => autoOf(r) === 'check').length, openNone: open.filter(r => !r.auto).length,
+    autoPass: rs.filter(r => !r.decision && decOf(r) === 'pass').length, autoSkip: rs.filter(r => !r.decision && decOf(r) === 'skip').length,
+    autoReject: rs.filter(r => autoOf(r) === 'reject').length, autoCheck: rs.filter(r => autoOf(r) === 'check').length, none: rs.filter(r => !r.auto).length};
 }
 const GSTATE = {todo: '미검토', doing: '검토 중', pass: '승인', supp: '보완요청', reject: '반려', empty: '영수증 없음'};
 const GBADGE = {todo: 'todo', doing: 'doing', pass: 'pass', supp: 'supp', reject: 'reject', empty: 'reject'};
@@ -1491,280 +1629,18 @@ function support(g) {
   const seen = new Set();
   let ok = 0, unread = 0;
   for (const r of recsOf(g)) {
-    if (r.decision === 'reject' || r.decision === 'skip' || (r.view && (r.view.excluded || r.view.notReceipt) && r.decision !== 'pass')) continue;
-    if (!r.decision && autoOf(r) === 'reject') continue;
+    const d = decOf(r);
+    if (d === 'reject' || d === 'skip' || (r.view && r.view.excluded && d !== 'pass')) continue;
+    if (!d && autoOf(r) === 'reject') continue;
     const a = amountOf(r);
     if (!a || a < 1000) { unread++; continue; }
     const key = a + '|' + (r.auto?.info?.['결제일시'] || r.id);
     if (seen.has(key)) continue;
     seen.add(key); ok += a;
   }
-  const heads = +D.heads[g] || 0, cap = heads * per;
-  return {ok, unread, heads, cap, per, pay: heads ? Math.min(ok, cap) : null};
-}
-
-/* ---------- 검토 화면 ---------- */
-const UI = {group: null, filter: 'open', q: '', focus: null};
-function renderClubList() {
-  const gs = groups().map(g => ({g, ...groupState(g)}));
-  const f = UI.filter;
-  const list = gs.filter(x => (f === 'all' || (f === 'open' && (x.st === 'todo' || x.st === 'doing')) || (f === 'flag' && (x.st === 'reject' || x.st === 'supp' || x.st === 'empty')) || (f === 'done' && x.done === x.n && x.n))
-    && (!UI.q || sq(x.g).includes(sq(UI.q))))
-    .sort((a, b) => (a.st === 'doing' ? 0 : a.st === 'todo' ? 1 : 2) - (b.st === 'doing' ? 0 : b.st === 'todo' ? 1 : 2) || b.autoReject - a.autoReject || a.g.localeCompare(b.g, 'ko'));
-  const cnt = k => gs.filter(x => k === 'all' || (k === 'open' && (x.st === 'todo' || x.st === 'doing')) || (k === 'flag' && (x.st === 'reject' || x.st === 'supp' || x.st === 'empty')) || (k === 'done' && x.done === x.n && x.n)).length;
-  $('#cntReview').textContent = cnt('open');
-  $('#clubList').innerHTML = `<div class="f">${[['open', '미완료'], ['flag', '반려·보완'], ['done', '완료'], ['all', '전체']].map(([k, l]) => `<button data-f="${k}" class="${f === k ? 'on' : ''}">${l} ${cnt(k)}</button>`).join('')}</div>
-    <input type="text" id="cq" class="full" placeholder="동호회 찾기" value="${esc(UI.q)}" style="margin-bottom:8px">` +
-    (list.length ? list.map(x => `<button class="it ${x.g === UI.group ? 'on' : ''}" data-g="${esc(x.g)}">
-      <div class="n">${esc(x.g)} <span class="badge b-${GBADGE[x.st]}" style="float:right">${GSTATE[x.st]}</span></div>
-      <div class="s">영수증 ${x.n} · 결정 ${x.done}/${x.n}${x.autoReject ? ` · 자동반려 ${x.autoReject}` : ''}${x.none ? ` · OCR 전 ${x.none}` : ''}</div>
-      <div class="bar"><i style="width:${x.n ? Math.round(x.done / x.n * 100) : 0}%"></i></div></button>`).join('') : '<div class="empty">해당하는 동호회가 없습니다.</div>');
-  $('#clubList').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { UI.filter = b.dataset.f; renderClubList(); });
-  $('#clubList').querySelectorAll('[data-g]').forEach(b => b.onclick = () => openGroup(b.dataset.g));
-  const cq = $('#cq'); cq.oninput = () => { UI.q = cq.value; const pos = cq.selectionStart; renderClubList(); const n = $('#cq'); n.focus(); n.setSelectionRange(pos, pos); };
-}
-function openGroup(g) {
-  UI.group = g; UI.focus = null;
-  renderClubList(); renderGroup(); renderSide();
-  window.scrollTo(0, 0);
-}
-function reasonList(reasons) {
-  const rs = reasons.filter(x => x.type !== 'N');
-  return rs.length ? '<ul class="reasons">' + rs.map(x => `<li class="${x.level}">[${esc(TYPES[x.type][0])}] ${esc(x.msg)}</li>`).join('') + '</ul>' : '';
-}
-function recCard(r) {
-  const b = BLOB.get(r.id), st = autoOf(r);
-  const info = r.auto?.info || {};
-  const infoHtml = ['결제일시', '가맹점', '사업자번호', '카드번호', '구분'].filter(k => info[k]).map(k => `${k} <b>${esc(info[k])}</b>`).join(' · ');
-  const ph = b && b.url && !b.pdf ? `<img src="${b.url}" alt="">` : `<div class="noimg">${r.type === 'text' ? '문서 안의 글로 된 영수증' : b && b.pdf ? 'PDF (미리보기 없음)<br>OCR 결과로 검사' : '이미지를 보려면<br>첨부파일(또는 OCR 폴더)을<br>다시 넣으세요'}</div>`;
-  return `<div class="rc ${r.decision ? 'decided' : ''} ${UI.focus === r.id ? 'focus' : ''}" data-id="${esc(r.id)}" tabindex="0">
-    <div><div class="ph" data-zoom="${esc(r.id)}">${ph}</div><div class="nm">${esc(r.name)}${r.w ? ` · ${r.w}×${r.h}` : ''}${r.warn ? ` · ${esc(r.warn)}` : ''}</div></div>
-    <div>
-      <div><span class="badge b-${st}">${AUTO[st]}</span> ${r.decision ? `→ 담당자 <span class="badge b-${r.decision}">${DEC[r.decision]}</span>` : ''}
-        ${r.ocrFrom ? `<span class="hint" style="margin-left:6px">글자: ${esc(r.ocrFrom)}</span>` : ''}${r.view?.used?.length ? `<span class="hint" style="margin-left:6px">특이사항 반영: ${esc(r.view.used.join(', '))}</span>` : ''}</div>
-      ${r.view ? reasonList(r.view.reasons) : '<p class="hint" style="margin:6px 0">아직 영수증 글자가 없습니다. 이미지를 보고 직접 판정하거나, 아래에 글자를 붙여넣어 검사하세요.</p>'}
-      ${infoHtml ? `<div class="info">${infoHtml}</div>` : ''}
-      <div class="info">금액 <input type="number" class="amt" value="${amountOf(r) || ''}" placeholder="원" style="width:110px"> <span class="hint">(OCR 값, 틀리면 고치세요 · 지원금 계산에 사용)</span></div>
-      <details ${r.ocr ? '' : ''}><summary>${r.ocr ? '영수증 글자 보기·고치기' : '글자 붙여넣기 (캡처 도구 텍스트 작업 등)'}</summary>
-        <textarea class="ocr" placeholder="영수증 글자를 붙여넣으세요">${esc(r.ocr || '')}</textarea>
-        <button class="btn sm ghost recheck">다시 검사</button></details>
-      <div class="dec">
-        ${Object.entries(DEC).map(([k, l], i) => `<button data-d="${k}" class="${r.decision === k ? 'on' : ''}">${l}<kbd>${i + 1}</kbd></button>`).join('')}
-        <input type="text" class="memo" placeholder="메모 (반려·보완 사유 등, 안내문에 들어감)" value="${esc(r.memo || '')}">
-      </div>
-    </div></div>`;
-}
-function renderGroup() {
-  const g = UI.group;
-  if (!g || !D.docs || !docsOf(g).length) { $('#clubMain').innerHTML = '<div class="card empty">왼쪽에서 동호회를 고르세요.</div>'; return; }
-  const s = groupState(g);
-  const autoPass = recsOf(g).filter(r => !r.decision && autoOf(r) === 'pass').length;
-  let html = `<div class="card"><h2>${esc(g)} <span class="badge b-${GBADGE[s.st]}">${GSTATE[s.st]}</span></h2>
-    <div class="hint">첨부 ${docsOf(g).length}개 · 영수증 ${s.n}장 · 결정 ${s.done}/${s.n} · 자동 반려 ${s.autoReject} · 확인 필요 ${s.autoCheck}${s.none ? ` · OCR 전 ${s.none}` : ''}<br>
-      단축키: 카드를 누르고 <b>1</b> 통과 · <b>2</b> 반려 · <b>3</b> 보완요청 · <b>4</b> 영수증 아님 → 다음 카드로 이동 · <b>J/K</b> 다음/이전</div>
-    ${autoPass ? `<button class="btn sm ghost" id="bulkPass">자동 통과 ${autoPass}장 한꺼번에 '통과'</button>` : ''}</div>`;
-  for (const d of docsOf(g).sort((a, b) => a.name.localeCompare(b.name, 'ko'))) {
-    html += `<div class="doc"><div class="dh">📎 ${esc(d.path)} · ${esc(kindLabel[d.kind] || '-')}${d.skipped ? ` · 작은·중복 이미지 ${d.skipped}개 제외` : ''}${d.note ? ` · <span style="color:var(--${d.level === 'bad' ? 'bad' : 'warn'})">${esc(d.note)}</span>` : ''}</div>
-      ${d.text && !d.receiptText ? `<div class="body">📝 문서 안의 글: ${esc(d.text.slice(0, 600))}</div>` : ''}
-      ${d.recIds.map(id => D.recs[id] ? recCard(D.recs[id]) : '').join('')}</div>`;
-  }
-  $('#clubMain').innerHTML = html;
-  const bp = $('#bulkPass');
-  if (bp) bp.onclick = () => { recsOf(g).forEach(r => { if (!r.decision && autoOf(r) === 'pass') { r.decision = 'pass'; r.decidedAt = Date.now(); } }); changed(); };
-  $('#clubMain').querySelectorAll('.rc').forEach(card => {
-    const r = D.recs[card.dataset.id];
-    card.onfocus = () => { UI.focus = r.id; document.querySelectorAll('.rc.focus').forEach(x => x.classList.remove('focus')); card.classList.add('focus'); };
-    card.querySelectorAll('.dec button').forEach(b => b.onclick = () => decide(r, b.dataset.d));
-    card.querySelector('.memo').onchange = e => { r.memo = e.target.value.trim(); save(); renderSide(); };
-    card.querySelector('.amt').onchange = e => { r.amount = e.target.value === '' ? null : +e.target.value; save(); renderSide(); };
-    card.querySelector('.recheck').onclick = () => { const t = card.querySelector('.ocr').value.trim(); r.ocr = t || null; r.ocrFrom = t ? (r.ocrFrom === 'OCR' ? 'OCR(수정)' : r.ocrFrom || '직접 입력') : ''; recheck(r); changed(); };
-    const z = card.querySelector('[data-zoom]');
-    z.onclick = () => { const b = BLOB.get(r.id); if (b && b.url && !b.pdf) { $('#viewerImg').src = b.url; $('#viewer').style.display = 'flex'; } };
-  });
-}
-function decide(r, d) {
-  r.decision = r.decision === d ? null : d;      // 같은 버튼을 다시 누르면 취소
-  r.decidedAt = Date.now();
-  UI.focus = r.id;
-  if (r.decision) {                                // 다음 미결정 카드로
-    const ids = docsOf(UI.group).sort((a, b) => a.name.localeCompare(b.name, 'ko')).flatMap(x => x.recIds).filter(id => D.recs[id]);
-    const i = ids.indexOf(r.id);
-    const next = ids.slice(i + 1).concat(ids.slice(0, i)).find(id => !D.recs[id].decision);
-    if (next) UI.focus = next;
-  }
-  changed();
-  const el = document.querySelector(`.rc[data-id="${CSS.escape(UI.focus)}"]`);
-  if (el) { el.focus({preventScroll: true}); el.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
-}
-function changed() { computeViews(); save(); renderClubList(); renderGroup(); renderSide(); }
-document.addEventListener('keydown', e => {
-  if (!$('#review').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') || e.ctrlKey || e.metaKey || e.altKey) return;
-  const cards = [...document.querySelectorAll('.rc')];
-  if (!cards.length) return;
-  let i = cards.findIndex(c => c.dataset.id === UI.focus);
-  if ('1234'.includes(e.key) && i >= 0) { e.preventDefault(); decide(D.recs[UI.focus], Object.keys(DEC)[+e.key - 1]); }
-  else if (e.key === 'j' || e.key === 'k') {
-    e.preventDefault();
-    i = Math.max(0, Math.min(cards.length - 1, i + (e.key === 'j' ? 1 : -1)));
-    cards[i].focus(); cards[i].scrollIntoView({block: 'nearest', behavior: 'smooth'});
-  }
-});
-function noticeText(g) {
-  const [, mm] = S.month.split('-').map(Number);
-  const items = recsOf(g).filter(r => r.decision === 'reject' || r.decision === 'supp');
-  if (!items.length) return '';
-  const types = new Set();
-  const lines = items.map((r, n) => {
-    const rs = (r.view?.reasons || []).filter(x => x.level === 'reject' || (r.decision && x.level === 'check' && !['P', 'N', 'C3'].includes(x.type)));
-    rs.forEach(x => types.add(x.type));
-    const why = r.memo || rs.filter(x => x.level === 'reject').map(x => x.msg).join(' / ') || rs.map(x => x.msg).join(' / ') || '증빙 확인이 필요합니다.';
-    return `${n + 1}. [${DEC[r.decision]}] ${r.name} - ${why}`;
-  });
-  return `[${g}] ${mm}월 동호회 활동 보고 보완 요청
-
-안녕하세요, 조직문화팀입니다. ${mm}월 활동 보고 증빙을 검토한 결과, 아래 항목의 보완을 요청드립니다.
-
-■ 확인된 내용
-${lines.join('\n')}
-${[...types].filter(t => TYPES[t] && TYPES[t][1]).length ? `
-■ 이렇게 보완해주세요
-${[...types].filter(t => TYPES[t] && TYPES[t][1]).map(t => `· ${TYPES[t][0]}: ${TYPES[t][1]}`).join('\n')}
-` : ''}
-보완 기한: ${D.due || '____'}까지 재상신 부탁드립니다.`;
-}
-function renderSide() {
-  const g = UI.group;
-  if (!g) { $('#clubSide').innerHTML = ''; return; }
-  const docs = docsOf(g).filter(d => d.text && !d.receiptText);
-  const notes = D.notes.map((n, i) => ({...n, i})).filter(n => sameGroup(n.group, g));
-  const sp = support(g);
-  const msg = noticeText(g);
-  const s = groupState(g);
-  $('#clubSide').innerHTML = `
-    <div class="card"><h2>특이사항</h2>
-      ${docs.map(d => `<div class="hint" style="margin:0">📝 ${esc(d.name)}</div><div class="msg" style="margin-bottom:6px">${esc(d.text.slice(0, 400))}</div>`).join('')}
-      ${notes.map(n => `<div class="msg" style="margin-bottom:6px">${esc(n.text)}<br><button class="btn sm ghost" data-deln="${n.i}">삭제</button></div>`).join('')}
-      ${!docs.length && !notes.length ? '<p class="hint">첨부 문서에 적힌 글이 없습니다.</p>' : ''}
-      <textarea id="noteIn" placeholder="e-HR 본문의 특이사항을 붙여넣으세요 (예: 반차 사용, 도서구매 증빙용·금액 제외)" style="min-height:60px"></textarea>
-      <button class="btn sm" id="noteAdd">특이사항 추가</button></div>
-    <div class="card"><h2>지원금 (참고)</h2>
-      <div class="kv"><span>활동 인원</span><span class="v"><input type="number" id="headIn" min="0" value="${sp.heads || ''}" style="width:70px">명</span>
-      <span>인정 가능 영수증 합계</span><span class="v">${won(sp.ok)}</span>
-      <span>지원 한도 (${won(sp.per)} × 인원)</span><span class="v">${sp.heads ? won(sp.cap) : '-'}</span>
-      <span><b>예상 지원금</b></span><span class="v"><b>${sp.pay != null ? won(sp.pay) : '인원 입력 필요'}</b></span></div>
-      ${sp.unread ? `<p class="hint">금액을 못 읽은 영수증 ${sp.unread}장 — 카드의 금액 칸에 넣으면 합계에 들어갑니다.</p>` : ''}
-      ${sp.heads && sp.ok < sp.cap ? `<p class="hint">한도 미달 → 실비 ${won(sp.ok)} 지원</p>` : ''}</div>
-    <div class="card"><h2>안내문</h2>
-      <label class="l">보완 기한 (모든 동호회 공통)</label><input type="text" id="dueIn" class="full" value="${esc(D.due || '')}" placeholder="예: 12.03(목) 18:00">
-      ${msg ? `<div class="msg" id="msgBox" style="margin-top:8px">${esc(msg)}</div><button class="btn sm" id="msgCopy">복사</button>` : `<p class="hint">'반려'나 '보완요청'으로 결정한 영수증이 있으면 안내문 초안이 여기 만들어집니다.</p>`}</div>
-    <div class="card"><h2>검토 시간</h2><p class="hint" style="margin:0">이 동호회: <b id="timeNow">${mmss(D.timing[g])}</b> · 결정 ${s.done}/${s.n}</p></div>`;
-  $('#noteAdd').onclick = () => { const t = $('#noteIn').value.trim(); if (!t) return; D.notes.push({group: g, text: t.slice(0, 3000), at: Date.now()}); changed(); };
-  $('#clubSide').querySelectorAll('[data-deln]').forEach(b => b.onclick = () => { D.notes.splice(+b.dataset.deln, 1); changed(); });
-  $('#headIn').onchange = e => { D.heads[g] = e.target.value === '' ? null : +e.target.value; save(); renderSide(); };
-  $('#dueIn').onchange = e => { D.due = e.target.value.trim(); save(); renderSide(); };
-  const mc = $('#msgCopy');
-  if (mc) mc.onclick = () => copyText($('#msgBox').textContent, mc);
-}
-function copyText(t, btn) {
-  const done = () => { btn.textContent = '복사됨 ✓'; setTimeout(() => btn.textContent = '복사', 1500); };
-  const fb = () => { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { alert('복사가 막혀 있습니다. 직접 드래그해서 복사해주세요.'); } ta.remove(); };
-  if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, fb); else fb();
-}
-
-/* ---------- 검토 시간 측정: 동호회를 연 채로 작업한 시간. 2분 넘게 입력이 없으면 멈춤 ---------- */
-let lastAct = 0;
-['click', 'keydown', 'scroll', 'mousemove', 'input'].forEach(t => document.addEventListener(t, () => { lastAct = Date.now(); }, {passive: true}));
-setInterval(() => {
-  const g = UI.group;
-  if (!g || !D || document.visibilityState !== 'visible' || !$('#review').classList.contains('on') || Date.now() - lastAct > 120000) return;
-  D.timing[g] = (D.timing[g] || 0) + 5000;
-  try { localStorage.setItem(TKEY(S.month), JSON.stringify(D.timing)); } catch (e) {}
-  const el = $('#timeNow'); if (el) el.textContent = mmss(D.timing[g]);
-}, 5000);
-
-/* ---------- 넣은 파일 표 ---------- */
-function renderInbox() {
-  const docs = Object.values(D.docs).sort((a, b) => a.group.localeCompare(b.group, 'ko') || a.name.localeCompare(b.name, 'ko'));
-  const recs = Object.values(D.recs);
-  $('#docCount').textContent = docs.length ? `(${docs.length}개 · 동호회 ${groups().length}개 · 영수증 ${recs.length}장)` : '';
-  $('#docTable').innerHTML = docs.length ? `<table><thead><tr><th>동호회</th><th>첨부파일</th><th>형식</th><th class="num">영수증</th><th>문서 안의 글</th><th>메모</th></tr></thead><tbody>` +
-    docs.map(d => `<tr><td>${esc(d.group)}</td><td style="word-break:break-all">${esc(d.path)}</td><td>${esc(kindLabel[d.kind] || '-')}</td><td class="num">${d.recIds.length}</td>
-      <td title="${esc(d.text)}" style="font-size:12px;color:var(--muted);max-width:280px">${d.text ? esc(d.text.replace(/\n/g, ' / ').slice(0, 60)) + (d.text.length > 60 ? '…' : '') : '-'}</td>
-      <td style="font-size:12px">${d.note ? `<span style="color:var(--${d.level === 'bad' ? 'bad' : 'warn'})">${esc(d.note)}</span>` : ''}</td></tr>`).join('') + '</tbody></table>'
-    : '<div class="empty">아직 넣은 파일이 없습니다.</div>';
-  const withText = recs.filter(r => r.ocr).length, imgs = recs.filter(r => BLOB.has(r.id)).length;
-  $('#ocrState').innerHTML = recs.length ? `영수증 ${recs.length}장 중 글자 있음 <b>${withText}</b>장 · 글자 없음 <b>${recs.length - withText}</b>장${imgs < recs.length ? ` · 지금 이미지가 메모리에 있는 것 ${imgs}장 (새로고침하면 이미지는 사라지니 첨부파일을 다시 넣으세요)` : ''}` : '첨부파일을 먼저 넣으세요.';
-  let bytes = 0; try { bytes = (localStorage.getItem(VKEY(S.month)) || '').length; } catch (e) {}
-  $('#storeInfo').textContent = `${S.month} 활동 월: 첨부 ${docs.length}개 · 영수증 ${recs.length}장 · 결정 ${recs.filter(r => r.decision).length}장 · 특이사항 ${D.notes.length}건이 이 PC 브라우저에 저장돼 있습니다 (약 ${Math.ceil(bytes / 1024)}KB). 카드번호 일부·사업자번호가 들어 있으니 공용 PC라면 정산 후 지워주세요.`;
-}
-$('#wipeMonth').onclick = () => {
-  if (!confirm(`${S.month} 활동 월의 첨부·검토 결과·특이사항·검토 시간을 모두 지울까요?`)) return;
-  localStorage.removeItem(VKEY(S.month)); localStorage.removeItem(SUMKEY(S.month)); localStorage.removeItem(TKEY(S.month));
-  loadMonth(); renderAllViews();
-};
-
-/* ---------- 대시보드 ---------- */
-function monthSummary() {
-  const gs = groups(), recs = Object.values(D.recs);
-  const st = gs.map(g => groupState(g).st);
-  const types = {};
-  recs.forEach(r => (r.view?.reasons || []).forEach(x => { if (!['N', 'P', 'X'].includes(x.type)) types[x.type] = (types[x.type] || 0) + 1; }));
-  return {month: S.month, groups: gs.length, docs: Object.keys(D.docs).length, recs: recs.length,
-    autoReject: recs.filter(r => autoOf(r) === 'reject').length, autoCheck: recs.filter(r => autoOf(r) === 'check').length, autoPass: recs.filter(r => autoOf(r) === 'pass').length,
-    decided: recs.filter(r => r.decision).length, decReject: recs.filter(r => r.decision === 'reject' || r.decision === 'supp').length,
-    gDone: st.filter(x => ['pass', 'supp', 'reject'].includes(x)).length, gFlag: st.filter(x => x === 'supp' || x === 'reject' || x === 'empty').length,
-    reviewMs: Object.values(D.timing).reduce((a, b) => a + (b || 0), 0), pay: gs.reduce((a, g) => a + (support(g).pay || 0), 0), types};
-}
-function tipOn(el) {
-  el.querySelectorAll('[data-tip]').forEach(x => {
-    x.onmousemove = e => { const t = $('#tip'); t.textContent = x.dataset.tip; t.style.display = 'block'; t.style.left = Math.min(e.clientX + 12, innerWidth - 330) + 'px'; t.style.top = (e.clientY + 12) + 'px'; };
-    x.onmouseleave = () => { $('#tip').style.display = 'none'; };
-  });
-}
-function renderDash() {
-  const m = monthSummary(), gs = groups();
-  const agree = Object.values(D.recs).filter(r => r.decision && r.view && r.decision !== 'skip');
-  const same = agree.filter(r => (r.decision === 'pass') === (r.view.status !== 'reject')).length;
-  const kp = [['동호회', m.groups, `첨부 ${m.docs}개`], ['영수증', m.recs, `자동 반려 ${m.autoReject} · 확인 ${m.autoCheck} · 통과 ${m.autoPass}`],
-    ['검토 완료 동호회', `${m.gDone}/${m.groups}`, `반려·보완·영수증없음 ${m.gFlag}`], ['영수증 결정', `${m.decided}/${m.recs}`, `반려·보완 ${m.decReject}장`],
-    ['예상 지원금 합계', won(m.pay), '인원 입력한 동호회 기준'], ['총 검토 시간', mmss(m.reviewMs), m.gDone ? `완료 동호회당 ${mmss(m.reviewMs / m.gDone)}` : ''],
-    ['자동 판정 일치율', agree.length ? Math.round(same / agree.length * 100) + '%' : '-', agree.length ? `담당자 결정 ${agree.length}장 기준` : '결정 후 계산']];
-  $('#kpis').innerHTML = kp.map(([l, v, s]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${esc(v)}</div><div class="sub">${esc(s)}</div></div>`).join('');
-
-  // 동호회 상태 (상태색은 라벨과 함께)
-  const order = [['pass', '승인', '--st-good'], ['supp', '보완요청', '--st-warn'], ['reject', '반려', '--st-crit'], ['empty', '영수증 없음', '--st-crit'], ['doing', '검토 중', '--st-doing'], ['todo', '미검토', '--st-todo']];
-  const cnt = Object.fromEntries(order.map(([k]) => [k, 0]));
-  gs.forEach(g => cnt[groupState(g).st]++);
-  const tot = gs.length || 1;
-  $('#statusSeg').innerHTML = gs.length ? `<div class="seg" role="img" aria-label="${order.map(([k, l]) => `${l} ${cnt[k]}`).join(', ')}">${order.filter(([k]) => cnt[k]).map(([k, l, c]) => `<i style="width:${cnt[k] / tot * 100}%;background:var(${c})" data-tip="${l} ${cnt[k]}개 (${Math.round(cnt[k] / tot * 100)}%)"></i>`).join('')}</div>
-    <div class="legend">${order.filter(([k]) => cnt[k]).map(([k, l, c]) => `<span style="--c:var(${c})">${l} ${cnt[k]}</span>`).join('')}</div>` : '<div class="empty">데이터가 없습니다.</div>';
-
-  const tps = Object.entries(m.types).sort((a, b) => b[1] - a[1]);
-  const mx = Math.max(1, ...tps.map(x => x[1]));
-  $('#typeBars').innerHTML = tps.length ? tps.map(([t, v]) => `<div class="hbar" data-tip="${esc(TYPES[t][0])}: 영수증 ${v}장"><span class="lb">${esc(TYPES[t][0])}</span><span class="tr"><i style="width:${v / mx * 100}%"></i></span><span class="vl">${v}</span></div>`).join('') : '<div class="empty">OCR 글자가 있는 영수증이 없어 자동 판정 결과가 없습니다.</div>';
-
-  // 월별 추이
-  const months = [];
-  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('clubReview.sum.')) { try { months.push(JSON.parse(localStorage.getItem(k))); } catch (e) {} } }
-  if (!months.some(x => x.month === S.month)) months.push(m); else months.splice(months.findIndex(x => x.month === S.month), 1, m);
-  months.sort((a, b) => a.month.localeCompare(b.month));
-  const mxm = Math.max(1, ...months.map(x => x.reviewMs));
-  $('#trendBars').innerHTML = `<div class="vbars">${months.map(x => `<div class="c" data-tip="${x.month}: 총 ${mmss(x.reviewMs)} · 동호회 ${x.groups}개"><span class="vl">${Math.round(x.reviewMs / 60000)}</span><i style="height:${x.reviewMs / mxm * 120}px"></i></div>`).join('')}</div>
-    <div class="vlabels">${months.map(x => `<span>${x.month.slice(2).replace('-', '.')}</span>`).join('')}</div>`;
-  $('#trendTable').innerHTML = `<table><thead><tr><th>활동 월</th><th class="num">동호회</th><th class="num">영수증</th><th class="num">자동 반려</th><th class="num">반려·보완 동호회</th><th class="num">총 검토 시간</th><th class="num">동호회당</th></tr></thead><tbody>` +
-    months.map(x => `<tr><td>${x.month}</td><td class="num">${x.groups}</td><td class="num">${x.recs}</td><td class="num">${x.autoReject}</td><td class="num">${x.gFlag}</td><td class="num">${mmss(x.reviewMs)}</td><td class="num">${x.gDone ? mmss(x.reviewMs / x.gDone) : '-'}</td></tr>`).join('') + '</tbody></table>';
-
-  // 동호회별
-  $('#groupTable').innerHTML = gs.length ? `<table><thead><tr><th>동호회</th><th>상태</th><th class="num">영수증</th><th class="num">자동 반려</th><th class="num">확인 필요</th><th class="num">OCR 전</th><th class="num">결정</th><th class="num">활동 인원</th><th class="num">예상 지원금</th><th class="num">검토 시간</th></tr></thead><tbody>` +
-    gs.map(g => { const s = groupState(g), sp = support(g); return `<tr><td><a href="#" data-open="${esc(g)}">${esc(g)}</a></td><td><span class="badge b-${GBADGE[s.st]}">${GSTATE[s.st]}</span></td><td class="num">${s.n}</td><td class="num">${s.autoReject}</td><td class="num">${s.autoCheck}</td><td class="num">${s.none}</td><td class="num">${s.done}/${s.n}</td><td class="num">${sp.heads || '-'}</td><td class="num">${sp.pay != null ? won(sp.pay) : '-'}</td><td class="num">${mmss(D.timing[g])}</td></tr>`; }).join('') + '</tbody></table>'
-    : '<div class="empty">데이터가 없습니다.</div>';
-  $('#groupTable').querySelectorAll('[data-open]').forEach(a => a.onclick = e => { e.preventDefault(); showTab('review'); openGroup(a.dataset.open); });
-
-  const diff = Object.values(D.recs).filter(r => r.decision && r.view && r.decision !== 'skip' && ((r.decision === 'pass' && r.view.status === 'reject') || (r.decision !== 'pass' && r.view.status === 'pass')));
-  $('#diffTable').innerHTML = diff.length ? `<table><thead><tr><th>동호회</th><th>영수증</th><th>자동 판정</th><th>담당자</th><th>자동 판정 사유</th><th>메모</th></tr></thead><tbody>` +
-    diff.map(r => `<tr><td>${esc(r.group)}</td><td style="word-break:break-all">${esc(r.name)}</td><td><span class="badge b-${r.view.status}">${AUTO[r.view.status]}</span></td><td><span class="badge b-${r.decision}">${DEC[r.decision]}</span></td><td>${reasonList(r.view.reasons.filter(x => x.level === 'reject')) || '-'}</td><td>${esc(r.memo)}</td></tr>`).join('') + '</tbody></table>'
-    : '<div class="empty">아직 없습니다.</div>';
-  tipOn($('#dash'));
+  const meta = metaOf(g), heads = +D.heads[g] || 0, limit = meta.limit || 0;
+  const caps = [heads ? heads * per : 0, limit].filter(Boolean), cap = caps.length ? Math.min(...caps) : 0;
+  return {ok, unread, heads, cap, per, limit, members: meta.members || 0, pay: cap ? Math.min(ok, cap) : null};
 }
 function csv(rows, name) {
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
@@ -1778,7 +1654,6 @@ $('#csvGroups').onclick = () => csv([['활동월', '동호회', '상태', '첨�
 $('#csvRecs').onclick = () => csv([['활동월', '동호회', '첨부파일', '영수증', '자동 판정', '담당자 결정', '메모', '금액', '결제일시', '사업자번호', '사유']]
   .concat(Object.values(D.recs).map(r => [S.month, r.group, r.doc, r.name, AUTO[autoOf(r)], r.decision ? DEC[r.decision] : '', r.memo, amountOf(r) || '', r.auto?.info?.['결제일시'] || '', r.auto?.info?.['사업자번호'] || '',
     (r.view?.reasons || []).map(x => `[${STATUS_LABEL[x.level]}] ${TYPES[x.type][0]}: ${x.msg}`).join(' / ')])), `동호회_영수증별_${S.month}.csv`);
-
 /* ---------- 📂 이름 정리: 명단 순서대로 '01. 11월 동호회 첨부증빙_동호회명' ---------- */
 const RN = {files: [], rows: [], left: []};
 const RN_ROSTER = m => 'clubReview.roster.' + m, RN_PICK = m => 'clubReview.rnPick.' + m, RN_ALIAS = 'clubReview.rnAlias.v1', RN_PATH = 'clubReview.rnPath';
@@ -1803,7 +1678,7 @@ function rnScore(club, f, alias) {
   return d >= 0.55 ? 20 + d * 10 : 0;
 }
 function rnPrefix() { const v = $('#rnPrefix').value; return v || `${+S.month.split('-')[1]}월 동호회 첨부증빙_`; }
-function rnRoster() { return $('#rnRoster').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean); }
+function rnRoster() { return rosterRows().map(r => r.club); }
 function rnCompute() {
   const roster = rnRoster(), alias = lsGet(RN_ALIAS, {}), pick = lsGet(RN_PICK(S.month), {});
   const files = RN.files, used = new Set();
@@ -1834,13 +1709,13 @@ function rnCompute() {
 }
 function rnRender() {
   const roster = rnRoster();
-  $('#rnRosterInfo').textContent = roster.length ? `명단 ${roster.length}개` : '';
+  { const rr = rosterRows(), wm = rr.filter(r => r.members).length; $('#rnRosterInfo').textContent = rr.length ? `✓ 명단 ${rr.length}개` + (wm ? ` · 회원 수 ${wm}개` : '') + (rr.some(r => r.limit) ? ` · 지원금 한도 ${rr.filter(r => r.limit).length}개` : '') : ''; }
   const pre = rnPrefix(); $('#rnPrefix').placeholder = pre; $('#rnExample').textContent = `01. ${pre}동호회명`;
-  $('#rnFileInfo').textContent = RN.files.length ? `첨부파일 ${RN.files.length}개를 읽었어요. (파일 이름만 보고 맞춰요)` : '하위 폴더(반려·소통필요 등) 안의 파일은 빼고, 폴더 바로 안의 파일만 써요.';
+  $('#rnFileInfo').textContent = RN.files.length ? `✓ 첨부파일 ${RN.files.length}개 읽음` : '';
   if (!roster.length || !RN.files.length) {
     $('#rnSum').innerHTML = ''; $('#rnLeft').innerHTML = '';
     $('#rnTable').innerHTML = `<tr><td class="empty">${!roster.length ? '① 명단을 붙여넣어 주세요.' : '② 첨부파일을 넣어 주세요.'}</td></tr>`;
-    return;
+    renderMatch(); return;
   }
   rnCompute();
   const ok = RN.rows.filter(r => r.file).length, miss = RN.rows.filter(r => !r.file), man = RN.rows.filter(r => r.how === 'manual').length;
@@ -1863,6 +1738,7 @@ function rnRender() {
     if (sel.value) { const f = RN.files.find(x => x.name === sel.value); const al = lsGet(RN_ALIAS, {}); al[f.gkey || f.key] = row.club; lsSet(RN_ALIAS, al); }
     rnRender();
   });
+  renderMatch();
   $('#rnTable').querySelectorAll('input[data-name]').forEach(inp => inp.onchange = () => {
     const i = +inp.closest('tr').dataset.i, row = RN.rows.find(r => r.i === i), pick = lsGet(RN_PICK(S.month), {});
     const v = inp.value.trim();
@@ -1871,6 +1747,9 @@ function rnRender() {
   });
 }
 function rnSetFiles(list) {
+  if (!list.length) return;
+  // 글자 읽기(OCR)가 끝난 폴더(.txt 포함)는 바로 이어서 연결
+  if (list.some(x => /\.txt$/i.test(x.file.name))) { ingest(list).then(() => { showTab('review'); }); return; }
   // 넣은 폴더 바로 안의 파일만 (하위 폴더 제외), 숨김·임시·기록 파일 제외
   const depth = p => p.split('/').length;
   const min = Math.min(...list.map(x => depth(x.path)));
@@ -1895,7 +1774,7 @@ async function rnDropList(e) {
   ['dragleave', 'drop'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.remove('over'); }));
   d.addEventListener('drop', async e => rnSetFiles(await rnDropList(e)));
   $('#rnFolder').onchange = $('#rnFiles').onchange = e => { const l = [...e.target.files].map(f => ({file: f, path: f.webkitRelativePath || f.name})); e.target.value = ''; if (l.length) rnSetFiles(l); };
-  let tmr; $('#rnRoster').oninput = () => { clearTimeout(tmr); tmr = setTimeout(() => { lsSet(RN_ROSTER(S.month), $('#rnRoster').value); rnRender(); }, 300); };
+  let tmr; $('#rnRoster').oninput = () => { clearTimeout(tmr); tmr = setTimeout(() => { lsSet(RN_ROSTER(S.month), $('#rnRoster').value); saveMeta(); rnRender(); }, 300); };
   $('#rnPrefix').onchange = () => { lsSet('clubReview.rnPrefix', $('#rnPrefix').value); rnRender(); };
   $('#rnPath').onchange = () => lsSet(RN_PATH, $('#rnPath').value.trim());
   if ('showDirectoryPicker' in window) $('#rnDir').style.display = '';
@@ -1921,11 +1800,6 @@ $('#rnDir').onclick = async () => {
     catch (e) { failed.push(r.newName); }
   }
   $('#rnSaveInfo').textContent = `저장 ${ok}개` + (failed.length ? ` · 실패 ${failed.length}개: ${failed.slice(0, 5).join(', ')}${failed.length > 5 ? ' …' : ''} (ZIP으로 받아 주세요)` : ' ✓');
-};
-$('#rnIngest').onclick = () => {
-  const rows = rnReady(); if (!rows) return;
-  ingest(rows.map(r => ({file: new File([r.file.file], r.newName, {type: r.file.file.type, lastModified: r.file.file.lastModified}), path: r.newName})));
-  showTab('inbox');
 };
 $('#rnCsv').onclick = () => {
   if (!RN.rows.length) return alert('명단을 먼저 붙여넣어 주세요.');
@@ -1972,26 +1846,980 @@ $('#rnUndo').onclick = () => {
 }
 
 /* OCR 스크립트 내려받기 (UTF-8 BOM·CRLF: Windows PowerShell 5.1이 한글을 바르게 읽도록) */
-const OCR_PS1 = "<#\n  동호회 증빙 OCR (Windows 내장 OCR 사용 · 설치 불필요 · 인터넷 미사용)\n  - 폴더 안의 영수증 이미지(JPG/PNG/BMP/GIF/TIF)와 PDF를 글자로 읽어\n    같은 이름의 .txt 파일로 저장합니다. (예: 러닝_01.jpg → 러닝_01.txt)\n  - 그 폴더를 「동호회 증빙 검토실」 ① 넣기에 넣으면 영수증 내용까지 검사됩니다.\n  사용법: PowerShell 창에서  .\\windows_ocr.ps1 \"C:\\Users\\내이름\\Desktop\\auto_donghohei\"\n  ※ 스크립트 실행이 회사 정책으로 막혀 있으면 IT·정보보안팀에 실행 허용을 문의하세요.\n#>\nparam(\n  [Parameter(Position = 0)][string]$Folder = (Get-Location).Path,\n  [switch]$Force\n)\n$ErrorActionPreference = 'Stop'\n[Console]::OutputEncoding = [Text.Encoding]::UTF8\n\nif (-not (Test-Path -LiteralPath $Folder -PathType Container)) {\n  Write-Host \"폴더를 찾을 수 없습니다: $Folder\" -ForegroundColor Red; exit 1\n}\n\n# ---- Windows 런타임(WinRT) 불러오기 ----\nAdd-Type -AssemblyName System.Runtime.WindowsRuntime\n$null = [Windows.Storage.StorageFile, Windows.Storage, ContentType = WindowsRuntime]\n$null = [Windows.Storage.Streams.InMemoryRandomAccessStream, Windows.Storage.Streams, ContentType = WindowsRuntime]\n$null = [Windows.Media.Ocr.OcrEngine, Windows.Foundation, ContentType = WindowsRuntime]\n$null = [Windows.Graphics.Imaging.BitmapDecoder, Windows.Graphics, ContentType = WindowsRuntime]\n$null = [Windows.Data.Pdf.PdfDocument, Windows.Data.Pdf, ContentType = WindowsRuntime]\n$null = [Windows.Globalization.Language, Windows.Globalization, ContentType = WindowsRuntime]\n\n$asTaskOp = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {\n  $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1\n$asTaskAction = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {\n  $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncAction' } | Select-Object -First 1\n\nfunction Await($op, [Type]$type) {\n  $task = $asTaskOp.MakeGenericMethod($type).Invoke($null, @($op))\n  $null = $task.Wait(-1)\n  $task.Result\n}\nfunction AwaitAction($op) {\n  $task = $asTaskAction.Invoke($null, @($op))\n  $null = $task.Wait(-1)\n}\n\n# ---- 한국어 OCR 엔진 ----\n$engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage([Windows.Globalization.Language]::new('ko'))\nif (-not $engine) {\n  Write-Host '한국어 OCR이 설치되어 있지 않습니다.' -ForegroundColor Red\n  Write-Host '설정 > 시간 및 언어 > 언어 및 지역 > 한국어 > 언어 옵션 > \"광학 문자 인식\" 설치 후 다시 실행하세요.'\n  exit 1\n}\n$maxDim = [Windows.Media.Ocr.OcrEngine]::MaxImageDimension\n\nfunction Read-Bitmap($stream) {\n  $decoder = Await ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder])\n  if ($decoder.PixelWidth -gt $maxDim -or $decoder.PixelHeight -gt $maxDim) {\n    $scale = [Math]::Min($maxDim / $decoder.PixelWidth, $maxDim / $decoder.PixelHeight)\n    $tf = [Windows.Graphics.Imaging.BitmapTransform]::new()\n    $tf.ScaledWidth = [uint32][Math]::Floor($decoder.PixelWidth * $scale)\n    $tf.ScaledHeight = [uint32][Math]::Floor($decoder.PixelHeight * $scale)\n    return Await ($decoder.GetSoftwareBitmapAsync(\n        [Windows.Graphics.Imaging.BitmapPixelFormat]::Bgra8,\n        [Windows.Graphics.Imaging.BitmapAlphaMode]::Premultiplied, $tf,\n        [Windows.Graphics.Imaging.ExifOrientationMode]::RespectExifOrientation,\n        [Windows.Graphics.Imaging.ColorManagementMode]::DoNotColorManage)) ([Windows.Graphics.Imaging.SoftwareBitmap])\n  }\n  return Await ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])\n}\nfunction Ocr-Bitmap($bitmap) {\n  $result = Await ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])\n  ($result.Lines | ForEach-Object { $_.Text }) -join \"`r`n\"\n}\n\n$files = Get-ChildItem -LiteralPath $Folder -Recurse -File | Where-Object { $_.Extension -match '^\\.(jpe?g|png|bmp|gif|tiff?|pdf)$' }\nif (-not $files) { Write-Host '이미지·PDF 파일이 없습니다.' -ForegroundColor Yellow; exit 0 }\n\n$ok = 0; $skip = 0; $fail = 0; $empty = 0; $i = 0\nforeach ($f in $files) {\n  $i++\n  $out = [IO.Path]::ChangeExtension($f.FullName, '.txt')\n  if ((Test-Path -LiteralPath $out) -and -not $Force) { $skip++; continue }\n  Write-Host (\"[{0}/{1}] {2}\" -f $i, $files.Count, $f.Name)\n  try {\n    $sf = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($f.FullName)) ([Windows.Storage.StorageFile])\n    if ($f.Extension -ieq '.pdf') {\n      $pdf = Await ([Windows.Data.Pdf.PdfDocument]::LoadFromFileAsync($sf)) ([Windows.Data.Pdf.PdfDocument])\n      $pages = @()\n      for ($p = 0; $p -lt $pdf.PageCount; $p++) {\n        $page = $pdf.GetPage([uint32]$p)\n        $ms = [Windows.Storage.Streams.InMemoryRandomAccessStream]::new()\n        $opt = [Windows.Data.Pdf.PdfPageRenderOptions]::new()\n        $opt.DestinationWidth = [uint32][Math]::Min(2400, [Math]::Max(1200, $page.Size.Width * 2))\n        AwaitAction ($page.RenderToStreamAsync($ms, $opt))\n        $pages += \"----- $($p + 1) 페이지 -----`r`n\" + (Ocr-Bitmap (Read-Bitmap $ms))\n        $ms.Dispose(); $page.Dispose()\n      }\n      $text = $pages -join \"`r`n\"\n    } else {\n      $stream = Await ($sf.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])\n      $text = Ocr-Bitmap (Read-Bitmap $stream)\n      $stream.Dispose()\n    }\n    [IO.File]::WriteAllText($out, $text, (New-Object Text.UTF8Encoding $true))\n    if ($text.Trim().Length -lt 10) { $empty++; Write-Host '   글자를 거의 읽지 못했습니다(화질 확인 필요).' -ForegroundColor Yellow }\n    $ok++\n  } catch {\n    $fail++; Write-Host (\"   실패: {0}\" -f $_.Exception.Message) -ForegroundColor Red\n  }\n}\nWrite-Host ''\nWrite-Host (\"완료: 변환 {0}개 / 글자 거의 없음 {1}개 / 이미 있어서 건너뜀 {2}개 / 실패 {3}개\" -f $ok, $empty, $skip, $fail) -ForegroundColor Green\nWrite-Host '이제 이 폴더를 「동호회 증빙 검토실」 ① 넣기에 끌어다 놓으세요.'\n";
+const OCR_PS1 = "<#\n  동호회 증빙 OCR (Windows 내장 OCR 사용 · 설치 불필요 · 인터넷 미사용)\n  - 폴더 안의 영수증 이미지(JPG/PNG/BMP/GIF/TIF)와 PDF를 글자로 읽어\n    같은 이름의 .txt 파일로 저장합니다. (예: 러닝_01.jpg → 러닝_01.txt)\n  - 그 폴더를 「동호회 증빙 검토실」 1. 파일 넣기의 ② 첨부증빙 폴더 칸에 넣으면 영수증 내용까지 검사됩니다.\n  사용법: PowerShell 창에서  .\\windows_ocr.ps1 \"C:\\Users\\내이름\\Desktop\\auto_donghohei\"\n  ※ 스크립트 실행이 회사 정책으로 막혀 있으면 IT·정보보안팀에 실행 허용을 문의하세요.\n#>\nparam(\n  [Parameter(Position = 0)][string]$Folder = (Get-Location).Path,\n  [switch]$Force\n)\n$ErrorActionPreference = 'Stop'\n[Console]::OutputEncoding = [Text.Encoding]::UTF8\n\nif (-not (Test-Path -LiteralPath $Folder -PathType Container)) {\n  Write-Host \"폴더를 찾을 수 없습니다: $Folder\" -ForegroundColor Red; exit 1\n}\n\n# ---- Windows 런타임(WinRT) 불러오기 ----\nAdd-Type -AssemblyName System.Runtime.WindowsRuntime\n$null = [Windows.Storage.StorageFile, Windows.Storage, ContentType = WindowsRuntime]\n$null = [Windows.Storage.Streams.InMemoryRandomAccessStream, Windows.Storage.Streams, ContentType = WindowsRuntime]\n$null = [Windows.Media.Ocr.OcrEngine, Windows.Foundation, ContentType = WindowsRuntime]\n$null = [Windows.Graphics.Imaging.BitmapDecoder, Windows.Graphics, ContentType = WindowsRuntime]\n$null = [Windows.Data.Pdf.PdfDocument, Windows.Data.Pdf, ContentType = WindowsRuntime]\n$null = [Windows.Globalization.Language, Windows.Globalization, ContentType = WindowsRuntime]\n\n$asTaskOp = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {\n  $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1\n$asTaskAction = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {\n  $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncAction' } | Select-Object -First 1\n\nfunction Await($op, [Type]$type) {\n  $task = $asTaskOp.MakeGenericMethod($type).Invoke($null, @($op))\n  $null = $task.Wait(-1)\n  $task.Result\n}\nfunction AwaitAction($op) {\n  $task = $asTaskAction.Invoke($null, @($op))\n  $null = $task.Wait(-1)\n}\n\n# ---- 한국어 OCR 엔진 ----\n$engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage([Windows.Globalization.Language]::new('ko'))\nif (-not $engine) {\n  Write-Host '한국어 OCR이 설치되어 있지 않습니다.' -ForegroundColor Red\n  Write-Host '설정 > 시간 및 언어 > 언어 및 지역 > 한국어 > 언어 옵션 > \"광학 문자 인식\" 설치 후 다시 실행하세요.'\n  exit 1\n}\n$maxDim = [Windows.Media.Ocr.OcrEngine]::MaxImageDimension\n\nfunction Read-Bitmap($stream) {\n  $decoder = Await ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder])\n  if ($decoder.PixelWidth -gt $maxDim -or $decoder.PixelHeight -gt $maxDim) {\n    $scale = [Math]::Min($maxDim / $decoder.PixelWidth, $maxDim / $decoder.PixelHeight)\n    $tf = [Windows.Graphics.Imaging.BitmapTransform]::new()\n    $tf.ScaledWidth = [uint32][Math]::Floor($decoder.PixelWidth * $scale)\n    $tf.ScaledHeight = [uint32][Math]::Floor($decoder.PixelHeight * $scale)\n    return Await ($decoder.GetSoftwareBitmapAsync(\n        [Windows.Graphics.Imaging.BitmapPixelFormat]::Bgra8,\n        [Windows.Graphics.Imaging.BitmapAlphaMode]::Premultiplied, $tf,\n        [Windows.Graphics.Imaging.ExifOrientationMode]::RespectExifOrientation,\n        [Windows.Graphics.Imaging.ColorManagementMode]::DoNotColorManage)) ([Windows.Graphics.Imaging.SoftwareBitmap])\n  }\n  return Await ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])\n}\nfunction Ocr-Bitmap($bitmap) {\n  $result = Await ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])\n  ($result.Lines | ForEach-Object { $_.Text }) -join \"`r`n\"\n}\n\n$files = Get-ChildItem -LiteralPath $Folder -Recurse -File | Where-Object { $_.Extension -match '^\\.(jpe?g|png|bmp|gif|tiff?|pdf)$' }\nif (-not $files) { Write-Host '이미지·PDF 파일이 없습니다.' -ForegroundColor Yellow; exit 0 }\n\n$ok = 0; $skip = 0; $fail = 0; $empty = 0; $i = 0\nforeach ($f in $files) {\n  $i++\n  $out = [IO.Path]::ChangeExtension($f.FullName, '.txt')\n  if ((Test-Path -LiteralPath $out) -and -not $Force) { $skip++; continue }\n  Write-Host (\"[{0}/{1}] {2}\" -f $i, $files.Count, $f.Name)\n  try {\n    $sf = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($f.FullName)) ([Windows.Storage.StorageFile])\n    if ($f.Extension -ieq '.pdf') {\n      $pdf = Await ([Windows.Data.Pdf.PdfDocument]::LoadFromFileAsync($sf)) ([Windows.Data.Pdf.PdfDocument])\n      $pages = @()\n      for ($p = 0; $p -lt $pdf.PageCount; $p++) {\n        $page = $pdf.GetPage([uint32]$p)\n        $ms = [Windows.Storage.Streams.InMemoryRandomAccessStream]::new()\n        $opt = [Windows.Data.Pdf.PdfPageRenderOptions]::new()\n        $opt.DestinationWidth = [uint32][Math]::Min(2400, [Math]::Max(1200, $page.Size.Width * 2))\n        AwaitAction ($page.RenderToStreamAsync($ms, $opt))\n        $pages += \"----- $($p + 1) 페이지 -----`r`n\" + (Ocr-Bitmap (Read-Bitmap $ms))\n        $ms.Dispose(); $page.Dispose()\n      }\n      $text = $pages -join \"`r`n\"\n    } else {\n      $stream = Await ($sf.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])\n      $text = Ocr-Bitmap (Read-Bitmap $stream)\n      $stream.Dispose()\n    }\n    [IO.File]::WriteAllText($out, $text, (New-Object Text.UTF8Encoding $true))\n    if ($text.Trim().Length -lt 10) { $empty++; Write-Host '   글자를 거의 읽지 못했습니다(화질 확인 필요).' -ForegroundColor Yellow }\n    $ok++\n  } catch {\n    $fail++; Write-Host (\"   실패: {0}\" -f $_.Exception.Message) -ForegroundColor Red\n  }\n}\nWrite-Host ''\nWrite-Host (\"완료: 변환 {0}개 / 글자 거의 없음 {1}개 / 이미 있어서 건너뜀 {2}개 / 실패 {3}개\" -f $ok, $empty, $skip, $fail) -ForegroundColor Green\nWrite-Host '이제 이 폴더를 「동호회 증빙 검토실」 1. 파일 넣기의 ② 첨부증빙 폴더 칸에 끌어다 놓으세요.'\n";
 $('#ocrPsDl').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + OCR_PS1.replace(/\r?\n/g, '\r\n')], {type: 'application/octet-stream'}));
   a.download = 'windows_ocr.ps1'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
-/* ---------- 탭·월·설정 ---------- */
+
+/* ============================================================
+   명단: 동호회명 · 회원 수 · 지원금 한도 (엑셀 세 칸 붙여넣기 지원)
+   ============================================================ */
+const META_KEY = 'clubReview.meta.v1';
+let ROSTER_CACHE = {v: null, rows: [], map: new Map()};
+function rosterRows() {
+  const v = $('#rnRoster').value;
+  if (ROSTER_CACHE.v === v) return ROSTER_CACHE.rows;
+  const num = x => { const n = +String(x || '').replace(/[^\d]/g, ''); return n || null; };
+  const rows = [];
+  for (let line of v.split(/\r?\n/)) {
+    line = line.trim(); if (!line) continue;
+    let club = line, members = null, limit = null;
+    const cells = line.split(/\t+/).map(s => s.trim()).filter(Boolean);
+    if (cells.length >= 2) { club = cells[0]; members = num(cells[1]); limit = cells[2] ? num(cells[2]) : null; }
+    else {
+      const m = line.match(/^(.+?)\s+(\d{1,3})\s*명?\s+([\d,]{4,})\s*원?$/) || line.match(/^(.+?)\s+(\d{1,3})\s*명$/);
+      if (m) { club = m[1].trim(); members = +m[2]; limit = m[3] ? num(m[3]) : null; }
+    }
+    if (/^(동호회\s*명?|동호회\s*이름|번호|No\.?)$/i.test(club) || (/회원|한도|지원금/.test(line) && !members && !limit)) continue;   // 머리글 줄
+    club = club.replace(/^\d{1,3}\s*\.\s+/, '');
+    if (club) rows.push({club, members, limit});
+  }
+  const map = new Map();
+  rows.forEach(r => { const k = rnKey(r.club); if (!map.has(k)) map.set(k, r); });
+  ROSTER_CACHE = {v, rows, map};
+  return rows;
+}
+function metaOf(g) {
+  rosterRows();
+  const k = rnKey(g), k2 = rnKey(String(g).replace(/\([^)]*\)$/, ''));
+  const r = ROSTER_CACHE.map.get(k) || ROSTER_CACHE.map.get(k2);
+  if (r && (r.members || r.limit)) return r;
+  const glob = lsGet(META_KEY, {});
+  return glob[k] || glob[k2] || r || {};
+}
+function saveMeta() {
+  const glob = lsGet(META_KEY, {});
+  rosterRows().forEach(r => { if (r.members || r.limit) glob[rnKey(r.club)] = {club: r.club, members: r.members, limit: r.limit}; });
+  lsSet(META_KEY, glob);
+}
+
+/* ============================================================
+   1. 파일 넣기: 맞춰보기 결과 → 검사 시작
+   ============================================================ */
+function rnPick(i, val) {
+  const row = RN.rows.find(r => r.i === i); if (!row) return;
+  const pick = lsGet(RN_PICK(S.month), {});
+  pick['f' + i] = {club: row.club, file: val}; lsSet(RN_PICK(S.month), pick);
+  if (val) { const f = RN.files.find(x => x.name === val); if (f) { const al = lsGet(RN_ALIAS, {}); al[f.gkey || f.key] = row.club; lsSet(RN_ALIAS, al); } }
+  rnRender();
+}
+function renderMatch() {
+  const roster = rnRoster(), el = $('#matchArea'), go = $('#goCheck');
+  $('#firstRun').style.display = !roster.length && !RN.files.length && !Object.keys(D.docs).length ? '' : 'none';
+  if (!RN.files.length) {
+    el.innerHTML = `<p class="empty">${roster.length ? '② 첨부증빙 폴더를 넣어 주세요.' : '①과 ②를 넣으면 동호회와 파일을 자동으로 짝지어 보여드려요.'}</p>`;
+    go.disabled = true; $('#goHint').textContent = ''; return;
+  }
+  go.disabled = false;
+  if (!roster.length) {
+    el.innerHTML = `<div class="banner warn" style="margin:0">명단이 없어요. 명단을 붙여 넣으면 파일 이름을 맞추고 빠진 동호회도 찾아 드려요. 명단 없이 파일 이름만 보고 검사할 수도 있어요.</div>`;
+    $('#goHint').textContent = `첨부파일 ${RN.files.length}개를 이름 그대로 검사해요`; return;
+  }
+  const rows = RN.rows, linked = rows.filter(r => r.file), manual = rows.filter(r => r.how === 'manual');
+  const open = rows.filter(r => !r.file && r.how !== 'none' && RN.left.length);
+  const missing = rows.filter(r => !r.file && (r.how === 'none' || !RN.left.length));
+  const opts = row => `<option value="__" ${row.file ? '' : 'selected'} disabled>파일을 골라 주세요</option><option value="">— 파일 없음 (미제출) —</option>`
+    + RN.files.filter(f => f === row.file || RN.left.includes(f)).map(f => `<option value="${esc(f.name)}"${f === row.file ? ' selected' : ''}>${esc(f.name)}</option>`).join('');
+  const fixRow = (row, cls) => `<div class="fix ${cls}"><b>${rows.indexOf(row) + 1}. ${esc(row.club)}${row.how === 'manual' ? ' <span class="pill">직접 고름</span>' : ''}</b><select data-pick="${row.i}">${opts(row)}</select></div>`;
+  el.innerHTML = `<div class="tiles">
+      <div class="tile t-ok"><b>${linked.length}</b><span>${manual.length ? `연결됐어요 (직접 고른 ${manual.length}개 포함)` : '자동으로 연결됐어요'}</span></div>
+      <div class="tile ${open.length ? 't-warn' : 't-none'}"><b>${open.length}</b><span>직접 골라 주세요</span></div>
+      <div class="tile t-none"><b>${missing.length}</b><span>파일 없는 동호회${missing.length ? ' · ' + esc(missing.slice(0, 4).map(r => r.club).join(', ')) + (missing.length > 4 ? ' …' : '') : ''}</span></div>
+      ${RN.left.length && !open.length ? `<div class="tile t-warn"><b>${RN.left.length}</b><span>명단에 없는 파일 (그대로 검사해요)</span></div>` : ''}
+    </div>
+    ${open.length ? `<p class="hint">이름만 보고는 짝을 못 찾았어요. 아래에서 골라 주시면 <b>다음 달부터는 자동</b>으로 맞춰요.</p>` + open.map(r => fixRow(r, '')).join('') : ''}
+    ${manual.length ? `<details class="more"><summary>직접 고른 짝 ${manual.length}개 바꾸기</summary><div class="inner">${manual.map(r => fixRow(r, '')).join('')}</div></details>` : ''}
+    ${open.length && RN.left.length ? `<p class="hint" style="margin-top:8px">남은 파일: ${esc(RN.left.map(f => f.name).join(' · '))}</p>` : ''}`;
+  el.querySelectorAll('select[data-pick]').forEach(sel => sel.onchange = () => rnPick(+sel.dataset.pick, sel.value));
+  $('#goHint').textContent = `이름을 '01. ${rnPrefix()}동호회명'으로 맞춰서 검사해요` + (open.length ? ` · 못 고른 ${open.length}곳은 파일 없음으로 봐요` : '');
+}
+$('#goCheck').onclick = async () => {
+  const btn = $('#goCheck');
+  let list;
+  if (!rnRoster().length) list = RN.files.map(f => ({file: f.file, path: f.name}));
+  else {
+    rnCompute();
+    list = RN.rows.filter(r => r.file).map(r => ({file: new File([r.file.file], r.newName, {type: r.file.file.type, lastModified: r.file.file.lastModified}), path: r.newName, group: r.final}));
+    const alias = lsGet(RN_ALIAS, {});
+    for (const f of RN.left) {
+      let best = null, bs = 0;
+      for (const r of RN.rows) { const s = rnScore(r.club, f, alias); if (s > bs) { bs = s; best = r; } }
+      list.push({file: f.file, path: f.name, group: best ? best.final : undefined});
+    }
+  }
+  const names = new Set(list.map(x => x.file.name));
+  const old = Object.keys(D.docs).filter(n => !names.has(n));
+  if (old.length && confirm(`이 달에 먼저 넣은 다른 이름의 파일 ${old.length}개가 있어요.\n이번에 넣는 파일로 바꿀까요? (같은 이름 파일의 결정·메모는 그대로 둬요)\n\n[확인] 바꾸기  ·  [취소] 함께 두기`)) {
+    old.forEach(n => { delete D.docs[n]; for (const id of Object.keys(D.recs)) if (D.recs[id].doc === n) delete D.recs[id]; });
+  }
+  btn.disabled = true;
+  try { await ingest(list); } finally { btn.disabled = false; }
+  UI.group = null; showTab('review');
+};
+
+function renderInbox() {
+  const docs = Object.values(D.docs).sort((a, b) => a.group.localeCompare(b.group, 'ko') || a.name.localeCompare(b.name, 'ko'));
+  const recs = Object.values(D.recs);
+  $('#docCount').textContent = docs.length ? `(첨부 ${docs.length}개 · 동호회 ${groups().length}곳 · 영수증 ${recs.length}장)` : '';
+  $('#docTable').innerHTML = docs.length ? `<div style="overflow:auto;max-height:420px"><table><thead><tr><th>동호회</th><th>첨부파일</th><th>형식</th><th class="num">영수증</th><th>문서 안의 글</th><th>메모</th></tr></thead><tbody>` +
+    docs.map(d => `<tr><td>${esc(d.group)}</td><td style="word-break:break-all">${esc(d.path)}</td><td>${esc(kindLabel[d.kind] || '-')}</td><td class="num">${d.recIds.length}</td>
+      <td title="${esc(d.text)}" style="font-size:12px;color:var(--muted);max-width:280px">${d.text ? esc(d.text.replace(/\n/g, ' / ').slice(0, 60)) + (d.text.length > 60 ? '…' : '') : '-'}</td>
+      <td style="font-size:12px">${d.note ? `<span style="color:var(--${d.level === 'bad' ? 'bad' : 'warn'})">${esc(d.note)}</span>` : ''}</td></tr>`).join('') + '</tbody></table></div>'
+    : '<div class="empty">아직 넣은 파일이 없어요.</div>';
+  const withText = recs.filter(r => r.ocr).length, imgs = recs.filter(r => BLOB.has(r.id)).length;
+  $('#ocrState').innerHTML = recs.length ? `영수증 ${recs.length}장 중 글자 있음 <b>${withText}</b>장 · 글자 없음 <b>${recs.length - withText}</b>장${imgs < recs.length ? ` · 지금 사진이 열려 있는 것 ${imgs}장 (새로고침하면 사진은 사라져요. 첨부 폴더를 다시 넣으면 다시 보여요)` : ''}` : '첨부파일을 먼저 넣어 주세요.';
+  let bytes = 0; try { bytes = (localStorage.getItem(VKEY(S.month)) || '').length; } catch (e) {}
+  $('#storeInfo').textContent = `${S.month}: 첨부 ${docs.length}개 · 영수증 ${recs.length}장 · 직접 결정 ${recs.filter(r => r.decision).length}장 · 특이사항 ${D.notes.length}건이 이 PC 브라우저에 저장돼 있어요 (약 ${Math.ceil(bytes / 1024)}KB). 카드번호 일부·사업자번호가 들어 있으니 공용 PC라면 정산 후 지워 주세요.`;
+}
+$('#wipeMonth').onclick = () => {
+  if (!confirm(`${S.month} 활동 월의 첨부·검토 결과·특이사항·검토 시간을 모두 지울까요?`)) return;
+  localStorage.removeItem(VKEY(S.month)); localStorage.removeItem(SUMKEY(S.month)); localStorage.removeItem(TKEY(S.month));
+  loadMonth(); renderAllViews();
+};
+
+/* ============================================================
+   2. 검토하기: 자동 검사 후 문제 있는 것만
+   ============================================================ */
+const UI = {group: null, cur: null, filter: 'need', q: '', side: 'note'};
+const DOT = {done: ['d-done', '완료'], bad: ['d-bad', '반려 후보'], check: ['d-check', '확인 필요'], todo: ['d-todo', '사진 보고 판단']};
+function dotOf(x) {
+  if (!x.need) return 'done';
+  if (x.openReject || x.st === 'empty') return 'bad';
+  if (x.openCheck || x.limitOver) return 'check';
+  return 'todo';
+}
+const SEV = {bad: 0, check: 1, todo: 2, done: 3};
+function clubRows() { return groups().map(g => { const s = groupState(g); return {g, ...s, dot: dotOf(s)}; }); }
+function needList() { return clubRows().filter(x => x.need).sort((a, b) => SEV[a.dot] - SEV[b.dot] || a.g.localeCompare(b.g, 'ko')); }
+function renderClubList() {
+  const gs = clubRows(), need = gs.filter(x => x.need), f = UI.filter;
+  $('#cntReview').textContent = gs.length ? (need.length ? `${need.length}곳` : '✓') : '';
+  if (!gs.length) { $('#clubList').innerHTML = ''; return; }
+  const list = gs.filter(x => (f === 'all' || (f === 'need' && x.need) || (f === 'done' && !x.need)) && (!UI.q || sq(x.g).includes(sq(UI.q))))
+    .sort((a, b) => SEV[a.dot] - SEV[b.dot] || a.g.localeCompare(b.g, 'ko'));
+  const doneN = gs.length - need.length;
+  $('#clubList').innerHTML = `<div style="font-size:13.5px;color:var(--muted)">완료 <b style="color:var(--ink)">${doneN}</b> / ${gs.length}곳</div>
+    <div class="prog"><i style="width:${Math.round(doneN / gs.length * 100)}%"></i></div>
+    <div class="lg">${Object.values(DOT).map(([c, l]) => `<span><span class="dot ${c}"></span> ${l}</span>`).join('')}</div>
+    <div class="f">${[['need', '확인할 곳', need.length], ['done', '완료', doneN], ['all', '전체', gs.length]].map(([k, l, n]) => `<button data-f="${k}" class="${f === k ? 'on' : ''}">${l} ${n}</button>`).join('')}</div>
+    <input type="text" id="cq" class="full" placeholder="동호회 찾기" value="${esc(UI.q)}" style="margin-bottom:8px">` +
+    (list.length ? list.map(x => `<button class="it ${x.g === UI.group ? 'on' : ''}" data-g="${esc(x.g)}"><span class="dot ${DOT[x.dot][0]}" title="${DOT[x.dot][1]}"></span><span class="nm">${esc(x.g)}</span>
+      <small>${!x.need ? '완료' : x.open ? `${x.open}장` : x.st === 'empty' ? '영수증 없음' : '한도 확인'}</small></button>`).join('')
+      : `<div class="empty">${f === 'need' ? '확인할 곳이 없어요 🎉' : '해당하는 동호회가 없어요.'}</div>`);
+  $('#clubList').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { UI.filter = b.dataset.f; renderClubList(); });
+  $('#clubList').querySelectorAll('[data-g]').forEach(b => b.onclick = () => openGroup(b.dataset.g));
+  const cq = $('#cq'); cq.oninput = () => { UI.q = cq.value; const pos = cq.selectionStart; renderClubList(); const n = $('#cq'); n.focus(); n.setSelectionRange(pos, pos); };
+}
+function renderReviewBanner() {
+  const gs = clubRows(), recs = Object.values(D.recs);
+  if (!gs.length) { $('#rvBanner').innerHTML = ''; return; }
+  const need = gs.filter(x => x.need).length, autoClubs = gs.filter(x => !x.need && !recsOf(x.g).some(r => r.decision) && !D.gdec[x.g]).length;
+  const noText = recs.filter(r => !r.auto).length;
+  $('#rvBanner').innerHTML = `<div class="banner lime">🟢 자동 통과 <b>${autoClubs}곳</b>은 따로 볼 필요 없어요 · 확인할 곳 <b>${need}곳</b> 남았어요${need ? '' : ' 🎉'}
+      ${need ? '' : `<button class="btn sm" data-goto="dash">결과 보기 →</button>`}</div>` +
+    (noText && noText >= recs.length * 0.3 ? `<div class="banner warn">📷 글자를 못 읽은 영수증이 ${noText}장이에요. 글자 읽기(OCR)가 막혀 있어서 사진 영수증은 자동 검사를 못 했어요. 사진을 보고 골라 주세요. (글자가 있는 PDF는 자동 검사됐어요)</div>` : '');
+  $('#rvBanner').querySelectorAll('[data-goto]').forEach(b => b.onclick = () => showTab(b.dataset.goto));
+}
+const docOrder = g => docsOf(g).sort((a, b) => a.name.localeCompare(b.name, 'ko')).flatMap(d => d.recIds).map(id => D.recs[id]).filter(Boolean);
+const navList = g => docOrder(g).filter(r => !decOf(r) || r.decision || r.id === UI.cur);
+function openGroup(g) {
+  UI.group = g;
+  const first = docOrder(g).find(r => !decOf(r));
+  UI.cur = first ? first.id : null;
+  renderClubList(); renderGroup(); renderSide();
+  window.scrollTo(0, 0);
+}
+function nextClub() {
+  const list = needList().filter(x => x.g !== UI.group);
+  if (list.length) openGroup(list[0].g); else { UI.group = null; UI.cur = null; renderClubList(); renderGroup(); renderSide(); }
+}
+function verdictOf(r) {
+  const st = autoOf(r), rs = (r.view?.reasons || []).filter(x => x.type !== 'N');
+  if (!r.auto) return {cls: 'none', title: '🔍 글자를 못 읽었어요', body: '사진을 보고 직접 골라 주세요. 글자 읽기(OCR)를 하면 자동으로 검사돼요.', rest: []};
+  if (st === 'reject') { const m = rs.find(x => x.level === 'reject'); return {cls: 'reject', title: '🔴 반려 후보예요', body: m.msg, rest: rs.filter(x => x !== m), sug: 'reject'}; }
+  if (st === 'check') {
+    if (r.view.notReceipt) return {cls: 'none', title: '📷 영수증이 아닌 것 같아요', body: rs[0].msg, rest: rs.slice(1), sug: 'skip'};
+    return {cls: 'check', title: '⚠ 확인이 필요해요', body: rs[0].msg, rest: rs.slice(1)};
+  }
+  return {cls: 'pass', title: '🟢 자동 통과', body: '검사 규칙에 걸리는 게 없어요.', rest: []};
+}
+function recView(r, idx, total) {
+  const b = BLOB.get(r.id), info = r.auto?.info || {}, v = verdictOf(r);
+  const ph = b && b.url && !b.pdf ? `<img src="${b.url}" alt="영수증 사진">` : `<div class="noimg">${r.type === 'text' ? '문서 안의 글로 된 영수증' : b && b.pdf ? 'PDF (미리보기 없음)<br>읽은 글자로 검사했어요' : '사진을 보려면 첨부 폴더를<br>1. 파일 넣기에 다시 넣어 주세요<br>(새로고침하면 사진은 사라져요)'}</div>`;
+  const kv = [['결제일시', info['결제일시']], ['가맹점', info['가맹점']], ['카드', info['카드번호'] ? `${info['구분'] || ''} ${info['카드번호']}` : info['구분'] === '현금영수증' ? '현금영수증' : ''], ['사업자번호', info['사업자번호']]].filter(x => x[1]);
+  return `<div class="rcpt" data-id="${esc(r.id)}">
+    <div><div class="ph" data-zoom="1">${ph}</div><div class="fname">${esc(r.name)}${r.w ? ` · ${r.w}×${r.h}` : ''}</div></div>
+    <div class="rmain">
+      <div class="verdict v-${v.cls}">${v.title}<p>${esc(v.body)}</p>
+        ${v.rest.length ? `<details style="margin:6px 0 0"><summary style="color:inherit">다른 확인 사항 ${v.rest.length}개</summary>${reasonList(v.rest)}</details>` : ''}
+        ${r.view?.used?.length ? `<p style="font-size:12.5px">📝 특이사항 반영: ${esc(r.view.used.join(', '))}</p>` : ''}</div>
+      <div class="kv">${kv.map(([k, x]) => `<span>${k}</span><b>${esc(x)}</b>`).join('')}
+        <span>금액</span><span><input type="number" class="amt" value="${amountOf(r) || ''}" placeholder="원" style="width:130px"> <span class="hint">틀리면 고쳐 주세요</span></span></div>
+      <div class="decs">${Object.entries(DEC).map(([k, l], i) => `<button data-d="${k}" class="${r.decision === k ? 'on' : ''} ${!r.decision && v.sug === k ? 'sug' : ''}">${l}<kbd>키 ${i + 1}</kbd></button>`).join('')}</div>
+      <input type="text" class="memo full" placeholder="메모 (반려·보완 사유 — 안내문에 들어가요)" value="${esc(r.memo || '')}">
+      <details><summary>${r.ocr ? '읽은 글자 보기 · 고치기' : '글자 붙여넣기 (캡처 도구 텍스트 작업 등)'}</summary>
+        <textarea class="ocr" placeholder="영수증 글자를 붙여 넣으세요">${esc(r.ocr || '')}</textarea>
+        <button class="btn sm ghost recheck">다시 검사</button></details>
+    </div></div>`;
+}
+function reasonList(reasons) {
+  const rs = reasons.filter(x => x.type !== 'N');
+  return rs.length ? '<ul class="reasons">' + rs.map(x => `<li class="${x.level}">[${esc(TYPES[x.type][0])}] ${esc(x.msg)}</li>`).join('') + '</ul>' : '';
+}
+function renderGroup() {
+  const g = UI.group, el = $('#clubMain');
+  if (!groups().length) { el.innerHTML = `<div class="card empty-big"><b>아직 넣은 파일이 없어요</b>1. 파일 넣기에서 명단과 첨부 폴더를 넣으면 자동으로 검사해서 확인할 것만 여기 보여드려요.<br><button class="btn" data-goto="inbox" style="margin-top:12px">파일 넣기로 →</button></div>`; bindGoto(el); return; }
+  if (!g || !docsOf(g).length) {
+    const left = needList().length;
+    el.innerHTML = `<div class="card empty-big">${left ? `<b>왼쪽에서 동호회를 골라 주세요</b>확인할 곳 ${left}곳이 남았어요.<br><button class="btn" id="startNext" style="margin-top:12px">첫 번째부터 시작 →</button>` : `<div style="font-size:40px">🎉</div><b>모든 동호회 검토가 끝났어요</b>반려·보완 안내문과 이번 달 결과를 확인해 보세요.<br><button class="btn" data-goto="dash" style="margin-top:12px">결과 보기 →</button>`}</div>`;
+    const sn = $('#startNext'); if (sn) sn.onclick = nextClub; bindGoto(el); return;
+  }
+  const s = groupState(g), list = navList(g), cur = UI.cur && D.recs[UI.cur] ? D.recs[UI.cur] : null, idx = cur ? list.indexOf(cur) : -1;
+  const autoDone = docOrder(g).filter(r => !r.decision && decOf(r));
+  let html = `<div class="card"><div class="rhead"><h2>${esc(g)}</h2><span class="hint" style="margin:0">${cur ? `확인할 영수증 ${idx + 1} / ${list.length}` : `영수증 ${s.n}장`}${s.autoPass ? ` · 자동 통과 ${s.autoPass}장` : ''}</span>
+    ${list.length > 1 ? `<div class="nav"><button class="btn sm ghost" id="prevR">← 이전</button><button class="btn sm ghost" id="nextR">다음 →</button></div>` : ''}</div>`;
+  if (s.limitOver) { const sp = support(g); html += `<div class="banner warn">💰 인정 영수증 합계 <b>${won(sp.ok)}</b>가 지원금 한도 <b>${won(sp.limit)}</b>를 넘어요 → 한도까지만 지원돼요. <button class="btn sm" id="ackLimit">확인했어요</button></div>`; }
+  if (!s.n) {
+    const notes = docsOf(g).map(d => d.note).filter(Boolean);
+    html += `<div class="verdict v-reject">🔴 영수증을 찾지 못했어요<p>첨부파일에서 영수증 사진을 찾지 못했어요. 첨부를 빠뜨렸을 수 있어요.${notes.length ? ' (' + esc(notes.join(' / ')) + ')' : ''}</p></div>
+      <div class="decs" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-gd="supp" class="${D.gdec[g] === 'supp' ? 'on' : ''}" style="border-color:var(--suppc);color:var(--suppc)">보완요청</button><button data-gd="ok" class="${D.gdec[g] === 'ok' ? 'on' : ''}" style="border-color:var(--ok);color:var(--ok)">문제 없음</button></div>`;
+  } else if (cur) html += recView(cur, idx, list.length);
+  else if (!s.limitOver) {
+    const dec = recsOf(g).filter(r => r.decision === 'reject' || r.decision === 'supp').length;
+    html += `<div class="donebox"><div class="bigicon">✅</div><h3 style="margin:8px 0 4px">이 동호회는 끝났어요</h3><p class="hint">${dec ? `반려·보완 ${dec}건 → 오른쪽 '안내문'에 초안이 있어요` : '모두 통과예요'}</p>
+      <button class="btn big" id="nextClub">다음 동호회로 → <kbd style="font-size:11px;opacity:.8">Enter</kbd></button></div>`;
+  }
+  if (autoDone.length) html += `<details class="more"><summary>자동으로 처리된 영수증 ${autoDone.length}장 보기 (자동 통과 ${autoDone.filter(r => decOf(r) === 'pass').length} · 영수증 아님 ${autoDone.filter(r => decOf(r) === 'skip').length})</summary>
+    <div class="autostrip">${autoDone.map(r => `<button data-open="${esc(r.id)}"><span class="badge b-${decOf(r)}">${DEC[decOf(r)]}</span> ${esc(r.name)}</button>`).join('')}</div></details>`;
+  const bodies = docsOf(g).filter(d => d.text && !d.receiptText);
+  html += '</div>';
+  el.innerHTML = html;
+  bindGoto(el);
+  const go = d => { const L = navList(g); if (!L.length) return; let i = L.findIndex(r => r.id === UI.cur); i = i < 0 ? 0 : (i + d + L.length) % L.length; UI.cur = L[i].id; renderGroup(); renderSide(); };
+  if ($('#prevR')) { $('#prevR').onclick = () => go(-1); $('#nextR').onclick = () => go(1); }
+  if ($('#nextClub')) $('#nextClub').onclick = nextClub;
+  if ($('#ackLimit')) $('#ackLimit').onclick = () => { D.gack[g] = true; changed(); };
+  el.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => { D.gdec[g] = D.gdec[g] === b.dataset.gd ? undefined : b.dataset.gd; changed(); });
+  el.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { UI.cur = b.dataset.open; renderGroup(); renderSide(); });
+  const card = el.querySelector('.rcpt');
+  if (card) {
+    const r = D.recs[card.dataset.id];
+    card.querySelectorAll('.decs button').forEach(b => b.onclick = () => decide(r, b.dataset.d));
+    card.querySelector('.memo').onchange = e => { r.memo = e.target.value.trim(); save(); renderSide(); };
+    card.querySelector('.amt').onchange = e => { r.amount = e.target.value === '' ? null : +e.target.value; save(); renderSide(); };
+    card.querySelector('.recheck').onclick = () => { const t = card.querySelector('.ocr').value.trim(); r.ocr = t || null; r.ocrFrom = t ? (r.ocrFrom === 'OCR' ? 'OCR(수정)' : r.ocrFrom || '직접 입력') : ''; recheck(r); changed(); };
+    card.querySelector('[data-zoom]').onclick = () => { const b = BLOB.get(r.id); if (b && b.url && !b.pdf) { $('#viewerImg').src = b.url; $('#viewer').style.display = 'flex'; } };
+  }
+}
+function bindGoto(el) { el.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => showTab(b.dataset.goto)); }
+function decide(r, d) {
+  r.decision = r.decision === d ? null : d;       // 같은 버튼을 다시 누르면 취소
+  r.decidedAt = Date.now();
+  if (r.decision) {
+    const L = docOrder(UI.group), i = L.indexOf(r);
+    const next = L.slice(i + 1).concat(L.slice(0, i)).find(x => !decOf(x));
+    UI.cur = next ? next.id : null;
+  }
+  changed();
+}
+function changed() { computeViews(); save(); renderClubList(); renderReviewBanner(); renderGroup(); renderSide(); updateNav(); }
+document.addEventListener('keydown', e => {
+  if (!$('#review').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') || e.ctrlKey || e.metaKey || e.altKey || $('#modal').classList.contains('on')) return;
+  if ('1234'.includes(e.key) && e.key.length === 1 && UI.cur && D.recs[UI.cur]) { e.preventDefault(); decide(D.recs[UI.cur], Object.keys(DEC)[+e.key - 1]); }
+  else if ((e.key === 'ArrowRight' || e.key === 'j') && $('#nextR')) { e.preventDefault(); $('#nextR').click(); }
+  else if ((e.key === 'ArrowLeft' || e.key === 'k') && $('#prevR')) { e.preventDefault(); $('#prevR').click(); }
+  else if (e.key === 'Enter' && $('#nextClub')) { e.preventDefault(); nextClub(); }
+});
+function noticeText(g) {
+  const [, mm] = S.month.split('-').map(Number);
+  const items = recsOf(g).filter(r => r.decision === 'reject' || r.decision === 'supp');
+  const emptySupp = !recsOf(g).length && D.gdec[g] === 'supp';
+  if (!items.length && !emptySupp) return '';
+  const types = new Set();
+  const lines = items.map((r, n) => {
+    const rs = (r.view?.reasons || []).filter(x => x.level === 'reject' || (x.level === 'check' && !['P', 'N', 'C3'].includes(x.type)));
+    rs.forEach(x => types.add(x.type));
+    const why = r.memo || rs.filter(x => x.level === 'reject').map(x => x.msg).join(' / ') || rs.map(x => x.msg).join(' / ') || '증빙 확인이 필요합니다.';
+    return `${n + 1}. [${DEC[r.decision]}] ${r.name} - ${why}`;
+  });
+  if (emptySupp) { lines.push(`${lines.length + 1}. [보완요청] 첨부파일에서 영수증(매출전표)을 찾지 못했습니다.`); types.add('E2'); }
+  const guide = [...types].filter(t => TYPES[t] && TYPES[t][1]);
+  return `[${g}] ${mm}월 동호회 활동 보고 보완 요청
+
+안녕하세요, 조직문화팀입니다. ${mm}월 활동 보고 증빙을 검토한 결과, 아래 항목의 보완을 요청드립니다.
+
+■ 확인된 내용
+${lines.join('\n')}
+${guide.length ? `
+■ 이렇게 보완해주세요
+${guide.map(t => `· ${TYPES[t][0]}: ${TYPES[t][1]}`).join('\n')}
+` : ''}
+보완 기한: ${D.due || '____'}까지 재상신 부탁드립니다.`;
+}
+function renderSide() {
+  const g = UI.group, el = $('#clubSide');
+  if (!g || !docsOf(g).length) { el.innerHTML = ''; return; }
+  const docs = docsOf(g).filter(d => d.text && !d.receiptText);
+  const notes = D.notes.map((n, i) => ({...n, i})).filter(n => sameGroup(n.group, g));
+  const sp = support(g), msg = noticeText(g), cur = UI.cur && D.recs[UI.cur];
+  const T = UI.side;
+  let body = '';
+  if (T === 'note') {
+    const c1 = cur && cur.view?.reasons.some(x => x.type === 'C1') && cur.view.used.length;
+    body = (c1 ? `<div class="tipbox">💡 특이사항에 '${esc(cur.view.used.join(', '))}' 내용이 있어요 → 업무시간 결제는 <b>통과</b>해도 돼요</div>` : '')
+      + docs.map(d => `<div class="msg">📝 <b>첨부 본문</b>\n${esc(d.text.slice(0, 500))}</div>`).join('')
+      + notes.map(n => `<div class="msg">📌 ${esc(n.text)}\n<button class="btn sm ghost" data-deln="${n.i}">삭제</button></div>`).join('')
+      + (!docs.length && !notes.length ? '<p class="hint">첨부 문서에 적힌 글이 없어요.</p>' : '')
+      + `<label class="l">e-HR 본문 붙여넣기</label><textarea id="noteIn" placeholder="예: 반차 사용, 도서구매 증빙용·금액 제외" style="min-height:70px"></textarea><button class="btn sm" id="noteAdd">특이사항 추가</button>`;
+  } else if (T === 'money') {
+    body = `<div class="kv2">
+      <span>회원 수</span><span class="v">${sp.members ? sp.members + '명' : '-'}</span>
+      <span>활동 인원</span><span class="v"><input type="number" id="headIn" min="0" value="${sp.heads || ''}" style="width:72px">명</span>
+      <span>인정 영수증 합계</span><span class="v">${won(sp.ok)}</span>
+      <span>인당 한도 (${won(sp.per)} × 인원)</span><span class="v">${sp.heads ? won(sp.heads * sp.per) : '-'}</span>
+      <span>동호회 지원금 한도</span><span class="v">${sp.limit ? won(sp.limit) : '-'}</span>
+      <span><b>예상 지원금</b></span><span class="v"><b>${sp.pay != null ? won(sp.pay) : '인원 또는 한도 필요'}</b></span></div>
+      ${sp.unread ? `<p class="hint" style="margin-top:8px">금액을 못 읽은 영수증 ${sp.unread}장 — 영수증 화면의 금액 칸에 넣으면 합계에 들어가요.</p>` : ''}
+      ${sp.limit && sp.ok > sp.limit ? `<p class="hint" style="color:var(--warn)">한도 초과 → ${won(sp.limit)}까지 지원</p>` : ''}
+      <p class="hint" style="margin-top:8px">회원 수·지원금 한도는 1. 파일 넣기의 명단에서 가져와요.</p>`;
+  } else {
+    body = `<label class="l" style="margin-top:0">보완 기한 (모든 동호회 공통)</label><input type="text" id="dueIn" class="full" value="${esc(D.due || '')}" placeholder="예: 12.03(목) 18:00">
+      ${msg ? `<div class="msg" id="msgBox" style="margin-top:8px">${esc(msg)}</div><button class="btn sm" id="msgCopy">복사</button>` : `<p class="hint" style="margin-top:8px">'반려'나 '보완요청'으로 고른 영수증이 있으면 안내문 초안이 여기 만들어져요.</p>`}`;
+  }
+  el.innerHTML = `<div class="card"><div class="stabs">${[['note', '특이사항'], ['money', '지원금'], ['msg', '안내문' + (msg ? ' •' : '')]].map(([k, l]) => `<button data-st="${k}" class="${T === k ? 'on' : ''}">${l}</button>`).join('')}</div>${body}</div>
+    <p class="hint">이 동호회 검토 시간 <b id="timeNow">${mmss(D.timing[g])}</b></p>`;
+  el.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { UI.side = b.dataset.st; renderSide(); });
+  if ($('#noteAdd')) $('#noteAdd').onclick = () => { const t = $('#noteIn').value.trim(); if (!t) return; D.notes.push({group: g, text: t.slice(0, 3000), at: Date.now()}); changed(); };
+  el.querySelectorAll('[data-deln]').forEach(b => b.onclick = () => { D.notes.splice(+b.dataset.deln, 1); changed(); });
+  if ($('#headIn')) $('#headIn').onchange = e => { D.heads[g] = e.target.value === '' ? null : +e.target.value; save(); renderSide(); };
+  if ($('#dueIn')) $('#dueIn').onchange = e => { D.due = e.target.value.trim(); save(); renderSide(); };
+  if ($('#msgCopy')) $('#msgCopy').onclick = () => copyText($('#msgBox').textContent, $('#msgCopy'));
+}
+function copyText(t, btn) {
+  const label = btn.textContent;
+  const done = () => { btn.textContent = '복사됨 ✓'; setTimeout(() => btn.textContent = label, 1500); };
+  const fb = () => { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { alert('복사가 막혀 있어요. 직접 드래그해서 복사해 주세요.'); } ta.remove(); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, fb); else fb();
+}
+
+/* ---------- 검토 시간: 1·2 탭에서 실제로 작업한 시간. 2분 넘게 손을 안 대면 멈춤 ---------- */
+let lastAct = Date.now();
+['click', 'keydown', 'scroll', 'mousemove', 'input'].forEach(t => document.addEventListener(t, () => { lastAct = Date.now(); }, {passive: true}));
+setInterval(() => {
+  if (!D || document.visibilityState !== 'visible' || Date.now() - lastAct > 120000) return;
+  const inRv = $('#review').classList.contains('on'), inIn = $('#inbox').classList.contains('on');
+  const k = inRv && UI.group ? UI.group : (inRv || inIn) && Object.keys(D.docs).length + RN.files.length ? '__setup' : null;
+  if (!k) return;
+  D.timing[k] = (D.timing[k] || 0) + 5000;
+  try { localStorage.setItem(TKEY(S.month), JSON.stringify(D.timing)); } catch (e) {}
+  const el = $('#timeNow'); if (el && k === UI.group) el.textContent = mmss(D.timing[k]);
+}, 5000);
+
+/* ============================================================
+   팝업 · 말풍선 · 시간 표기
+   ============================================================ */
+function openModal(html) { $('#modalBody').innerHTML = html; $('#modal').classList.add('on'); return $('#modalBody'); }
+$('#modalX').onclick = () => $('#modal').classList.remove('on');
+$('#modal').onclick = e => { if (e.target.id === 'modal') $('#modal').classList.remove('on'); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#modal').classList.remove('on'); $('#viewer').style.display = 'none'; } });
+function tipOn(el) {
+  el.querySelectorAll('[data-tip]').forEach(x => {
+    x.onmousemove = e => { const t = $('#tip'); t.textContent = x.dataset.tip; t.style.display = 'block'; t.style.left = Math.min(e.clientX + 12, innerWidth - 330) + 'px'; t.style.top = (e.clientY + 12) + 'px'; };
+    x.onmouseleave = () => { $('#tip').style.display = 'none'; };
+  });
+}
+const hm = ms => { const m = Math.round((ms || 0) / 60000); return m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ' ' + (m % 60) + '분' : ''}` : `${m}분`; };
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const monthLabel = m => `${+m.slice(5)}월`;
+function hbars(entries, unit = '') {
+  const mx = Math.max(1, ...entries.map(x => x[1]));
+  return entries.map(([l, v, tip]) => `<div class="hbar" data-tip="${esc(tip || `${l}: ${v}${unit}`)}"><span class="lb">${esc(l)}</span><span class="tr"><i style="width:${v / mx * 100}%"></i></span><span class="vl">${v}${unit}</span></div>`).join('');
+}
+function vbars(items, fmt, base) {   // items: [{label, v, tip}] · base: 기준선 값(선택)
+  const mx = Math.max(1, base || 0, ...items.map(x => x.v));
+  return `<div class="vbars">${items.map(x => `<div class="c" data-tip="${esc(x.tip)}"><span class="vl">${fmt(x.v)}</span><i style="height:${x.v / mx * 125}px"></i></div>`).join('')}
+    ${base ? `<div class="base" style="bottom:${base / mx * 125}px" data-tip="기준"></div>` : ''}</div>
+    <div class="vlabels">${items.map(x => `<span>${esc(x.label)}</span>`).join('')}</div>`;
+}
+
+/* ============================================================
+   달별 요약 (결과·운영 현황·연간 성과에 쓰임)
+   ============================================================ */
+const SLOT = {eve: '평일 저녁', wkend: '주말·공휴일', work: '평일 업무시간', unk: '시간 모름'};
+const SLOT_C = {eve: '--series-1', wkend: '--series-2', work: '--series-3', unk: '--st-doing'};
+function slotOf(r) {
+  const dt = r.auto?.info?.['결제일시'] || '', m = dt.match(/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}))?/);
+  if (!m) return 'unk';
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  if (d.getDay() === 0 || d.getDay() === 6 || kw(S.holidays).includes(dt.slice(0, 10))) return 'wkend';
+  if (m[4] == null) return 'unk';
+  const t = +m[4] * 60 + +m[5], ws = toMin(S.workStart), we = toMin(S.workEnd);
+  return ws != null && we != null && t >= ws && t < we ? 'work' : 'eve';
+}
+const PLACES = [
+  ['운동·체육', /스포츠|체육|헬스|피트니스|짐|gym|볼링|탁구|테니스|배드민턴|골프|클라이밍|암장|수영|요가|필라테스|풋살|축구|야구|농구|러닝|등산|스크린|당구|스쿼시|복싱|주짓수|사격|양궁|스키|보드장|경기장|코트/i],
+  ['문화·공연·체험', /cgv|메가박스|롯데시네마|영화|공연|극장|뮤지컬|전시|미술관|박물관|티켓|인터파크|공방|원데이|클래스|방탈출|보드게임|노래|베이킹|체험|캠핑|글램핑/i],
+  ['도서·학습', /도서|문고|서점|교보|예스24|yes24|알라딘|영풍|학원|강의|교재|스터디/i],
+  ['용품·구매', /쿠팡|마트|다이소|이마트|홈플러스|코스트코|쇼핑|스토어|몰|데카트론|올리브영|무신사|크림/i],
+  ['식당·카페', /식당|카페|커피|치킨|피자|고기|갈비|국밥|분식|베이커리|빵|스타벅스|투썸|이디야|메가엠지씨|맥도날드|버거|김밥|횟집|한식|중식|일식|양식|떡볶이|도시락|면|족발|보쌈|삼겹|곱창|샤브|뷔페|푸드|키친|다이닝/i]];
+function catOf(r) {
+  const t = (r.auto?.info?.['가맹점'] || '') + ' ' + String(r.ocr || '').slice(0, 300);
+  if (!r.ocr) return '알 수 없음';
+  const hit = PLACES.find(([, re]) => re.test(t));
+  return hit ? hit[0] : '기타';
+}
+function monthSummary() {
+  const gs = groups(), recs = Object.values(D.recs), st = gs.map(g => ({g, ...groupState(g)}));
+  const types = {};
+  recs.forEach(r => (r.view?.reasons || []).forEach(x => { if (!['N', 'P', 'X'].includes(x.type)) types[x.type] = (types[x.type] || 0) + 1; }));
+  const clubs = {};
+  for (const x of st) {
+    const rs = recsOf(x.g).filter(r => decOf(r) !== 'skip'), sp = support(x.g);
+    const slots = {eve: 0, wkend: 0, work: 0, unk: 0}, cats = {};
+    rs.forEach(r => { slots[slotOf(r)]++; const c = catOf(r); cats[c] = (cats[c] || 0) + 1; });
+    clubs[x.g] = {recs: rs.length, amt: sp.ok, flag: ['reject', 'supp', 'empty'].includes(x.st) ? x.st : null, c1: rs.filter(r => r.view?.reasons.some(y => y.type === 'C1')).length,
+      slots, cats, members: sp.members || null};
+  }
+  const roster = rnRoster();
+  const missing = roster.filter(c => !gs.some(g => g === c || sameGroup(g, c)));
+  return {month: S.month, groups: gs.length, docs: Object.keys(D.docs).length, recs: recs.length,
+    autoReject: recs.filter(r => autoOf(r) === 'reject').length, autoCheck: recs.filter(r => autoOf(r) === 'check').length,
+    autoPass: recs.filter(r => !r.decision && decOf(r) === 'pass').length, autoSkip: recs.filter(r => !r.decision && decOf(r) === 'skip').length,
+    none: recs.filter(r => !r.auto).length, decided: recs.filter(r => decOf(r)).length, manual: recs.filter(r => r.decision).length,
+    decReject: recs.filter(r => r.decision === 'reject' || r.decision === 'supp').length,
+    gDone: st.filter(x => !x.need).length, gNeed: st.filter(x => x.need).length, gPass: st.filter(x => x.st === 'pass').length,
+    gReject: st.filter(x => x.st === 'reject').length, gSupp: st.filter(x => x.st === 'supp').length, gFlag: st.filter(x => ['supp', 'reject', 'empty'].includes(x.st)).length,
+    reviewMs: Object.values(D.timing).reduce((a, b) => a + (b || 0), 0), pay: gs.reduce((a, g) => a + (support(g).pay || 0), 0),
+    types, clubs, roster: roster.length, missing};
+}
+function allMonths() {
+  const out = [];
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('clubReview.sum.')) { try { const m = JSON.parse(localStorage.getItem(k)); if (m && m.month && m.month !== S.month) out.push(m); } catch (e) {} } }
+  out.push(monthSummary());
+  return out.sort((a, b) => a.month.localeCompare(b.month));
+}
+const addMonth = (m, d) => { const [y, mo] = m.split('-').map(Number), t = new Date(y, mo - 1 + d, 1); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0'); };
+
+/* ============================================================
+   3-1. 이번 달 검토 결과
+   ============================================================ */
+function renderDash() {
+  const months = allMonths(), m = months.find(x => x.month === S.month), prev = months.filter(x => x.month < S.month).pop();
+  const ms = v => hm(v);
+  const dt = prev && prev.reviewMs ? m.reviewMs - prev.reviewMs : null;
+  $('#kpis').innerHTML = [
+    ['', '검토 완료', `${m.gDone}<small> / ${m.groups}곳</small>`, m.gNeed ? `확인할 곳 ${m.gNeed}곳 남음` : m.groups ? '모두 끝났어요 🎉' : ''],
+    ['bad', '반려', `${m.gReject}<small> 개 동호회</small>`, `반려·보완 영수증 ${m.decReject}장`],
+    ['warn', '보완요청', `${m.gSupp}<small> 개 동호회</small>`, m.missing.length ? `미제출 ${m.missing.length}곳 별도` : ''],
+    ['', '총 검토 시간', ms(m.reviewMs), dt != null ? `지난달보다 ${hm(Math.abs(dt))} ${dt <= 0 ? '↓' : '↑'}` : '']
+  ].map(([c, l, v, s]) => `<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="sub">${esc(s)}</div></div>`).join('');
+
+  const tps = Object.entries(m.types).sort((a, b) => b[1] - a[1]);
+  const top = tps[0] && TYPES[tps[0][0]];
+  const tname = t => TYPES[t][0].replace(/^[①-⑳]\s*/, '');
+  let summ, good, warn, next;
+  if (!m.groups) summ = '아직 넣은 파일이 없어요. 1. 파일 넣기에서 시작해 주세요.';
+  else summ = `${m.groups}개 동호회 중 <b>${m.gPass}개는 바로 통과</b>, ${m.gFlag}개는 반려·보완을 요청했어요.` + (m.gNeed ? ` 아직 ${m.gNeed}곳은 검토 중이에요.` : '') + (top ? ` 가장 많은 사유는 <b>${esc(tname(tps[0][0]))}</b>예요.` : '');
+  const rate = pct(m.autoPass, m.recs), prate = prev ? pct(prev.autoPass, prev.recs) : null;
+  if (prev && prev.recs && rate > prate) good = `자동 통과 비율이 지난달 ${prate}% → ${rate}%로 올랐어요`;
+  else if (prev) { const dec = Object.keys(prev.types || {}).map(t => [t, (prev.types[t] || 0) - (m.types[t] || 0)]).filter(x => x[1] > 0 && TYPES[x[0]]).sort((a, b) => b[1] - a[1])[0];
+    good = dec ? `'${tname(dec[0])}' 사유가 지난달보다 ${dec[1]}건 줄었어요` : dt != null && dt < 0 ? `검토 시간이 지난달보다 ${hm(-dt)} 줄었어요` : `자동 통과 비율 ${rate}%`; }
+  else good = m.recs ? `영수증 ${m.recs}장 중 ${m.autoPass}장(${rate}%)을 자동으로 통과 처리했어요` : '-';
+  warn = top ? `'${tname(tps[0][0])}' 사유가 ${tps[0][1]}건으로 가장 많아요` : m.none ? `글자를 못 읽은 영수증 ${m.none}장은 사진으로 판단했어요` : '눈에 띄는 문제가 없어요';
+  next = top && top[1] ? `공지 때 함께 안내: ${top[1]}` : '이번 달처럼 운영하면 돼요';
+  if (m.missing.length) next += ` · 미제출 ${m.missing.length}곳(${m.missing.slice(0, 3).join(', ')}${m.missing.length > 3 ? ' 등' : ''}) 확인`;
+  $('#mInsight').innerHTML = `<div class="summ">${summ}</div>${m.groups ? `<ul class="ins">
+    <li><b class="k k-good">좋아진 점</b>${esc(good)}</li><li><b class="k k-warn">주의할 점</b>${esc(warn)}</li><li><b class="k k-next">다음 달 안내</b>${esc(next)}</li></ul>` : ''}`;
+  $('#typeBars').innerHTML = tps.length ? hbars(tps.map(([t, v]) => [tname(t), v, `${TYPES[t][0]}: 영수증 ${v}장`])) : '<div class="empty">아직 자동 검사로 찾은 사유가 없어요. (글자를 읽은 영수증만 사유가 잡혀요)</div>';
+
+  // 백업 안내
+  const lastDec = Math.max(0, ...Object.values(D.recs).map(r => r.decidedAt || 0));
+  const bk = lsGet('clubReview.backupFor.' + S.month, 0);
+  $('#backupNag').innerHTML = m.groups && !m.gNeed && lastDec > bk ? `<div class="banner lime">🎉 이번 달 검토를 다 끝냈어요. 1년치 기록을 지키려면 <b>백업 파일</b>을 저장해 두세요. <button class="btn sm" id="nagBk">백업 파일 저장</button></div>` : '';
+  if ($('#nagBk')) $('#nagBk').onclick = doBackup;
+
+  // 자세히
+  const gs = groups();
+  const order = [['pass', '승인', '--st-good'], ['supp', '보완요청', '--st-warn'], ['reject', '반려', '--st-crit'], ['empty', '영수증 없음', '--st-crit'], ['doing', '검토 중', '--st-doing'], ['todo', '미검토', '--st-todo']];
+  const cnt = Object.fromEntries(order.map(([k]) => [k, 0])); gs.forEach(g => cnt[groupState(g).st]++);
+  const tot = gs.length || 1;
+  $('#statusSeg').innerHTML = gs.length ? `<div class="seg" role="img" aria-label="${order.map(([k, l]) => `${l} ${cnt[k]}`).join(', ')}">${order.filter(([k]) => cnt[k]).map(([k, l, c]) => `<i style="width:${cnt[k] / tot * 100}%;background:var(${c})" data-tip="${l} ${cnt[k]}곳 (${pct(cnt[k], tot)}%)"></i>`).join('')}</div>
+    <div class="legend">${order.filter(([k]) => cnt[k]).map(([k, l, c]) => `<span style="--c:var(${c})">${l} ${cnt[k]}</span>`).join('')}</div>` : '<div class="empty">데이터가 없어요.</div>';
+  $('#groupTable').innerHTML = gs.length ? `<table><thead><tr><th>동호회</th><th>상태</th><th class="num">영수증</th><th class="num">자동 통과</th><th class="num">반려 후보</th><th class="num">글자 없음</th><th class="num">회원</th><th class="num">예상 지원금</th><th class="num">검토 시간</th></tr></thead><tbody>` +
+    gs.map(g => { const s = groupState(g), sp = support(g); return `<tr><td><a href="#" data-open="${esc(g)}">${esc(g)}</a></td><td><span class="badge b-${GBADGE[s.st]}">${GSTATE[s.st]}</span></td><td class="num">${s.n}</td><td class="num">${s.autoPass}</td><td class="num">${s.autoReject}</td><td class="num">${s.none}</td><td class="num">${sp.members || '-'}</td><td class="num">${sp.pay != null ? won(sp.pay) : '-'}</td><td class="num">${mmss(D.timing[g])}</td></tr>`; }).join('') + '</tbody></table>'
+    : '<div class="empty">데이터가 없어요.</div>';
+  $('#groupTable').querySelectorAll('[data-open]').forEach(a => a.onclick = e => { e.preventDefault(); showTab('review'); openGroup(a.dataset.open); });
+  const tm = months.slice(-12);
+  $('#trendBars').innerHTML = vbars(tm.map(x => ({label: monthLabel(x.month), v: Math.round(x.reviewMs / 60000), tip: `${x.month}: 검토 ${hm(x.reviewMs)} · 동호회 ${x.groups}곳`})), v => v);
+  $('#trendTable').innerHTML = `<table><thead><tr><th>활동 월</th><th class="num">동호회</th><th class="num">영수증</th><th class="num">자동 통과</th><th class="num">반려·보완 동호회</th><th class="num">검토 시간</th></tr></thead><tbody>` +
+    tm.map(x => `<tr><td>${x.month}</td><td class="num">${x.groups}</td><td class="num">${x.recs}</td><td class="num">${x.autoPass ?? '-'}</td><td class="num">${x.gFlag}</td><td class="num">${hm(x.reviewMs)}</td></tr>`).join('') + '</tbody></table>';
+  const diff = Object.values(D.recs).filter(r => r.decision && r.view && r.decision !== 'skip' && ((r.decision === 'pass' && r.view.status === 'reject') || (r.decision !== 'pass' && r.view.status === 'pass')));
+  $('#diffTable').innerHTML = diff.length ? `<table><thead><tr><th>동호회</th><th>영수증</th><th>자동 검사</th><th>담당자</th><th>자동 검사 사유</th><th>메모</th></tr></thead><tbody>` +
+    diff.map(r => `<tr><td>${esc(r.group)}</td><td style="word-break:break-all">${esc(r.name)}</td><td><span class="badge b-${r.view.status}">${AUTO[r.view.status]}</span></td><td><span class="badge b-${r.decision}">${DEC[r.decision]}</span></td><td>${reasonList(r.view.reasons.filter(x => x.level === 'reject')) || '-'}</td><td>${esc(r.memo)}</td></tr>`).join('') + '</tbody></table>'
+    : '<div class="empty">아직 없어요.</div>';
+  tipOn($('#dash'));
+}
+$('#allNotices').onclick = () => {
+  const all = groups().map(noticeText).filter(Boolean);
+  const body = openModal(`<h2>반려·보완 안내문 ${all.length}건</h2>${all.length ? `<p class="hint">동호회마다 하나씩 복사해서 보내거나, 한꺼번에 복사할 수 있어요.</p><button class="btn" id="cpAll">전체 복사</button>
+    ${all.map((t, i) => `<div class="msg" style="margin-top:10px;max-height:none">${esc(t)}</div><button class="btn sm ghost" data-cp="${i}">이 안내문 복사</button>`).join('')}` : '<p class="hint">반려·보완으로 고른 곳이 없어요.</p>'}`);
+  if ($('#cpAll')) $('#cpAll').onclick = () => copyText(all.join('\n\n────────────\n\n'), $('#cpAll'));
+  body.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => copyText(all[+b.dataset.cp], b));
+};
+
+/* ============================================================
+   3-2. 동호회 운영 현황
+   ============================================================ */
+const TAG = {good: ['활발', 'tg-good'], mid: ['보통', 'tg-mid'], warn: ['주의', 'tg-warn'], sleep: ['휴면 우려', 'tg-sleep']};
+function opsData(month, months) {
+  const by = Object.fromEntries(months.map(x => [x.month, x])), cur = by[month];
+  if (!cur) return null;
+  const last3 = [addMonth(month, -2), addMonth(month, -1), month].map(k => by[k]).filter(Boolean);
+  const last6 = [-5, -4, -3, -2, -1, 0].map(d => addMonth(month, d));
+  const names = new Set([...Object.keys(cur.clubs || {}), ...(cur.missing || [])]);
+  last3.forEach(x => { if (x.month !== month) Object.keys(x.clubs || {}).forEach(n => names.add(n)); });
+  const rows = [...names].map(name => {
+    const c = (cur.clubs || {})[name], why = [];
+    const hist = last6.map(k => !!(by[k] && by[k].clubs && by[k].clubs[name]));
+    let tag;
+    if (!c) { tag = 'sleep'; why.push((cur.missing || []).includes(name) ? '이번 달 증빙 미제출' : '이번 달 활동 기록 없음'); const off = last3.filter(x => !(x.clubs || {})[name]).length; if (off >= 2) why.push(`최근 3개월 중 ${off}달 활동 없음`); }
+    else {
+      const flags = last3.filter(x => (x.clubs || {})[name] && x.clubs[name].flag).length;
+      if (c.flag) why.push({reject: '이번 달 반려', supp: '이번 달 보완요청', empty: '영수증 없음'}[c.flag]);
+      if (flags >= 2) why.push(`최근 3개월 중 ${flags}번 반려·보완`);
+      if (c.c1 >= 2) why.push(`업무시간 결제 ${c.c1}건`);
+      if (why.length) tag = 'warn';
+      else {
+        const prevs = last3.filter(x => x.month !== month), on = prevs.filter(x => (x.clubs || {})[name]).length;
+        tag = (prevs.length && on === prevs.length) || (!prevs.length && c.recs >= 3) ? 'good' : 'mid';
+        if (tag === 'good') why.push(prevs.length ? `${on + 1}달 연속 활동` : `영수증 ${c.recs}장`);
+      }
+    }
+    const members = (c && c.members) || metaOf(name).members || null, amt = c ? c.amt : 0;
+    return {name, tag, why, c, hist, months: hist.filter(Boolean).length, members, amt, per: members && amt ? Math.round(amt / members) : null};
+  });
+  return {cur, rows, last6};
+}
+const OPS = {tag: 'all', q: '', sort: 'name'};
+function renderOps() {
+  const months = allMonths(), od = opsData(S.month, months);
+  const rows = od.rows, cur = od.cur, active = rows.filter(r => r.c);
+  const totalAmt = active.reduce((a, r) => a + r.amt, 0);
+  $('#oKpis').innerHTML = [
+    ['', '활동 동호회', `${active.length}<small> 곳</small>`, cur.roster ? `명단 ${cur.roster}곳` : ''],
+    ['', '총 사용 금액', won(totalAmt), '인정 영수증 · 금액을 읽은 것만'],
+    ['', '동호회당 평균', active.length ? won(Math.round(totalAmt / active.length)) : '-', ''],
+    [cur.missing && cur.missing.length ? 'warn' : '', '증빙 미제출', `${(cur.missing || []).length}<small> 곳</small>`, (cur.missing || []).slice(0, 3).join(', ') + ((cur.missing || []).length > 3 ? ' …' : '')]
+  ].map(([c, l, v, s]) => `<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="sub">${esc(s)}</div></div>`).join('');
+  const cnt = k => rows.filter(r => r.tag === k).length;
+  const good = rows.filter(r => r.tag === 'good').sort((a, b) => b.months - a.months || (b.c?.recs || 0) - (a.c?.recs || 0));
+  const warn = rows.filter(r => r.tag === 'warn'), sleep = rows.filter(r => r.tag === 'sleep');
+  const slots = {eve: 0, wkend: 0, work: 0, unk: 0}, cats = {};
+  active.forEach(r => { Object.entries(r.c.slots || {}).forEach(([k, v]) => slots[k] += v); Object.entries(r.c.cats || {}).forEach(([k, v]) => cats[k] = (cats[k] || 0) + v); });
+  const known = slots.eve + slots.wkend + slots.work;
+  const nexts = [];
+  if (sleep.length) nexts.push(`휴면 우려 ${sleep.length}곳에 활동 계획 안부 연락하기`);
+  if (warn.some(r => r.why.some(w => /업무시간/.test(w))) || slots.work >= 3) nexts.push('업무시간 결제 안내를 공지에 다시 넣기');
+  if (warn.some(r => r.why.some(w => /최근 3개월/.test(w)))) nexts.push('반려·보완이 반복되는 곳은 담당자에게 증빙 방법 1:1 안내');
+  if (good.length) nexts.push(`활발한 곳(${good.slice(0, 2).map(r => r.name).join(', ')})의 활동보고서로 사례 발굴하기`);
+  $('#oInsight').innerHTML = `<div class="summ">활동 ${active.length}곳 · 총 ${won(totalAmt)}. 활발 <b>${cnt('good')}곳</b>, 관리가 필요한 곳 <b>${warn.length + sleep.length}곳</b>(주의 ${warn.length} · 휴면 우려 ${sleep.length})이에요.${known ? ` 활동의 ${pct(slots.wkend, known)}%가 주말·공휴일, ${pct(slots.eve, known)}%가 평일 저녁이에요.` : ''}</div>
+    <ul class="ins">
+      <li><b class="k k-good">잘 운영되는 곳</b>${good.length ? esc(good.slice(0, 5).map(r => `${r.name}(${r.why[0]})`).join(', ')) : '아직 비교할 지난달 기록이 적어요'}</li>
+      <li><b class="k k-warn">관리가 필요한 곳</b>${warn.length + sleep.length ? esc([...warn, ...sleep].slice(0, 6).map(r => `${r.name}(${r.why[0]})`).join(', ')) + (warn.length + sleep.length > 6 ? ' …' : '') : '없어요'}</li>
+      <li><b class="k k-next">다음 달 할 일</b>${esc(nexts.join(' · ') || '이번 달처럼 운영하면 돼요')}</li></ul>`;
+  const totS = Object.values(slots).reduce((a, b) => a + b, 0);
+  $('#oSlots').innerHTML = totS ? `<div class="seg" role="img" aria-label="${Object.keys(SLOT).map(k => `${SLOT[k]} ${slots[k]}`).join(', ')}">${Object.keys(SLOT).filter(k => slots[k]).map(k => `<i style="width:${slots[k] / totS * 100}%;background:var(${SLOT_C[k]})" data-tip="${SLOT[k]}: 영수증 ${slots[k]}장 (${pct(slots[k], totS)}%)"></i>`).join('')}</div>
+    <div class="legend">${Object.keys(SLOT).filter(k => slots[k]).map(k => `<span style="--c:var(${SLOT_C[k]})">${SLOT[k]} ${slots[k]}장 (${pct(slots[k], totS)}%)</span>`).join('')}</div>` : '<div class="empty">영수증이 없어요.</div>';
+  const ce = Object.entries(cats).filter(([k]) => k !== '알 수 없음').sort((a, b) => b[1] - a[1]);
+  $('#oPlaces').innerHTML = ce.length ? hbars(ce.map(([k, v]) => [k, v, `${k}: 영수증 ${v}장`]), '장') + (cats['알 수 없음'] ? `<p class="hint">글자를 못 읽은 영수증 ${cats['알 수 없음']}장은 빠져 있어요.</p>` : '') : '<div class="empty">글자를 읽은 영수증이 없어 아직 몰라요. 글자 읽기(OCR) 후 채워져요.</div>';
+  const tm = months.slice(-12);
+  $('#oTrendN').innerHTML = vbars(tm.map(x => ({label: monthLabel(x.month), v: Object.keys(x.clubs || {}).length || x.groups, tip: `${x.month}: 활동 ${Object.keys(x.clubs || {}).length || x.groups}곳`})), v => v);
+  const amtOf = x => Object.values(x.clubs || {}).reduce((a, c) => a + (c.amt || 0), 0);
+  $('#oTrendA').innerHTML = vbars(tm.map(x => ({label: monthLabel(x.month), v: Math.round(amtOf(x) / 10000), tip: `${x.month}: ${won(amtOf(x))}`})), v => v + '만');
+  // 카드
+  $('#oTagF').innerHTML = [['all', '전체', rows.length], ...Object.entries(TAG).map(([k, [l]]) => [k, l, cnt(k)])].map(([k, l, n]) => `<button data-tg="${k}" class="${OPS.tag === k ? 'on' : ''}">${l} ${n}</button>`).join('');
+  $('#oTagF').querySelectorAll('[data-tg]').forEach(b => b.onclick = () => { OPS.tag = b.dataset.tg; renderOps(); });
+  const sorters = {name: (a, b) => a.name.localeCompare(b.name, 'ko'), amt: (a, b) => b.amt - a.amt, per: (a, b) => (b.per || 0) - (a.per || 0), recs: (a, b) => (b.c?.recs || 0) - (a.c?.recs || 0)};
+  const list = rows.filter(r => (OPS.tag === 'all' || r.tag === OPS.tag) && (!OPS.q || sq(r.name).includes(sq(OPS.q)))).sort(sorters[OPS.sort]);
+  $('#oCards').innerHTML = list.length ? list.map((r, i) => `<button class="cc" data-cc="${esc(r.name)}"><div class="t"><b>${esc(r.name)}</b><span class="tag ${TAG[r.tag][1]}">${TAG[r.tag][0]}</span></div>
+    <div class="m">${r.c ? `영수증 ${r.c.recs}장 · ${won(r.amt)}` : '이번 달 기록 없음'}${r.members ? ` · 회원 ${r.members}명` : ''}${r.per ? ` · 1인당 ${won(r.per)}` : ''}</div>
+    ${r.tag === 'warn' || r.tag === 'sleep' ? `<div class="m" style="color:var(--${r.tag === 'warn' ? 'warn' : 'bad'})">${esc(r.why.join(' · '))}</div>` : ''}
+    <div class="months" aria-label="최근 6개월 활동">${r.hist.map((on, j) => `<i class="${on ? 'on' : ''}" title="${od.last6[j]} ${on ? '활동' : '기록 없음'}"></i>`).join('')}</div></button>`).join('')
+    : '<div class="empty">해당하는 동호회가 없어요.</div>';
+  $('#oCards').querySelectorAll('[data-cc]').forEach(b => b.onclick = () => clubModal(rows.find(r => r.name === b.dataset.cc), months, od.last6));
+  tipOn($('#dashOps'));
+}
+$('#oQ').oninput = e => { OPS.q = e.target.value; const p = e.target.selectionStart; renderOps(); $('#oQ').focus(); $('#oQ').setSelectionRange(p, p); };
+$('#oSort').onchange = e => { OPS.sort = e.target.value; renderOps(); };
+function clubModal(r, months, last6) {
+  const by = Object.fromEntries(months.map(x => [x.month, x]));
+  const top = o => { const e = Object.entries(o || {}).filter(([k, v]) => v && k !== '알 수 없음' && k !== 'unk').sort((a, b) => b[1] - a[1])[0]; return e ? e[0] : '-'; };
+  const cases = lsGet(CASE_KEY, []).filter(c => sameGroup(c.club, r.name));
+  const body = openModal(`<h2>${esc(r.name)} <span class="tag ${TAG[r.tag][1]}">${TAG[r.tag][0]}</span></h2>
+    <p class="hint">${esc(r.why.join(' · ') || '특이사항 없음')}${r.members ? ` · 회원 ${r.members}명` : ''}</p>
+    <table><thead><tr><th>월</th><th class="num">영수증</th><th class="num">금액</th><th>검토 결과</th><th>주 장소</th><th>주 시간대</th></tr></thead><tbody>
+    ${last6.slice().reverse().map(k => { const c = by[k] && by[k].clubs && by[k].clubs[r.name]; return `<tr><td>${k}</td>${c ? `<td class="num">${c.recs}</td><td class="num">${won(c.amt)}</td><td>${c.flag ? `<span class="badge b-${c.flag === 'empty' ? 'reject' : c.flag}">${{reject: '반려', supp: '보완요청', empty: '영수증 없음'}[c.flag]}</span>` : '<span class="badge b-pass">통과</span>'}</td><td>${esc(top(c.cats))}</td><td>${esc(SLOT[top(c.slots)] || '-')}</td>` : `<td colspan="5" class="hint">${by[k] ? '기록 없음' : '이 달은 검토실 기록이 없어요'}</td>`}</tr>`; }).join('')}
+    </tbody></table>
+    ${cases.length ? `<h3>보관함 사례 ${cases.length}건</h3><ul class="ins">${cases.map(c => `<li>${c.pick === 'star' ? '⭐' : '📝'} ${esc(c.month)} · ${esc(c.why.slice(0, 3).join(', '))}</li>`).join('')}</ul>` : ''}
+    ${r.c && groups().includes(r.name) ? `<button class="btn" id="mOpen">이번 달 검토 화면 열기</button>` : ''}`);
+  if ($('#mOpen')) $('#mOpen').onclick = () => { $('#modal').classList.remove('on'); showTab('review'); openGroup(r.name); };
+}
+
+/* ============================================================
+   4-1. 사례 발굴 (활동보고서 PPT)
+   ============================================================ */
+const REP_KEY = m => 'clubReview.reports.' + m, CASE_KEY = 'clubReview.cases.v1';
+const REPIMG = new Map();         // 보고서 id → [{thumb, full}]  (사진은 용량 때문에 메모리에만)
+const REPUI = {f: 'all'}, CASEUI = {f: 'all'};
+const SPECIAL = [['봉사·나눔', /봉사|기부|나눔|후원|플로깅|줍깅|환경\s*정화|캠페인/], ['대회·도전', /대회|출전|수상|우승|입상|메달|완주|마라톤|자격증|도전|기록\s*경신/],
+  ['부서 간 교류', /타\s*부서|다른\s*부서|부서\s*간|교류|협업|친선|연합/], ['처음 해본 활동', /처음|첫\s*(활동|모임|도전|경기|출전|만남)|신규|새로운|첫걸음/],
+  ['가족·지역과 함께', /가족|자녀|아이들|지역\s*사회|어르신|이웃/], ['배움·재능', /강사|배움|수업|원데이|레슨|스터디|세미나|강습/]];
+async function readReport(f) {
+  const u8 = new Uint8Array(await f.arrayBuffer()), sig = sniff(u8);
+  if (sig === 'ole') return {err: '옛날 형식(.ppt)이에요. PowerPoint에서 열어 .pptx로 다시 저장해 주세요.'};
+  if (sig === 'pdf') { const r = await fromPdf(u8); return {text: repClean(cleanBody(r.text || '')), imgs: r.imgs}; }
+  if (sig !== 'zip') return {err: '읽을 수 없는 형식이에요 (PPTX·PDF만 돼요).'};
+  const z = readZip(u8);
+  const slides = z.entries.filter(e => /^ppt\/slides\/slide\d+\.xml$/i.test(e.name));
+  if (!slides.length) { const r = await fromZip(u8); return {text: repClean(cleanBody(r.text || '')), imgs: r.imgs}; }
+  const text = await zipBodyText(z), ref = {};
+  for (const s of slides) {
+    const rel = z.entries.find(e => e.name === s.name.replace(/slides\/(slide\d+\.xml)$/i, 'slides/_rels/$1.rels'));
+    if (!rel) continue;
+    const xml = new TextDecoder().decode(await z.read(rel));
+    new Set([...xml.matchAll(/Target="([^"]+)"/g)].map(m => m[1]).filter(t => /media\//i.test(t)).map(t => 'ppt/' + t.replace(/^(\.\.\/)+/, ''))).forEach(t => ref[t] = (ref[t] || 0) + 1);
+  }
+  const imgs = [];
+  for (const [name, c] of Object.entries(ref)) {
+    if (slides.length >= 3 && c > slides.length / 2) continue;      // 모든 장에 반복되는 로고·배경
+    const en = z.entries.find(e => e.name === name); if (!en) continue;
+    const data = await z.read(en), type = sniff(data);
+    if (PREVIEW.has(type)) imgs.push({type, data});
+  }
+  return {text: repClean(cleanBody(text)), imgs, slides: slides.length};
+}
+async function shrink(data, type, max) {
+  const url = URL.createObjectURL(new Blob([data], {type: 'image/' + (type === 'jpg' ? 'jpeg' : type)}));
+  try {
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const w = im.naturalWidth, h = im.naturalHeight;
+    if (Math.min(w, h) < 200) return null;
+    const s = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas');
+    c.width = Math.round(w * s); c.height = Math.round(h * s);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.72);
+  } catch (e) { return null; } finally { URL.revokeObjectURL(url); }
+}
+const REP_TPL = /작성\s*시\s*삭제|활동\s*사진\s*\d*\s*장\s*이상|전체\s*활동\s*인원이\s*나온|인원\s*外|외\s*타\s*인원|최소\s*활동\s*인원|정확히\s*작성|기재\s*시\s*요청|^동호회\s*활동\s*사진\s*\d*$|^(동호회\s*)?활동\s*(결과\s*)?보고서?$|^\d\.\s*동호회\s*주제/;
+const repClean = t => String(t || '').split('\n').map(l => l.replace(/^[●○■□▶▷◆◇※\-]\s*/, '').trim()).filter(l => l && !REP_TPL.test(l)).join('\n');
+function peopleOf(t) {
+  const c = [...t.matchAll(/(?:참석|참여|참가|활동)\s*(?:인원|자|인원수)?\s*[:：]?\s*(?:총\s*)?(\d{1,3})\s*(?:명|인)|총\s*(\d{1,3})\s*(?:명|인)|(\d{1,3})\s*(?:명|인)\s*\(?\s*(?:참석|참여|참가|동호회원|회원)/g)].map(m => +(m[1] || m[2] || m[3])).filter(n => n > 0 && n <= 300);
+  return c.length ? Math.max(...c) : null;
+}
+function streakOf(club) {
+  const by = Object.fromEntries(allMonths().map(x => [x.month, x]));
+  let n = 1, m = addMonth(S.month, -1);
+  while (by[m] && Object.keys(by[m].clubs || {}).some(k => k === club || sameGroup(k, club))) { n++; m = addMonth(m, -1); }
+  return n;
+}
+function scoreReport(rep) {
+  const t = rep.text || '', len = t.replace(/\s/g, '').length, why = [];
+  let sc = Math.min(25, Math.round(len / 24));
+  if (len >= 300) why.push('활동 내용이 구체적'); else if (len < 80) why.push('글이 짧음');
+  sc += Math.min(20, rep.nImg * 5); why.push(rep.nImg ? `사진 ${rep.nImg}장` : '사진 없음');
+  const members = metaOf(rep.club).members;
+  if (rep.people) { if (members) { sc += Math.round(Math.min(1, rep.people / members) * 20); why.push(`참여 ${rep.people}명 / 회원 ${members}명`); } else { sc += Math.min(20, rep.people * 2); why.push(`참여 ${rep.people}명`); } }
+  const streak = streakOf(rep.club); sc += Math.min(15, Math.round(streak * 2.5)); if (streak >= 3) why.push(`${streak}달 연속 활동`);
+  const sp = SPECIAL.filter(([, re]) => re.test(t)); sc += Math.min(15, sp.length * 8); sp.forEach(([l]) => why.push('✨ ' + l));
+  if (groups().some(g => g === rep.club) && groupState(rep.club).st === 'pass') { sc += 5; why.push('반려 없이 운영'); }
+  return {score: Math.min(100, sc), why};
+}
+function clubForFile(name) {
+  const f = {key: rnFileKey(name), gkey: (() => { const g = groupFromName(rnStem(name)); return g ? rnKey(String(g).replace(RN_STOP, ' ')) : ''; })()};
+  const alias = lsGet(RN_ALIAS, {}), cands = [...new Set([...rnRoster(), ...groups()])];
+  let best = null, bs = 0;
+  for (const c of cands) { const s = rnScore(c, f, alias); if (s > bs) { bs = s; best = c; } }
+  return best || groupFromName(rnStem(name)) || rnStem(name);
+}
+async function ingestReports(list) {
+  list = list.filter(x => !/^(\.|~\$)/.test(x.file.name) && /\.(pptx?|pdf)$/i.test(x.file.name));
+  if (!list.length) { $('#repProg').textContent = 'PPT·PDF 파일이 없어요.'; return; }
+  const reps = lsGet(REP_KEY(S.month), []);
+  let ok = 0, bad = 0;
+  for (let i = 0; i < list.length; i++) {
+    const f = list[i].file;
+    $('#repProg').textContent = `읽는 중… ${i + 1} / ${list.length}  ${f.name}`;
+    const club = clubForFile(f.name), id = f.name;
+    let r; try { r = await readReport(f); } catch (e) { r = {err: '파일을 읽지 못했어요 (손상되었거나 다른 형식).'}; }
+    const old = reps.find(x => x.id === id);
+    const rep = Object.assign(old || {id, pick: null}, {club, file: f.name, err: r.err || '', text: (r.text || '').slice(0, 4000), at: Date.now()});
+    if (!r.err) {
+      const seen = new Set(), pics = [];
+      for (const im of r.imgs || []) {
+        const h = hash(im.data); if (seen.has(h)) continue; seen.add(h);
+        const thumb = await shrink(im.data, im.type, 360); if (!thumb) continue;
+        pics.push({thumb, full: URL.createObjectURL(new Blob([im.data], {type: 'image/' + (im.type === 'jpg' ? 'jpeg' : im.type)}))});
+      }
+      REPIMG.set(id, pics);
+      rep.nImg = pics.length; rep.people = peopleOf(rep.text);
+      Object.assign(rep, scoreReport(rep)); ok++;
+    } else bad++;
+    if (!old) reps.push(rep);
+  }
+  try { localStorage.setItem(REP_KEY(S.month), JSON.stringify(reps)); } catch (e) { alert('브라우저 저장 공간이 부족해 보고서 글을 저장하지 못했어요. 지난 기록을 백업한 뒤 정리해 주세요.'); }
+  $('#repProg').textContent = `완료: 보고서 ${ok}개 읽음` + (bad ? ` · 못 읽은 파일 ${bad}개 (아래 목록에 표시)` : '');
+  renderCases();
+}
+const maskNames = t => String(t)
+  .replace(/([가-힣]{2,4})(\s?)(님|씨|사원|주임|대리|과장|차장|부장|팀장|매니저|파트장|회장|부회장|총무|선임|책임|수석|프로|리더)/g, '○○○$2$3')
+  .replace(/(성명|이름|작성자|담당자|회장|총무|대표자?)\s*[:：]\s*[가-힣]{2,4}/g, '$1: ○○○')
+  .replace(/01\d[-\s]?\d{3,4}[-\s]?\d{4}/g, '010-****-****');
+const keyLines = t => String(t).split('\n').map(s => s.trim()).filter(s => s.length >= 12 && !/^(활동\s*(일시|장소|인원|명)|일\s*시|장\s*소|작성|동호회\s*명)\s*[:：]?/.test(s) && !/활동\s*보고\s*$|^[\d.\/\s~·-]+$/.test(s)).slice(0, 6);
+function repCard(rep, cases) {
+  const pics = REPIMG.get(rep.id) || [], picked = cases.find(c => c.id === S.month + '|' + rep.id);
+  return `<div class="case ${picked ? 'picked' : ''}" data-rep="${esc(rep.id)}"><div>
+    <h3>${esc(rep.club)} ${rep.err ? '' : `<span class="score">${rep.score}점</span>`}${picked ? `<span class="tag tg-good">${picked.pick === 'star' ? '⭐ 우수사례' : '📝 콘텐츠 소재'}</span>` : rep.pick === 'skip' ? '<span class="tag tg-mid">넘김</span>' : ''}</h3>
+    <div class="hint" style="margin:2px 0 0">${esc(rep.file)}</div>
+    ${rep.err ? `<p style="color:var(--bad);font-size:13.5px">${esc(rep.err)}</p>` : `<div class="why">${rep.why.map(w => `<span class="pill">${esc(w)}</span>`).join('')}</div>
+    <div class="ex">${esc(keyLines(rep.text).join('\n') || rep.text.slice(0, 300) || '(글이 없어요)')}</div>
+    <div class="acts"><button class="btn sm" data-pk="star">⭐ 우수사례</button><button class="btn sm ghost" data-pk="content">📝 콘텐츠 소재</button><button class="btn sm ghost" data-pk="skip">넘기기</button></div>`}</div>
+    <div class="pics">${pics.length ? pics.slice(0, 4).map((p, i) => `<img src="${p.thumb}" alt="활동 사진" data-full="${i}">`).join('') : `<div class="np">${rep.nImg ? '사진은 보고서를 다시 넣으면 보여요' : '사진 없음'}</div>`}</div></div>`;
+}
+function renderCases() {
+  const reps = lsGet(REP_KEY(S.month), []).sort((a, b) => !!a.err - !!b.err || (b.score || 0) - (a.score || 0));
+  const cases = lsGet(CASE_KEY, []);
+  const isPicked = r => cases.some(c => c.id === S.month + '|' + r.id);
+  const F = {all: ['전체', () => true], rec: ['추천 (60점 이상)', r => (r.score || 0) >= 60], picked: ['고른 것', isPicked], todo: ['아직 안 본 것', r => !isPicked(r) && r.pick !== 'skip' && !r.err]};
+  $('#repCount').textContent = reps.length ? `(${monthLabel(S.month)} 보고서 ${reps.length}개)` : '';
+  $('#repF').innerHTML = reps.length ? Object.entries(F).map(([k, [l, fn]]) => `<button data-rf="${k}" class="${REPUI.f === k ? 'on' : ''}">${l} ${reps.filter(fn).length}</button>`).join('') : '';
+  $('#repF').querySelectorAll('[data-rf]').forEach(b => b.onclick = () => { REPUI.f = b.dataset.rf; renderCases(); });
+  const list = reps.filter(F[REPUI.f][1]);
+  $('#repList').innerHTML = reps.length ? (list.length ? list.map(r => repCard(r, cases)).join('') : '<p class="empty">해당하는 보고서가 없어요.</p>') : '<p class="empty">활동보고서를 넣으면 점수 높은 순서로 여기에 나와요.</p>';
+  $('#repList').querySelectorAll('[data-rep]').forEach(card => {
+    const id = card.dataset.rep, rep = reps.find(r => r.id === id);
+    card.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => pickCase(rep, b.dataset.pk));
+    card.querySelectorAll('[data-full]').forEach(im => im.onclick = () => { const p = (REPIMG.get(id) || [])[+im.dataset.full]; if (p) { $('#viewerImg').src = p.full; $('#viewer').style.display = 'flex'; } });
+  });
+  renderCaseBox();
+}
+async function pickCase(rep, pk) {
+  const reps = lsGet(REP_KEY(S.month), []), r = reps.find(x => x.id === rep.id); if (!r) return;
+  let cases = lsGet(CASE_KEY, []);
+  const cid = S.month + '|' + rep.id, old = cases.find(c => c.id === cid);
+  if (pk === 'skip' || (old && old.pick === pk)) { cases = cases.filter(c => c.id !== cid); r.pick = pk === 'skip' ? 'skip' : null; }
+  else {
+    const pics = REPIMG.get(rep.id) || [], thumbs = [];
+    for (const p of pics.slice(0, 2)) thumbs.push(p.thumb);
+    const c = old || {id: cid, month: S.month, club: rep.club, consent: false, at: Date.now()};
+    Object.assign(c, {pick: pk, score: rep.score, why: rep.why, people: rep.people || null, text: rep.text.slice(0, 2500), thumbs: thumbs.length ? thumbs : (old?.thumbs || [])});
+    if (!old) cases.push(c);
+    r.pick = pk;
+  }
+  try { localStorage.setItem(CASE_KEY, JSON.stringify(cases)); }
+  catch (e) { cases.forEach(c => { if (c.id === cid) c.thumbs = []; }); try { localStorage.setItem(CASE_KEY, JSON.stringify(cases)); alert('저장 공간이 부족해 사진 없이 보관했어요.'); } catch (e2) { alert('저장 공간이 부족해요. 백업 후 지난 기록을 정리해 주세요.'); return; } }
+  lsSet(REP_KEY(S.month), reps);
+  renderCases();
+}
+function renderCaseBox() {
+  const cases = lsGet(CASE_KEY, []).sort((a, b) => b.month.localeCompare(a.month) || b.score - a.score);
+  const F = {all: ['전체', () => true], star: ['⭐ 우수사례', c => c.pick === 'star'], content: ['📝 콘텐츠 소재', c => c.pick === 'content'], ok: ['동의 받음', c => c.consent]};
+  $('#caseCount').textContent = cases.length ? `(${cases.length}건)` : '';
+  $('#caseF').innerHTML = cases.length ? Object.entries(F).map(([k, [l, fn]]) => `<button data-cf="${k}" class="${CASEUI.f === k ? 'on' : ''}">${l} ${cases.filter(fn).length}</button>`).join('') : '';
+  $('#caseF').querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { CASEUI.f = b.dataset.cf; renderCaseBox(); });
+  const list = cases.filter(F[CASEUI.f][1]);
+  $('#caseList').innerHTML = cases.length ? list.map(c => `<div class="case picked" data-case="${esc(c.id)}"><div>
+      <h3>${c.pick === 'star' ? '⭐' : '📝'} ${esc(c.club)} <span class="hint" style="margin:0;font-weight:400">${esc(c.month)}</span> <span class="score">${c.score}점</span></h3>
+      <div class="why">${c.why.map(w => `<span class="pill">${esc(w)}</span>`).join('')}</div>
+      <div class="ex">${esc(keyLines(c.text).slice(0, 3).join('\n') || c.text.slice(0, 200))}</div>
+      <div class="acts"><label style="font-size:13.5px;font-weight:700"><input type="checkbox" data-consent ${c.consent ? 'checked' : ''}> 동호회 동의 받음 (사진·내용 사용)</label></div>
+      <div class="acts"><button class="btn sm" data-draft ${c.consent ? '' : 'disabled title="동호회 동의를 먼저 체크해 주세요"'}>콘텐츠 초안 만들기</button><button class="btn sm ghost" data-claude ${c.consent ? '' : 'disabled'}>Claude에 가져가기</button><button class="btn sm ghost" data-del>보관함에서 빼기</button></div></div>
+      <div class="pics">${c.thumbs && c.thumbs.length ? c.thumbs.map(t => `<img src="${t}" alt="활동 사진">`).join('') : '<div class="np">보관한 사진 없음 · 원본은 활동보고서 폴더에</div>'}</div></div>`).join('') || '<p class="empty">해당하는 사례가 없어요.</p>'
+    : '<p class="empty">위 후보에서 ⭐ 우수사례나 📝 콘텐츠 소재를 고르면 여기 쌓여요.</p>';
+  $('#caseList').querySelectorAll('[data-case]').forEach(card => {
+    const id = card.dataset.case, get = () => lsGet(CASE_KEY, []), c = cases.find(x => x.id === id);
+    card.querySelector('[data-consent]').onchange = e => { const all = get(); const x = all.find(y => y.id === id); x.consent = e.target.checked; lsSet(CASE_KEY, all); renderCaseBox(); };
+    card.querySelector('[data-del]').onclick = () => { if (!confirm(`${c.club} 사례를 보관함에서 뺄까요?`)) return; lsSet(CASE_KEY, get().filter(y => y.id !== id)); renderCases(); };
+    card.querySelector('[data-draft]').onclick = () => draftModal(c);
+    card.querySelector('[data-claude]').onclick = e => copyText(claudePrompt(c), e.target);
+    card.querySelectorAll('.pics img').forEach(im => im.onclick = () => { $('#viewerImg').src = im.src; $('#viewer').style.display = 'flex'; });
+  });
+}
+function draftText(c, mask) {
+  const m = metaOf(c.club), lines = keyLines(c.text).map(l => mask ? maskNames(l) : l);
+  const special = c.why.filter(w => w.startsWith('✨')).map(w => w.slice(2));
+  return `[동호회 탐방] ${c.club}
+제목 후보: ${c.club}${special[0] ? `, ${special[0]} 이야기` : '의 한 달'} / 함께라서 더 즐거운 ${c.club}
+
+■ 동호회 소개
+${c.club}은(는) ${m.members ? `회원 ${m.members}명이 ` : ''}함께하는 사내 동호회예요. (소개 1~2문장을 보완해 주세요)
+
+■ ${+c.month.slice(5)}월 활동
+${lines.length ? lines.map(l => '· ' + l).join('\n') : '· (활동보고서 내용을 넣어 주세요)'}
+${c.people ? `\n■ 함께한 사람들\n${c.people}명이 참여했어요.\n` : ''}
+■ 한마디
+"(동호회장 한마디를 받아 넣어 주세요)"
+
+사진: 보관함 사진 ${c.thumbs?.length || 0}장 · 원본은 활동보고서 폴더에서
+※ 게시 전 확인: 동호회 동의 ✓ · 사진 속 얼굴·이름 노출 다시 확인`;
+}
+function claudePrompt(c) {
+  return `아래는 사내 동호회 활동 사례예요. 사내 게시판에 올릴 소개 글로 다듬어 주세요.
+- 400자 내외, 해요체, 제목 후보 3개
+- 사람 이름·연락처는 넣지 말아 주세요
+
+[동호회] ${c.club}
+[활동 월] ${c.month}
+[참여 인원] ${c.people ? c.people + '명' : '미기재'}
+[특징] ${c.why.join(', ')}
+[활동 내용]
+${maskNames(keyLines(c.text).join('\n') || c.text.slice(0, 800))}`;
+}
+function draftModal(c) {
+  const body = openModal(`<h2>${esc(c.club)} 콘텐츠 초안</h2><p class="hint">보고서 문장을 틀에 옮겨 담았어요. 괄호 안 내용을 채우고 다듬어 주세요.</p>
+    <label style="font-size:13.5px"><input type="checkbox" id="dMask" checked> 사람 이름·전화번호 가리기</label>
+    <textarea id="dText" style="min-height:340px;margin-top:8px"></textarea>
+    <button class="btn" id="dCopy">복사</button><button class="btn ghost" id="dClaude">Claude에 가져가기 (복사)</button>
+    <p class="hint">Claude에 가져가기: 내용을 복사한 뒤 Claude 채팅에 붙여 넣으면 같이 다듬을 수 있어요. 이름은 항상 가려서 복사돼요.</p>`);
+  const fill = () => { $('#dText').value = draftText(c, $('#dMask').checked); };
+  fill(); $('#dMask').onchange = fill;
+  $('#dCopy').onclick = () => copyText($('#dText').value, $('#dCopy'));
+  $('#dClaude').onclick = () => copyText(claudePrompt(c), $('#dClaude'));
+}
+{
+  const d = $('#repDrop');
+  ['dragenter', 'dragover'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.remove('over'); }));
+  d.addEventListener('drop', async e => ingestReports(await rnDropList(e)));
+  $('#repFolder').onchange = e => { const l = [...e.target.files].map(f => ({file: f, path: f.webkitRelativePath || f.name})); e.target.value = ''; ingestReports(l); };
+}
+
+/* ============================================================
+   4-2. 연간 성과
+   ============================================================ */
+const BASE_KEY = 'clubReview.baselineH';
+function renderYear() {
+  const all = allMonths(), years = [...new Set([...all.map(m => m.month.slice(0, 4)), S.month.slice(0, 4)])].sort().reverse();
+  const sel = $('#yearSel'), keep = sel.value;
+  sel.innerHTML = years.map(y => `<option>${y}</option>`).join('');
+  sel.value = years.includes(keep) ? keep : S.month.slice(0, 4);
+  const y = sel.value, ms = all.filter(m => m.month.startsWith(y) && (m.groups || m.reviewMs));
+  const baseH = lsGet(BASE_KEY, null), baseMs = baseH ? baseH * 3600000 : 0;
+  $('#baseH').value = baseH ?? '';
+  $('#baseHint').textContent = baseH ? '' : '← 넣으면 줄인 시간을 계산해요';
+  const cases = lsGet(CASE_KEY, []).filter(c => c.month.startsWith(y));
+  const rows = ms.map(m => {
+    const od = opsData(m.month, all), ins = od ? od.rows.filter(r => r.tag === 'warn' || r.tag === 'sleep').length : 0;
+    const reps = lsGet(REP_KEY(m.month), []);
+    return {m, ins, saved: baseMs && m.reviewMs >= 60000 ? Math.max(0, baseMs - m.reviewMs) : null, rate: pct(m.autoPass || 0, m.recs), cands: reps.filter(r => (r.score || 0) >= 60).length, picks: cases.filter(c => c.month === m.month).length};
+  });
+  const sumRev = rows.reduce((a, r) => a + r.m.reviewMs, 0), sumSaved = rows.reduce((a, r) => a + (r.saved || 0), 0), nBase = rows.filter(r => r.saved != null).length, revBase = rows.filter(r => r.saved != null).reduce((a, r) => a + r.m.reviewMs, 0);
+  const sumRecs = rows.reduce((a, r) => a + r.m.recs, 0), sumAuto = rows.reduce((a, r) => a + (r.m.autoPass || 0), 0), sumIns = rows.reduce((a, r) => a + r.ins, 0);
+  const star = cases.filter(c => c.pick === 'star').length, cont = cases.length - star;
+  $('#yKpis').innerHTML = [
+    ['', '올해 검토 시간', hm(sumRev), `${rows.length}개월 기록`],
+    ['ok', '줄인 시간', baseMs ? hm(sumSaved) : '-', baseMs ? (nBase ? `예전 방식 ${hm(baseMs * nBase)} 대비 ${pct(sumSaved, baseMs * nBase)}%` : '검토 시간이 쌓이면 계산돼요') : '기준 시간을 넣어 주세요'],
+    ['', '자동 통과 비율', `${pct(sumAuto, sumRecs)}<small>%</small>`, `영수증 ${sumRecs}장 중 ${sumAuto}장`],
+    ['', '발굴한 사례', `${cases.length}<small> 건</small>`, `⭐ 우수사례 ${star} · 📝 콘텐츠 소재 ${cont}`]
+  ].map(([c, l, v, s]) => `<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="sub">${esc(s)}</div></div>`).join('');
+  $('#yBars').innerHTML = rows.length ? vbars(rows.map(r => ({label: monthLabel(r.m.month), v: Math.round(r.m.reviewMs / 60000), tip: `${r.m.month}: 검토 ${hm(r.m.reviewMs)}${r.saved != null ? ` · 줄인 시간 ${hm(r.saved)}` : ''}`})), v => v + '분', baseMs ? baseMs / 60000 : 0)
+    + `<div class="legend"><span style="--c:var(--series-1)">실제 검토 시간 (분)</span>${baseMs ? `<span class="line" style="--c:var(--muted)">예전 수작업 기준 ${baseH}시간</span>` : ''}</div>` : '<div class="empty">이 해의 기록이 없어요.</div>';
+  const summ = rows.length ? `${y}년 동호회 증빙 검토 ${rows.length}개월 동안 ` + (baseMs && nBase ? `검토 시간을 예전 방식 기준 ${hm(baseMs * nBase)}에서 ${hm(revBase)}으로 <b>${hm(sumSaved)} 줄였어요</b> (${pct(sumSaved, baseMs * nBase)}%). ` : `검토에 ${hm(sumRev)}을 썼어요. `) +
+    `자동 검사로 영수증 ${sumAuto}장(${pct(sumAuto, sumRecs)}%)을 사람 손 없이 처리했고, 관리가 필요한 동호회 ${sumIns}건을 찾아냈어요. ` +
+    `줄인 시간으로 활동보고서를 살펴 <b>사례 ${cases.length}건</b>(⭐ 우수사례 ${star} · 📝 콘텐츠 소재 ${cont})을 발굴했어요.` : '아직 기록이 없어요.';
+  $('#ySumm').innerHTML = `<div class="summ">${summ}</div>`;
+  $('#yTable').innerHTML = rows.length ? `<table><thead><tr><th>월</th><th class="num">동호회</th><th class="num">영수증</th><th class="num">자동 통과</th><th class="num">검토 시간</th><th class="num">줄인 시간</th><th class="num">반려·보완</th><th class="num">인사이트</th><th class="num">사례 후보</th><th class="num">보관함</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${r.m.month}</td><td class="num">${r.m.groups}</td><td class="num">${r.m.recs}</td><td class="num">${r.rate}%</td><td class="num">${hm(r.m.reviewMs)}</td><td class="num">${r.saved != null ? hm(r.saved) : '-'}</td><td class="num">${r.m.gFlag}</td><td class="num">${r.ins}</td><td class="num">${r.cands}</td><td class="num">${r.picks}</td></tr>`).join('') + '</tbody></table>' : '';
+  YEAR = {y, rows, summ, baseH, sumRev, sumSaved, cases};
+  tipOn($('#storyYear'));
+}
+let YEAR = null;
+$('#yearSel').onchange = renderYear;
+$('#baseH').onchange = e => { const v = parseFloat(e.target.value); lsSet(BASE_KEY, v > 0 ? v : null); renderYear(); };
+$('#yCsv').onclick = () => { if (!YEAR || !YEAR.rows.length) return; csv([['월', '동호회', '영수증', '자동 통과(%)', '검토 시간(분)', '줄인 시간(분)', '반려·보완 동호회', '인사이트(주의·휴면)', '사례 후보(60점↑)', '보관함 사례']]
+  .concat(YEAR.rows.map(r => [r.m.month, r.m.groups, r.m.recs, r.rate, Math.round(r.m.reviewMs / 60000), r.saved != null ? Math.round(r.saved / 60000) : '', r.m.gFlag, r.ins, r.cands, r.picks])), `동호회_연간성과_${YEAR.y}.csv`); };
+$('#yPrint').onclick = () => {
+  if (!YEAR) return;
+  $('#printArea').innerHTML = `<h1>${YEAR.y}년 동호회 운영 · 검토 성과</h1><p>${YEAR.summ}</p>${$('#yKpis').innerText.replace(/\n+/g, ' · ').length ? `<p style="font-size:10pt;color:#555">${esc($('#yKpis').innerText.replace(/\n+/g, ' · '))}</p>` : ''}${$('#yTable').innerHTML}
+    ${YEAR.cases.length ? `<h2 style="font-size:14pt;margin-top:8mm">발굴 사례</h2><ul>${YEAR.cases.map(c => `<li>${c.pick === 'star' ? '⭐' : '📝'} ${esc(c.month)} ${esc(c.club)} — ${esc(c.why.slice(0, 3).join(', '))}</li>`).join('')}</ul>` : ''}
+    <p style="font-size:9pt;color:#777;margin-top:8mm">동호회 증빙 검토실 기록 기준 · ${new Date().toLocaleDateString('ko-KR')} 출력</p>`;
+  window.print();
+};
+
+/* ============================================================
+   백업 · 불러오기
+   ============================================================ */
+function doBackup() {
+  save(true);
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && /^club(Review|Checker)\./.test(k)) data[k] = localStorage.getItem(k); }
+  const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({app: 'clubReview', v: 1, at: d.toISOString(), data})], {type: 'application/json'}));
+  a.download = `동호회검토실_백업_${stamp}.json`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  lsSet('clubReview.lastBackup', Date.now()); lsSet('clubReview.backupFor.' + S.month, Date.now());
+  bkInfo(); if ($('#dash').classList.contains('on')) renderDash();
+}
+function bkInfo() { const t = lsGet('clubReview.lastBackup', 0); $('#bkInfo').textContent = t ? `마지막 백업: ${new Date(t).toLocaleString('ko-KR')}` : '아직 백업한 적이 없어요.'; }
+$('#bkSave').onclick = doBackup;
+$('#bkLoad').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let j; try { j = JSON.parse(await f.text()); } catch (err) { alert('백업 파일을 읽지 못했어요.'); return; }
+  if (!j || j.app !== 'clubReview' || !j.data) { alert('이 검토실의 백업 파일이 아니에요.'); return; }
+  const keys = Object.keys(j.data).filter(k => /^club(Review|Checker)\./.test(k));
+  if (!confirm(`${(j.at || '').slice(0, 10)} 백업의 기록 ${keys.length}개로 이 PC 기록을 덮어쓸까요?\n백업에 없는 기록은 그대로 둬요.`)) return;
+  let fail = 0; keys.forEach(k => { try { localStorage.setItem(k, j.data[k]); } catch (err) { fail++; } });
+  alert(fail ? `불러오기 중 ${fail}개는 저장 공간이 부족해 못 넣었어요.` : '불러왔어요. 화면을 새로 고칠게요.');
+  location.reload();
+};
+
+/* ============================================================
+   탭 · 활동 월 · 설정 · 시작
+   ============================================================ */
+const VIEW = {dash: 'month', story: 'cases'};
+function updateNav() {
+  const gs = groups();
+  document.querySelector('#tabs [data-t=inbox]').classList.toggle('done', gs.length > 0);
+  document.querySelector('#tabs [data-t=review]').classList.toggle('done', gs.length > 0 && !needList().length);
+  const [y, m] = S.month.split('-');
+  $('#hSub').textContent = `${y}년 ${+m}월 활동`;
+}
 function showTab(t) {
   document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === t));
   document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === t));
-  if (t === 'dash') renderDash();
-  if (t === 'review') { renderClubList(); if (!UI.group) { const first = groups().find(g => ['todo', 'doing'].includes(groupState(g).st)) || groups()[0]; if (first) openGroup(first); } else { renderGroup(); renderSide(); } }
+  $('#setBtn').classList.toggle('on', t === 'settings');
+  if (t === 'inbox') renderInbox();
+  if (t === 'review') {
+    renderReviewBanner(); renderClubList();
+    if (!UI.group || !docsOf(UI.group).length) { const first = needList()[0]; if (first) openGroup(first.g); else { renderGroup(); renderSide(); } }
+    else { renderGroup(); renderSide(); }
+  }
+  if (t === 'dash') { VIEW.dash === 'ops' ? renderOps() : renderDash(); }
+  if (t === 'story') { VIEW.story === 'year' ? renderYear() : renderCases(); }
+  if (t === 'settings') bkInfo();
+  window.scrollTo(0, 0);
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
+$('#setBtn').onclick = () => showTab($('#settings').classList.contains('on') ? 'inbox' : 'settings');
+function segTabs(id, key, map, render) {
+  $(id).querySelectorAll('button').forEach(b => b.onclick = () => {
+    VIEW[key] = b.dataset.v;
+    $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    Object.entries(map).forEach(([v, el]) => $(el).style.display = v === VIEW[key] ? '' : 'none');
+    render();
+  });
+}
+segTabs('#dashTabs', 'dash', {month: '#dashMonth', ops: '#dashOps'}, () => VIEW.dash === 'ops' ? renderOps() : renderDash());
+segTabs('#storyTabs', 'story', {cases: '#storyCases', year: '#storyYear'}, () => VIEW.story === 'year' ? renderYear() : renderCases());
 $('#viewer').onclick = () => { $('#viewer').style.display = 'none'; };
 function renderAllViews() {
   computeViews();
-  renderInbox(); renderClubList();
-  if ($('#review').classList.contains('on')) { renderGroup(); renderSide(); }
-  if ($('#dash').classList.contains('on')) renderDash();
+  renderInbox(); renderClubList(); updateNav();
+  if ($('#review').classList.contains('on')) { renderReviewBanner(); renderGroup(); renderSide(); }
+  if ($('#dash').classList.contains('on')) { VIEW.dash === 'ops' ? renderOps() : renderDash(); }
+  if ($('#story').classList.contains('on')) { VIEW.story === 'year' ? renderYear() : renderCases(); }
 }
 $('#month').value = S.month;
 $('#month').onchange = e => {
@@ -1999,9 +2827,9 @@ $('#month').onchange = e => {
   save(true);
   S.month = e.target.value;
   loadMonth();
+  rnLoad();
   Object.values(D.recs).forEach(recheck);         // 활동 월이 바뀌면 결제일 판정도 바뀐다
   renderAllViews();
-  rnLoad();
 };
 const SMAP = {sWorkStart: 'workStart', sWorkEnd: 'workEnd', sHq: 'hq', sHolidays: 'holidays', sPay: 'pay', sAlcohol: 'alcohol', sBook: 'book', sPg: 'pg', sShop: 'shop', sPerHead: 'perHead', sMinSide: 'minSide'};
 function loadSettingsUI() { for (const [id, k] of Object.entries(SMAP)) document.getElementById(id).value = S[k] ?? ''; }
@@ -2011,19 +2839,19 @@ $('#sSave').onclick = () => {
   localStorage.setItem(SKEY, JSON.stringify(keep));
   Object.values(D.recs).forEach(recheck);
   save(); renderAllViews();
-  $('#sSaved').textContent = '저장됨 ✓ (기존 영수증도 새 기준으로 다시 검사했습니다)';
+  $('#sSaved').textContent = '저장됨 ✓ (넣은 영수증도 새 기준으로 다시 검사했어요)';
   setTimeout(() => $('#sSaved').textContent = '', 2500);
 };
 $('#sReset').onclick = () => { const m = S.month; S = Object.assign({}, DEFAULTS, {month: m, minSide: '200'}); localStorage.removeItem(SKEY); loadSettingsUI(); };
 
 addEventListener('pagehide', () => { if (D) save(true); });   // 창을 닫거나 새로고침할 때 마지막 변경 저장
+try { const th = localStorage.getItem('clubReview.theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
+$('#themeBtn').onclick = () => { const r = document.documentElement; const dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('clubReview.theme', r.dataset.theme); } catch (e) {} };
 loadSettingsUI();
 loadMonth();
+rnLoad();
 Object.values(D.recs).forEach(recheck);
 renderAllViews();
-rnLoad();
-$('#themeBtn').onclick = () => { const r = document.documentElement; const dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('clubReview.theme', r.dataset.theme); } catch (e) {} };
-try { const th = localStorage.getItem('clubReview.theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
 </script>
 </body>
 </html>
