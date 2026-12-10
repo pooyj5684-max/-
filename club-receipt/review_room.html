@@ -2112,6 +2112,7 @@ async function ocrRunAll(onlyMissing = true) {
     const sec = (Date.now() - t0) / 1000, per = done ? sec / done : 0;
     $('#ocrRunState').innerHTML = `글자 읽는 중… <b>${done}</b> / ${list.length}장` + (done ? ` · 남은 시간 약 ${Math.ceil(per * (list.length - done) / 60)}분` : ' · 엔진 준비 중');
     $('#ocrBar').style.width = (done / list.length * 100).toFixed(1) + '%';
+    OCR.done = done; OCR.total = list.length; const rb = document.getElementById('rvOcrProg'); if (rb) rb.textContent = `${done} / ${list.length}장`;
   };
   show();
   try {
@@ -2333,10 +2334,10 @@ function renderReviewBanner() {
   if (!gs.length) { $('#rvBanner').innerHTML = diagHtml(); bindDiag($('#rvBanner')); return; }
   const need = gs.filter(x => x.need).length, autoClubs = gs.filter(x => !x.need && !recsOf(x.g).some(r => r.decision) && !D.gdec[x.g]).length;
   const noText = recs.filter(r => !r.auto).length;
-  $('#rvBanner').innerHTML = diagHtml() + `<div class="banner lime">🟢 자동 통과 <b>${autoClubs}곳</b>은 따로 볼 필요 없어요 · 확인할 곳 <b>${need}곳</b> 남았어요${need ? '' : ' 🎉'}
-      ${need ? '' : `<button class="btn sm" data-goto="dash">결과 보기 →</button>`}</div>` +
+  $('#rvBanner').innerHTML = diagHtml() + (OCR.run ? `<div class="banner">⏳ 사진 영수증 글자를 읽는 중이에요 (<b id="rvOcrProg">${OCR.done || 0} / ${OCR.total || '?'}장</b>). <b>자동 통과는 다 읽은 뒤에 계산돼요.</b> 265장 기준 5~6분 걸려요. 끝나면 이 화면이 저절로 바뀌어요.</div>` : '') + (OCR.run ? '' : `<div class="banner lime">🟢 자동 통과 <b>${autoClubs}곳</b>은 따로 볼 필요 없어요 · 확인할 곳 <b>${need}곳</b> 남았어요${need ? '' : ' 🎉'}
+      ${need ? '' : `<button class="btn sm" data-goto="dash">결과 보기 →</button>`}</div>`) +
     (recs.length && recs.filter(r => BLOB.has(r.id)).length < recs.length * 0.5 ? `<div class="banner warn">🖼 영수증 사진이 안 보이는 상태예요. 개인정보 보호를 위해 사진은 PC에 저장하지 않고, 파일을 새로 열거나 새로고침하면 사라져요.<br><b>파일 넣기 → ② 첨부증빙 폴더</b>에 같은 폴더를 다시 넣으면 사진이 돌아와요. 이미 고른 통과·반려·수정요청은 그대로 남아요. <button class="btn sm" data-goto="inbox">파일 넣기로 →</button></div>` : '') +
-    (OCR.run ? `<div class="banner">🔎 사진 영수증 글자를 읽는 중이에요. 다 읽으면 자동 검사 결과가 바뀌어요. (진행 상황: 파일 넣기 → ④ 글자 읽기)</div>`
+    (OCR.run ? ''
       : OCR.err ? `<div class="banner warn">⚠ 글자 읽기(OCR)가 이 PC에서 시작되지 않았어요: ${esc(OCR.err)}<br>이 문구를 담당자에게 알려 주세요. 그동안 사진 영수증은 사진을 보고 골라 주세요.</div>`
       : noText && noText >= recs.length * 0.3 ? `<div class="banner warn">📷 아직 글자를 안 읽은 사진 영수증이 ${noText}장이에요. <button class="btn sm" id="rvOcrGo">글자 읽기 시작</button></div>` : '');
   { const g = $('#rvOcrGo'); if (g) g.onclick = () => ocrRunAll(true); }
