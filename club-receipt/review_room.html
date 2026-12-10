@@ -302,6 +302,7 @@
         <input type="file" id="rnFolder" webkitdirectory directory multiple hidden></label>
       <div class="row"><label class="hint" style="margin:0;cursor:pointer">파일만 고르기 <input type="file" id="rnFiles" multiple></label></div>
       <div class="ok-line" id="rnFileInfo"></div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="wipeMonth">🗑 이 달 첨부증빙 지우기</button><span class="hint" style="margin:0">잘못 넣었으면 지우고 다시 넣으세요</span></div>
     </div>
   </div>
 
@@ -364,7 +365,6 @@
       <div id="docTable" class="empty">아직 넣은 파일이 없어요.</div>
       <p class="hint" id="storeInfo" style="margin-top:12px"></p>
       <p class="hint" id="storeWarn" style="color:var(--bad)"></p>
-      <button class="btn ghost sm" id="wipeMonth">이 달 데이터 모두 지우기</button>
     </div></details>
   </div>
 </section>
@@ -448,6 +448,7 @@
         <label class="drop" id="repDrop"><span class="ic">📊</span><b>활동보고서 폴더를 끌어다 놓기</b>또는 눌러서 폴더 고르기
           <input type="file" id="repFolder" webkitdirectory directory multiple hidden></label>
         <div class="progress" id="repProg"></div>
+        <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="wipeReps">🗑 이 달 활동보고서 지우기</button><span class="hint" style="margin:0" id="repCountLbl"></span></div>
       </div>
       <div class="card">
         <h2>등급 기준 <span class="hint">위에서부터 판정</span></h2>
@@ -2236,9 +2237,18 @@ function renderInbox() {
   $('#storeInfo').textContent = `${S.month}: 첨부 ${docs.length}개 · 영수증 ${recs.length}장 · 직접 결정 ${recs.filter(r => r.decision).length}장 · 특이사항 ${D.notes.length}건이 이 PC 브라우저에 저장돼 있어요 (약 ${Math.ceil(bytes / 1024)}KB). 카드번호 일부·사업자번호가 들어 있으니 공용 PC라면 정산 후 지워 주세요.`;
 }
 $('#wipeMonth').onclick = () => {
-  if (!confirm(`${S.month} 활동 월의 첨부·검토 결과·특이사항·검토 시간을 모두 지울까요?`)) return;
+  if (!Object.keys(D.docs).length && !Object.keys(D.recs).length) { alert(`${S.month}에 넣은 첨부증빙이 없어요.`); return; }
+  if (!confirm(`${S.month} 첨부증빙을 지울까요?\n\n지워지는 것: 첨부파일 목록 · 영수증 검토 결과(직접 고른 통과·반려·수정요청 포함) · 특이사항 · 검토 시간\n남는 것: 활동보고서 · 다른 달 기록 · 설정\n\n지운 뒤 첨부증빙 폴더를 다시 넣으면 처음부터 다시 검사해요.`)) return;
   localStorage.removeItem(VKEY(S.month)); localStorage.removeItem(SUMKEY(S.month)); localStorage.removeItem(TKEY(S.month));
   loadMonth(); renderAllViews();
+};
+$('#wipeReps').onclick = () => {
+  const reps = lsGet(REP_KEY(S.month), []);
+  if (!reps.length) { alert(`${S.month}에 넣은 활동보고서가 없어요.`); return; }
+  if (!confirm(`${S.month} 활동보고서 ${reps.length}개를 지울까요?\n\n지워지는 것: 보고서 글 · 등급 · 직접 바꾼 등급\n남는 것: 첨부증빙 검토 결과 · 사례함에 담은 사례 · 다른 달 기록\n\n지운 뒤 활동보고서 폴더를 다시 넣으면 처음부터 다시 읽어요.`)) return;
+  reps.forEach(r => REPIMG.delete(r.id));
+  localStorage.removeItem(REP_KEY(S.month));
+  renderAllViews();
 };
 
 /* ============================================================
@@ -3127,6 +3137,7 @@ function repCard(x, cases) {
 function renderCases() {
   REPIDX = null;
   $('#repMonthLbl').textContent = `(${monthLabel(S.month)} 보고서로 넣어져요)`;
+  { const n = lsGet(REP_KEY(S.month), []).length; $('#repCountLbl').textContent = n ? `지금 ${n}개 들어 있어요` : ''; }
   ['gMinP', 'gLo', 'gHi'].forEach((id, i) => $('#' + id).textContent = [ACT_RULE.minP, ACT_RULE.lo, ACT_RULE.hi][i]);
   if (!$('#magList').dataset.init) { $('#magList').value = magList().join('\n'); $('#magList').dataset.init = 1; }
   const {rows, none} = monthActs(S.month), ok = rows.filter(r => !r.err), cases = lsGet(CASE_KEY, []);
