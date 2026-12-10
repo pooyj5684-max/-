@@ -3019,7 +3019,7 @@ const AWARDS = [
 const GRADE = {top: ['최우수', 'g-top', 'c-top', '최'], good: ['우수', 'g-good', 'c-good', '우'], ok: ['정상', 'g-ok', 'c-ok', '정'],
   re: ['재검토 필요', 'g-re', 'c-re', '재'], rej: ['반려사례', 'g-rej', 'c-rej', '반'], none: ['미제출', 'g-none', 'c-none', '–']};
 const MAG_KEY = 'clubReview.magazine';
-const MAG_DEFAULT = ['어주만되', '아빠어디가', '빵CU니', '뽀앙', '북적북적', '서브북', 'ZIXIBY'];   // 노션 '우수동호회' 페이지 기준 — 설정에서 고치기
+const MAG_DEFAULT = ['빵CU니'];   // 매거진 발행 동호회 — 설정에서 추가
 const magList = () => lsGet(MAG_KEY, MAG_DEFAULT);
 const nz = s => String(s || '').replace(/[\s()（）_\-.·,\[\]]/g, '').toLowerCase();
 const clubMatch = (a, b) => { const x = nz(a), y = nz(b); return !!x && !!y && (x === y || (Math.min(x.length, y.length) >= 2 && (x.includes(y) || y.includes(x))) || (typeof sameGroup === 'function' && sameGroup(a, b))); };
