@@ -1609,6 +1609,7 @@ async function ingest(list) {
   $('#progress').textContent = `완료: 첨부파일 ${nDoc}개 추출` + (nTxt ? ` · OCR 글자 ${nTxt}개 연결` : '') + (nImg ? ` · 이미지 ${nImg}개 다시 연결` : '') + (nSkip ? ` · 연결 못 한 .txt ${nSkip}개` : '');
   save(true);
   renderAllViews();
+  if (typeof ocrRunAll === 'function') setTimeout(() => ocrRunAll(true), 300);   // 사진 영수증은 넣자마자 글자 읽기 자동 시작
   return {nDoc, nTxt};
 }
 /* ---------- OCR용 저장 ---------- */
@@ -2078,7 +2079,8 @@ async function ocrRunAll(onlyMissing = true) {
   if (OCR.run) return;
   const list = Object.values(D.recs).filter(r => BLOB.has(r.id) && !BLOB.get(r.id).pdf && r.type !== 'text' && (!onlyMissing || !r.ocr || r.ocrFrom === '자동 OCR' && r.ocrStage == null));
   if (!list.length) { $('#ocrRunState').textContent = Object.keys(D.recs).length ? '읽을 사진이 없어요. (새로고침했다면 첨부 폴더를 다시 넣어 주세요)' : '먼저 첨부증빙을 넣어 주세요.'; return; }
-  OCR.run = true; OCR.stop = false;
+  OCR.run = true; OCR.stop = false; OCR.err = '';
+  renderAllViews();
   $('#ocrRun').disabled = true; $('#ocrStop').style.display = '';
   const t0 = Date.now(); let done = 0, fail = 0;
   const show = () => {
@@ -2099,8 +2101,9 @@ async function ocrRunAll(onlyMissing = true) {
       }
     }));
   } catch (e) {
-    $('#ocrRunState').textContent = '글자 읽기를 시작하지 못했어요: ' + (e && e.message || e);
-    OCR.run = false; $('#ocrRun').disabled = false; $('#ocrStop').style.display = 'none';
+    OCR.err = String(e && e.message || e);
+    $('#ocrRunState').textContent = '글자 읽기를 시작하지 못했어요: ' + OCR.err;
+    OCR.run = false; await ocrClose(); renderAllViews(); $('#ocrRun').disabled = false; $('#ocrStop').style.display = 'none';
     return;
   }
   save(true);
@@ -2291,7 +2294,11 @@ function renderReviewBanner() {
   const noText = recs.filter(r => !r.auto).length;
   $('#rvBanner').innerHTML = `<div class="banner lime">🟢 자동 통과 <b>${autoClubs}곳</b>은 따로 볼 필요 없어요 · 확인할 곳 <b>${need}곳</b> 남았어요${need ? '' : ' 🎉'}
       ${need ? '' : `<button class="btn sm" data-goto="dash">결과 보기 →</button>`}</div>` +
-    (noText && noText >= recs.length * 0.3 ? `<div class="banner warn">📷 글자를 못 읽은 영수증이 ${noText}장이에요. 글자 읽기(OCR)가 막혀 있어서 사진 영수증은 자동 검사를 못 했어요. 사진을 보고 골라 주세요. (글자가 있는 PDF는 자동 검사됐어요)</div>` : '');
+    (recs.length && recs.filter(r => BLOB.has(r.id)).length < recs.length * 0.5 ? `<div class="banner warn">🖼 영수증 사진이 안 보이는 상태예요. 개인정보 보호를 위해 사진은 PC에 저장하지 않고, 파일을 새로 열거나 새로고침하면 사라져요.<br><b>파일 넣기 → ② 첨부증빙 폴더</b>에 같은 폴더를 다시 넣으면 사진이 돌아와요. 이미 고른 통과·반려·수정요청은 그대로 남아요. <button class="btn sm" data-goto="inbox">파일 넣기로 →</button></div>` : '') +
+    (OCR.run ? `<div class="banner">🔎 사진 영수증 글자를 읽는 중이에요. 다 읽으면 자동 검사 결과가 바뀌어요. (진행 상황: 파일 넣기 → ④ 글자 읽기)</div>`
+      : OCR.err ? `<div class="banner warn">⚠ 글자 읽기(OCR)가 이 PC에서 시작되지 않았어요: ${esc(OCR.err)}<br>이 문구를 담당자에게 알려 주세요. 그동안 사진 영수증은 사진을 보고 골라 주세요.</div>`
+      : noText && noText >= recs.length * 0.3 ? `<div class="banner warn">📷 아직 글자를 안 읽은 사진 영수증이 ${noText}장이에요. <button class="btn sm" id="rvOcrGo">글자 읽기 시작</button></div>` : '');
+  { const g = $('#rvOcrGo'); if (g) g.onclick = () => ocrRunAll(true); }
   $('#rvBanner').querySelectorAll('[data-goto]').forEach(b => b.onclick = () => showTab(b.dataset.goto));
 }
 const docOrder = g => docsOf(g).sort((a, b) => a.name.localeCompare(b.name, 'ko')).flatMap(d => d.recIds).map(id => D.recs[id]).filter(Boolean);
@@ -3137,7 +3144,7 @@ function repCard(x, cases) {
 function renderCases() {
   REPIDX = null;
   $('#repMonthLbl').textContent = `(${monthLabel(S.month)} 보고서로 넣어져요)`;
-  { const n = lsGet(REP_KEY(S.month), []).length; $('#repCountLbl').textContent = n ? `지금 ${n}개 들어 있어요` : ''; }
+  { const rs = lsGet(REP_KEY(S.month), []), n = rs.length, noPic = n && !rs.some(r => REPIMG.has(r.id)); $('#repCountLbl').textContent = n ? `지금 ${n}개 들어 있어요` + (noPic ? ' · 사진은 새로고침하면 사라져요. 폴더를 다시 넣으면 다시 보여요' : '') : ''; }
   ['gMinP', 'gLo', 'gHi'].forEach((id, i) => $('#' + id).textContent = [ACT_RULE.minP, ACT_RULE.lo, ACT_RULE.hi][i]);
   if (!$('#magList').dataset.init) { $('#magList').value = magList().join('\n'); $('#magList').dataset.init = 1; }
   const {rows, none} = monthActs(S.month), ok = rows.filter(r => !r.err), cases = lsGet(CASE_KEY, []);
