@@ -1302,15 +1302,23 @@ function checkReceipt(text) {
   const isCash = /현\s*금\s*영\s*수\s*증|지\s*출\s*증\s*빙|현\s*금\s*\(/.test(core) || (/소득\s*공제/.test(core) && /현\s*금/.test(core));
   const isCorp = /법인\s*카드|법인\s*\(|기업\s*카드/.test(core);
   // OCR 오타(슴인·숭인 등)와 글자 사이 공백 허용
-  const hasApproval = /[승슴숭송]\s*인\s*(번\s*호|No\.?|NO)|[승슴숭송]\s*인\s*[:：]\s*\d|approval\s*no/i.test(one);
+  // 카드사·간편결제 앱 화면 배치(거래구분·이용카드 등) — 라벨 글자가 깨져도 배치로 알아본다
+  const appLayout = /(거\s*래|이\s*용)\s*(구\s*분|유\s*형)|거\s*래\s*시\s*각/.test(one) && /이\s*용\s*카\s*드|카\s*드\s*정\s*보|거\s*래\s*상\s*태|승\s*인\s*상\s*태|카\s*드\s*명|실\s*물\s*카\s*드/.test(one);
+  let hasApproval = /[승슴숭송]\s*인\s*(번\s*호|No\.?|NO)|[승슴숭송]\s*인\s*[:：]\s*\d|approval\s*no/i.test(one);
+  if (!hasApproval && appLayout) {   // 앱 화면에서 '승인번호' 라벨만 깨진 경우: 다른 라벨이 아닌 줄의 8자리 숫자
+    const ln = flat.split('\n').find(l => /(?<![\d\-,.*])\d{8}(?![\d\-,.*원])/.test(l) && !/사\s*[업입]|가\s*[맹명]|기\s*[맹망]|전\s*화|주\s*문|카\s*드|등\s*록|단\s*말|잔\s*액|금\s*액|20\d{2}/.test(l));
+    if (ln) { hasApproval = true; info['승인번호(추정)'] = ln.match(/\d{8}/)[0]; }
+  }
   // 카드사 앱의 '이용내역' 화면(원칙상 불인정, 매출전표 필요)
-  const appScreen = /상세\s*이용\s*내역|이용\s*내역|결제\s*내역|거래\s*내역|가맹점\s*상세|금액\s*상세|메모를\s*남겨|메모할\s*수|변경\s*하기/.test(one) && !/매\s*출\s*전\s*표|카드\s*영\s*수\s*증|신용\s*승인\s*정보/.test(one);
+  const appScreen = (appLayout && !/매\s*출\s*전\s*표|카\s*드\s*영\s*수\s*증/.test(one)) || /상세\s*이용\s*내역|이용\s*내역|결제\s*내역|거래\s*내역|가맹점\s*상세|금액\s*상세|메모를\s*남겨|메모할\s*수|변경\s*하기/.test(one) && !/매\s*출\s*전\s*표|카드\s*영\s*수\s*증|신용\s*승인\s*정보/.test(one);
   const orderOnly = notStmt || /(주문|이용|결제|구매)\s*(내역|상세)|주문\s*영수증|거래\s*명세|내\s*역\s*서|송금\s*확인|이체\s*확인/.test(one);
 
   // 사업자번호
   const hqList = kw(S.hq).map(digits).filter(d => d.length === 10);
   const bizRaw = [...one.matchAll(/(\d{3})\s*-\s*(\d{2})\s*-\s*([\d*]{5})/g)].map(m => m[1] + m[2] + m[3]);
-  for (const m of one.matchAll(/사업자\s*(?:등록)?\s*(?:번호)?\s*[:：]?\s*([\d*]{10})(?!\d)/g)) bizRaw.push(m[1]);
+  for (const m of one.matchAll(/[사샤][업입엽]\s*자\s*(?:등\s*록)?\s*(?:번\s*[호후])?\s*[:：|]?\s*([\d*]{10})(?!\d)/g)) bizRaw.push(m[1]);
+  // 라벨이 깨졌어도 국세청 검증식이 맞는 10자리(가맹점번호·전화·카드 줄은 제외)
+  for (const l of flat.split('\n')) { const m2 = l.match(/(?<![\d\-])(\d{10})(?![\d\-])/); if (m2 && bizChecksum(m2[1]) && !/가\s*[맹명]|기\s*[맹망]|전\s*화|카\s*드|승\s*인|주\s*문|번\s*[호후]/.test(l.replace(/[사샤][업입엽]\s*자\s*(등\s*록)?\s*번\s*[호후]/, ''))) bizRaw.push(m2[1]); }
   // 현금영수증 발급번호처럼 마스킹된 10자리(예: 893****792)
   if (isCash) for (const m of one.matchAll(/(?<![\d*])([\d*]{10})(?![\d*])/g)) if (/\*/.test(m[1]) && m[1].replace(/\D/g, '').length >= 4) bizRaw.push(m[1]);
   const bizs = [...new Set(bizRaw)];
@@ -1375,6 +1383,7 @@ function checkReceipt(text) {
     if (orderOnly && appScreen && /가맹점\s*(정보|번호)|사업자\s*번호/.test(one) && /카드|선불|체크/.test(one)) add('check', 'R1', '카드사·간편결제 앱의 이용내역 화면이에요(승인번호 없음). 가맹점 정보·금액·일자가 보이니 사진으로 확인하세요.');
     else if (orderOnly) add('reject', 'R1', '주문·이용내역, 내역서 등 매출전표가 아닌 자료로 보입니다.');
     else if (guess) add('check', 'E2', `'승인번호' 글자를 읽지 못했습니다. ${guess[1]}이(가) 승인번호인지 확인하세요(OCR 확인).`);
+    else if (appScreen) add('check', 'R1', '카드사·간편결제 앱의 이용내역 화면입니다. 원칙은 매출전표(가맹점 사업자정보 포함)입니다.');
     else add('reject', 'E2', '승인번호가 보이지 않습니다.');
   } else if (appScreen) add('check', 'R1', '카드사·간편결제 앱의 이용내역 화면입니다. 원칙은 매출전표(가맹점 사업자정보 포함)입니다.');
 
@@ -1399,9 +1408,9 @@ function checkReceipt(text) {
     }
   }
 
-  if (!merchantBiz.length) add('reject', 'E2', '가맹점 사업자번호가 보이지 않습니다.');
+  if (!merchantBiz.length && !appScreen) add('reject', 'E2', '가맹점 사업자번호가 보이지 않습니다.');   // 앱 이용내역 화면엔 원래 사업자번호가 없다(③ 인정)
   else merchantBiz.forEach(b => { if (bizChecksum(b) === false) add('check', 'E2', `사업자번호 ${b.slice(0,3)}-${b.slice(3,5)}-${b.slice(5)} 형식이 맞지 않습니다(오타·OCR 오류 가능).`); });
-  if (!/(주\s*소|[가-힣]+(시|도|군|구)\s+[가-힣0-9]+(로|길|동|읍|면))/.test(one)) add('check', 'E2', '가맹점 주소가 보이지 않습니다.');
+  if (!appScreen && !/(주\s*소|[가-힣]+(시|도|군|구)\s+[가-힣0-9]+(로|길|동|읍|면))/.test(one)) add('check', 'E2', '가맹점 주소가 보이지 않습니다.');
 
   if (!date) add('reject', 'E2', '결제 일자가 보이지 않습니다.');
   else {
