@@ -1692,11 +1692,14 @@ function computeViews() {
     docs.forEach(d => { if (CHANGE_RE.test(d.text)) changedDocs.add(d.name); });
     // 같은 동호회에 '진짜 매출전표'(매출전표 아님 사유가 없는 영수증)가 있는지
     const hasSlip = recsOf(g).some(r => r.auto && !r.auto.reasons.some(x => x.type === 'R1' || x.type === 'P'));
+    // 도서 주문내역(도서명 포함 보조자료)이 같은 동호회에 있는지
+    const hasOrder = recsOf(g).some(r => r.auto && (r.auto.reasons.some(x => x.type === 'R1' && /주문/.test(x.msg)) || /주문\s*(내역|번호|상세)/.test(r.ocr || '')));
+    const hasBook = recsOf(g).some(r => r.auto && r.auto.reasons.some(x => x.type === 'C3'));
     const th = themeOf(g), cats = recsOf(g).filter(r => r.auto).map(r => ({c: catOf(r), b: r.auto.reasons.some(x => x.type === 'C3')}));
     const hasTheme = th === 'read' ? cats.some(x => x.b || x.c === '도서·학습') : th === 'class' ? cats.some(x => x.c === '문화·공연·체험') : th === 'sport' ? cats.some(x => x.c === '운동·체육') : true;
     for (const r of recsOf(g)) {
       if (!r.auto) { r.view = null; continue; }
-      const used = [];
+      const used = []; let notRec = false;
       let reasons = clone(r.auto.reasons).map(x => {
         if (x.type === 'E3' && x.level === 'reject' && (changedDocs.has(r.doc) || CHANGE_RE.test(notes))) {
           used.push('용도변경');
@@ -1710,6 +1713,13 @@ function computeViews() {
             return {...x, level: 'check', msg: x.msg.replace(/밖입니다\.?/, '다음 달 초 결제예요.') + ' 활동 증빙에 담당자와 협의했다는 내용이 없어요 — 담당자 수기검토가 필요해요.'};
           }
         }
+        // ① 글자 읽기를 끝까지 했는데도 영수증 글자가 없는 사진(활동사진·명부) → 같은 동호회에 진짜 영수증이 있으면 '영수증 아님'
+        if (x.type === 'P' && hasSlip && (r.ocrStage != null || r.ocrFrom)) { used.push('영수증 아닌 사진(활동사진·명부)'); notRec = true; return null; }
+        // ② 도서 구매: 같은 동호회에 도서 주문내역이 있으면 통과, 그 주문내역도 보조자료로 통과
+        if (x.type === 'C3' && hasOrder) { used.push('도서 주문내역 함께 있음'); return null; }
+        if (x.type === 'R1' && hasBook && hasSlip && /주문/.test(x.msg)) { used.push('도서 주문내역(보조자료)'); return null; }
+        // ③ 카드사·간편결제 앱 이용내역 화면 인정
+        if (x.type === 'R1' && x.level === 'check' && /카드사·간편결제 앱의 이용내역 화면/.test(x.msg)) { used.push('카드사·간편결제 앱 이용내역 인정'); return null; }
         if (x.type === 'R1' && x.level === 'reject' && /주문·이용내역|거래확인증/.test(x.msg) && hasSlip) {
           return {...x, level: 'check', msg: '보조자료(주문·이용내역 등)예요. 같은 동호회에 매출전표가 따로 있어요 — 금액·일자가 맞는지만 확인하세요.'};
         }
@@ -1732,7 +1742,7 @@ function computeViews() {
           : {level: 'reject', type: 'A2', msg: `${th === 'read' ? '독서' : '클래스'} 동호회인데 ${th === 'read' ? '도서' : '클래스'} 결제 없이 술집·회식 결제만 있어요. 활동사진에 ${th === 'read' ? '책' : '클래스'} 내용이 없으면 반려하세요.`, pub: `${th === 'read' ? '독서' : '클래스'} 활동 내용 없이 주점·회식 결제만 확인됩니다.`});
         else if (th === 'sport' && !hasTheme) reasons.push({level: 'check', type: 'A2', msg: '운동 동호회인데 운동 관련 결제 없이 술집·회식 결제만 있어요. 활동사진(운동복·운동 장소)과 대조해 주세요.'});
       }
-      const isP = reasons.some(x => x.type === 'P');
+      const isP = notRec || reasons.some(x => x.type === 'P');
       r.view = {status: vStatus(reasons), reasons, used: [...new Set(used)], excluded: !!ex, notReceipt: isP};
     }
   }
