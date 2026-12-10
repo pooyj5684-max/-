@@ -2370,6 +2370,7 @@ function nextClub() {
 const REJ_WHY = ['동호회 주제와 맞지 않는 활동이에요', '활동사진과 영수증 내용이 맞지 않아요 (장소·복장·인원 등)', '활동 내용 없이 식사·음주만 있어요', '개인 물품 구매로 보여요 (쇼핑 업종)'];
 function verdictOf(r) {
   const st = autoOf(r), rs = (r.view?.reasons || []).filter(x => x.type !== 'N');
+  if (OCR.run && BLOB.has(r.id) && !BLOB.get(r.id).pdf) return {cls: 'none', title: '⏳ 글자를 읽는 중이에요', body: '같은 동호회의 다른 영수증까지 다 읽은 뒤에 결과가 나와요. 끝나면 저절로 바뀌어요.', rest: []};
   if (!r.auto) return {cls: 'none', title: '🔍 글자를 못 읽었어요', body: '사진을 보고 직접 골라 주세요. 글자 읽기(OCR)를 하면 자동으로 검사돼요.', rest: []};
   if (st === 'reject') { const m = rs.find(x => x.level === 'reject'); return {cls: 'reject', title: '🔴 반려 후보예요 · 동호회 주제와 맞는지 사진과 대조해 주세요', body: m.msg, rest: rs.filter(x => x !== m), sug: 'reject'}; }
   if (st === 'supp') { const m = rs.find(x => x.level === 'supp'); return {cls: 'check', title: '🟠 보완요청(수정요청) 후보예요 · 영수증 수정 후 재상신', body: m.msg, rest: rs.filter(x => x !== m), sug: 'supp'}; }
