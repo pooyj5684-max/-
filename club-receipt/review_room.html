@@ -1234,10 +1234,10 @@ S.minSide = S.minSide || '200';
 const TYPES = {
   E1: ['① 현금성 결제 · 현금영수증 미발급', '카드 결제가 원칙입니다. 현금·계좌이체·페이머니 결제는 본사 사업자번호로 현금영수증(지출증빙)을 발급받아 첨부해주세요. (거래명세서·송금확인증 불가)'],
   E2: ['② 영수증 정보 누락 · 잘림', '가맹점(상호·사업자번호·주소)·일시·금액·승인번호·카드정보가 모두 보이는 전체 매출전표를 첨부해주세요. (앱 매출전표 가능)'],
-  E3: ['③ 현금영수증 소득공제 발급', '본사 사업자(지출증빙)로 변경 신청 후 홈택스 승인내역을 첨부해주세요.'],
+  E3: ['③ 현금영수증 소득공제 발급', '현금영수증을 본사 사업자(지출증빙)로 용도 변경한 뒤, 홈택스 변경 완료 화면을 첨부해 재상신해주세요.'],
   E4: ['④ 회차 중복 인원 포함', '1회차 참여자를 제외한 인원으로 기입하고, 장소란에 \'(중복인원 n명)\'을 표기해주세요.'],
   R1: ['매출전표 아님 (이용·주문내역)', '이용내역·주문내역·결제내역은 증빙으로 인정되지 않습니다. 매출전표로 다시 첨부해주세요.'],
-  R2: ['활동 기간 외 결제', '해당 월 활동 기간 내 결제 건만 인정됩니다.'],
+  R2: ['활동 기간 외 결제', '해당 월 활동 기간 내 결제 건만 인정됩니다. 부득이하게 다음 달 초에 결제했다면 담당자와 협의한 내용을 활동 증빙에 적어주세요.'],
   R3: ['법인카드 사용', '법인카드 결제 건은 활동비 지원 대상이 아닙니다.'],
   R4: ['10인 이상 명부 누락', '10인 이상 활동 시 자필 활동 명부를 첨부해주세요.'],
   R5: ['보고 인원 · 명단 불일치', '실제 참여 인원과 명단이 일치하도록 기입해주세요.'],
@@ -1366,7 +1366,8 @@ function checkReceipt(text) {
   else if (!hasApproval) {
     // 글자는 못 읽었지만 승인번호로 보이는 8~9자리 숫자가 '번호' 옆에 있으면 확인 필요로 낮춘다
     const guess = flat.split('\n').map(l => l.match(/번\s*호.*?(?<![\d-])(\d{8,9})(?![\d-])/)).find(m => m && !/사업자|가맹|전화|주문|일련|카드|등록|단말|확인|발급/.test(m.input));
-    if (orderOnly) add('reject', 'R1', '주문·이용내역, 내역서 등 매출전표가 아닌 자료로 보입니다.');
+    if (orderOnly && appScreen && /가맹점\s*(정보|번호)|사업자\s*번호/.test(one) && /카드|선불|체크/.test(one)) add('check', 'R1', '카드사·간편결제 앱의 이용내역 화면이에요(승인번호 없음). 가맹점 정보·금액·일자가 보이니 사진으로 확인하세요.');
+    else if (orderOnly) add('reject', 'R1', '주문·이용내역, 내역서 등 매출전표가 아닌 자료로 보입니다.');
     else if (guess) add('check', 'E2', `'승인번호' 글자를 읽지 못했습니다. ${guess[1]}이(가) 승인번호인지 확인하세요(OCR 확인).`);
     else add('reject', 'E2', '승인번호가 보이지 않습니다.');
   } else if (appScreen) add('check', 'R1', '카드사·간편결제 앱의 이용내역 화면입니다. 원칙은 매출전표(가맹점 사업자정보 포함)입니다.');
@@ -1499,6 +1500,7 @@ function recheck(r) {
   const c = checkReceipt(r.ocr);
   if (r.ocrStage) {   // 이 파일 안 OCR이 읽은 글자: '안 보인다'는 OCR이 못 읽었을 수 있으니 반려 대신 사진 확인으로
     c.reasons.forEach(x => { if (x.type === 'E2' && x.level === 'reject' && /보이지 않습니다/.test(x.msg)) { x.level = 'check'; x.msg += ' (자동 글자 읽기가 못 읽었을 수 있어요. 사진으로 확인해 주세요)'; } });
+    c.reasons.forEach(x => { if (x.type === 'R3' && x.level === 'reject') { x.level = 'check'; x.msg = '법인카드로 읽힌 글자가 있어요. 자동 글자 읽기가 잘못 읽었을 수 있으니 사진에서 카드 종류를 확인해 주세요.'; } });
     c.status = statusOf(c.reasons);
   }
   r.auto = {status: c.status, reasons: c.reasons, info: c.info};
@@ -1648,12 +1650,16 @@ $('#ocrDir').onclick = async () => {
 };
 
 /* ---------- 판정 조정(특이사항·용도변경) ---------- */
+const NEXT_EARLY = 10;   // '다음 달 초' = 다음 달 10일까지
+const AGREE_RE = /(담당자|조직문화팀|인사총무|본사)[^\n]{0,20}(협의|상의|이야기|얘기|양해|승인|확인|허락|통화)|(사전\s*)?협의\s*(완료|했|함|후|하여)|양해\s*(구|받)|익월\s*결제|다음\s*달\s*결제/;
 function computeViews() {
   for (const g of groups()) {
     const docs = docsOf(g);
     const notes = [...docs.map(d => d.text), ...D.notes.filter(n => sameGroup(n.group, g)).map(n => n.text)].join('\n');
     const changedDocs = new Set(recsOf(g).filter(r => r.changed).map(r => r.doc));
     docs.forEach(d => { if (CHANGE_RE.test(d.text)) changedDocs.add(d.name); });
+    // 같은 동호회에 '진짜 매출전표'(매출전표 아님 사유가 없는 영수증)가 있는지
+    const hasSlip = recsOf(g).some(r => r.auto && !r.auto.reasons.some(x => x.type === 'R1' || x.type === 'P'));
     for (const r of recsOf(g)) {
       if (!r.auto) { r.view = null; continue; }
       const used = [];
@@ -1662,12 +1668,23 @@ function computeViews() {
           used.push('용도변경');
           return {...x, level: 'check', msg: '통과 대상(더블체크): 소득공제 현금영수증이지만 홈택스 용도변경(지출증빙) 내역이 함께 있습니다. 금액·일자가 같은지 확인하세요.'};
         }
+        if (x.type === 'R2' && x.level === 'reject') {   // 다음 달 결제: 담당자 협의 기재 있으면 통과, 없으면 수기검토
+          const d = (x.msg.match(/결제일 (\d{4})-(\d{2})-(\d{2})/) || []), next = addMonth(S.month, 1);
+          if (d[1] && `${d[1]}-${d[2]}` === next && +d[3] <= NEXT_EARLY) {   // 다음 달 초(10일까지)만
+            const m = notes.match(AGREE_RE);
+            if (m) { used.push(`다음 달 결제 협의: '${m[0]}'`); return null; }
+            return {...x, level: 'check', msg: x.msg.replace(/밖입니다\.?/, '다음 달 초 결제예요.') + ' 활동 증빙에 담당자와 협의했다는 내용이 없어요 — 담당자 수기검토가 필요해요.'};
+          }
+        }
+        if (x.type === 'R1' && x.level === 'reject' && /주문·이용내역|거래확인증/.test(x.msg) && hasSlip) {
+          return {...x, level: 'check', msg: '보조자료(주문·이용내역 등)예요. 같은 동호회에 매출전표가 따로 있어요 — 금액·일자가 맞는지만 확인하세요.'};
+        }
         if (x.type === 'C1' && /특이사항이 안 보입니다/.test(x.msg)) {
           const m = notes.match(LEAVE_RE);
           if (m) { used.push(m[0]); return {...x, msg: x.msg.replace(/ — .*$/, '') + ` — 특이사항에 '${m[0]}' 기재 확인됨. 내용이 맞는지 확인하세요.`}; }
         }
         return x;
-      });
+      }).filter(Boolean);
       const ex = r.auto.reasons.some(x => x.type === 'E1' && x.level === 'reject' && /현금성 결제/.test(x.msg)) && notes.match(EXCLUDE_RE);
       if (ex) {
         used.push(ex[0]);
@@ -2346,6 +2363,7 @@ function renderGroup() {
 function bindGoto(el) { el.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => showTab(b.dataset.goto)); }
 function decide(r, d) {
   r.decision = r.decision === d ? null : d;       // 같은 버튼을 다시 누르면 취소
+  if (r.decision === 'reject' || r.decision === 'supp') UI.side = 'msg';   // 반려·보완을 고르면 안내문 바로 보여주기
   r.decidedAt = Date.now();
   if (r.decision) {
     const L = docOrder(UI.group), i = L.indexOf(r);
@@ -2364,21 +2382,24 @@ document.addEventListener('keydown', e => {
 });
 function noticeText(g) {
   const [, mm] = S.month.split('-').map(Number);
-  const items = recsOf(g).filter(r => r.decision === 'reject' || r.decision === 'supp');
+  // 담당자가 고른 반려·보완 + 아직 안 고른 자동 반려
+  const decided = r => r.decision || (!decOf(r) && autoOf(r) === 'reject' ? 'reject' : null);
+  const items = recsOf(g).filter(r => ['reject', 'supp'].includes(decided(r)));
   const emptySupp = !recsOf(g).length && D.gdec[g] === 'supp';
   if (!items.length && !emptySupp) return '';
   const types = new Set();
   const lines = items.map((r, n) => {
     const rs = (r.view?.reasons || []).filter(x => x.level === 'reject' || (x.level === 'check' && !['P', 'N', 'C3'].includes(x.type)));
-    rs.forEach(x => types.add(x.type));
+    (rs.some(x => x.level === 'reject') ? rs.filter(x => x.level === 'reject') : rs).forEach(x => types.add(x.type));   // 안내는 실제 사유에 맞는 것만
     const why = r.memo || rs.filter(x => x.level === 'reject').map(x => x.msg).join(' / ') || rs.map(x => x.msg).join(' / ') || '증빙 확인이 필요합니다.';
-    return `${n + 1}. [${DEC[r.decision]}] ${r.name} - ${why}`;
+    return `${n + 1}. [${DEC[decided(r)]}] ${r.name} - ${why}`;
   });
   if (emptySupp) { lines.push(`${lines.length + 1}. [보완요청] 첨부파일에서 영수증(매출전표)을 찾지 못했습니다.`); types.add('E2'); }
   const guide = [...types].filter(t => TYPES[t] && TYPES[t][1]);
-  return `[${g}] ${mm}월 동호회 활동 보고 보완 요청
+  const rej = items.some(r => decided(r) === 'reject');
+  return `[${g}] ${mm}월 동호회 활동 보고 ${rej ? '반려 안내 및 재상신 요청' : '보완 요청'}
 
-안녕하세요, 조직문화팀입니다. ${mm}월 활동 보고 증빙을 검토한 결과, 아래 항목의 보완을 요청드립니다.
+안녕하세요, 조직문화팀입니다. ${mm}월 활동 보고 증빙을 검토한 결과, ${rej ? '아래 사유로 반려되어 보완 후 재상신을 요청드립니다' : '아래 항목의 보완을 요청드립니다'}.
 
 ■ 확인된 내용
 ${lines.join('\n')}
@@ -2416,7 +2437,7 @@ function renderSide() {
       <p class="hint" style="margin-top:8px">회원 수·지원금 한도는 1. 파일 넣기의 명단에서 가져와요.</p>`;
   } else {
     body = `<label class="l" style="margin-top:0">보완 기한 (모든 동호회 공통)</label><input type="text" id="dueIn" class="full" value="${esc(D.due || '')}" placeholder="예: 12.03(목) 18:00">
-      ${msg ? `<div class="msg" id="msgBox" style="margin-top:8px">${esc(msg)}</div><button class="btn sm" id="msgCopy">복사</button>` : `<p class="hint" style="margin-top:8px">'반려'나 '보완요청'으로 고른 영수증이 있으면 안내문 초안이 여기 만들어져요.</p>`}`;
+      ${msg ? `<div class="msg" id="msgBox" style="margin-top:8px">${esc(msg)}</div><button class="btn sm" id="msgCopy">복사</button>` : `<p class="hint" style="margin-top:8px">반려(자동 반려 포함)·보완요청 영수증이 있으면 사유와 보완 방법이 담긴 안내문이 여기 자동으로 만들어져요.</p>`}`;
   }
   el.innerHTML = `<div class="card"><div class="stabs">${[['note', '특이사항'], ['money', '지원금'], ['msg', '안내문' + (msg ? ' •' : '')]].map(([k, l]) => `<button data-st="${k}" class="${T === k ? 'on' : ''}">${l}</button>`).join('')}</div>${body}</div>
     <p class="hint">이 동호회 검토 시간 <b id="timeNow">${mmss(D.timing[g])}</b></p>`;
