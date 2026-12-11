@@ -35,6 +35,7 @@
   header{background:var(--brand);color:#fff;padding:14px 28px 0;position:sticky;top:0;z-index:5;border-bottom:4px solid var(--lime)}
   .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .top h1{margin:0;font-size:19px}
+  .top h1 .ver{display:inline-block;margin-left:10px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:11.5px;font-weight:700;vertical-align:middle;font-family:var(--font-body)}
   .top h1 small{font-weight:400;font-size:12.5px;color:rgba(255,255,255,.75);margin-left:8px;font-family:var(--font-body)}
   .top .r{margin-left:auto;display:flex;align-items:center;gap:8px}
   .hbtn{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:5px 13px;font:inherit;font-size:12.5px;cursor:pointer}
@@ -273,7 +274,7 @@
 <body>
 <header>
   <div class="top">
-    <h1>동호회 증빙 검토실<small id="hSub"></small></h1>
+    <h1>동호회 증빙 검토실<small id="hSub"></small><span class="ver" title="이 파일을 만든 날짜예요. 새 파일을 받으면 바뀌어요">12.11 수정판 · 13:09</span></h1>
     <div class="r">
       <input type="month" id="month" aria-label="활동 월">
       <button class="hbtn" id="setBtn" type="button">⚙ 설정</button>
@@ -827,7 +828,21 @@ function scanImages(u8) {
 /* ===== 형식별 추출 ===== */
 async function fromZip(u8) {
   const z = readZip(u8), out = [];
-  for (const en of z.entries) {
+  // PPT·워드 템플릿 그림(로고·배경 띠)은 슬라이드 마스터·레이아웃·머리글에만 걸려 있다 →
+  // 실제 슬라이드(본문)에 붙인 그림만 꺼내고, 슬라이드 순서대로 정렬한다
+  const dec = new TextDecoder();
+  const relOf = async rx => {
+    const ents = z.entries.filter(e => rx.test(e.name));
+    ents.sort((a, b) => (+(a.name.match(/(\d+)\.xml\.rels$/) || [0, 0])[1]) - (+(b.name.match(/(\d+)\.xml\.rels$/) || [0, 0])[1]));
+    const order = [];
+    for (const e of ents) { const t = dec.decode(await z.read(e)); for (const m of t.matchAll(/Target="(?:\.\.\/)?(media\/[^"]+)"/g)) if (!order.includes(m[1])) order.push(m[1]); }
+    return ents.length ? order : null;
+  };
+  const isPpt = z.entries.some(e => /^ppt\/presentation\.xml$/.test(e.name)), isDoc = z.entries.some(e => /^word\/document\.xml$/.test(e.name));
+  const keep = isPpt ? await relOf(/^ppt\/slides\/_rels\/slide\d+\.xml\.rels$/) : isDoc ? await relOf(/^word\/_rels\/document\.xml\.rels$/) : null;
+  const root = isPpt ? 'ppt/' : 'word/';
+  const entries = keep ? keep.map(k => z.entries.find(e => e.name === root + k)).filter(Boolean) : z.entries;
+  for (const en of entries) {
     if (/\/$/.test(en.name)) continue;
     if (/(^|\/)(thumbnail|Preview\/)|docProps\/thumbnail/i.test(en.name)) continue;   // 문서 미리보기 썸네일 제외
     const media = /(^|\/)(media|BinData|Pictures|images?)\//i.test(en.name);
