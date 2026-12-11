@@ -1336,25 +1336,30 @@ function checkReceipt(text) {
   info['카드번호'] = card ? card[0] : cardShort ? cardShort[0].replace(/\s+/g, ' ') : '';
 
   // 일시
-  let date = null, dIdx = -1, issueOnly = false;
+  let date = null, dIdx = -1, issueOnly = false, glued = false;
   let m;
   {
     // 날짜 후보를 모두 모아 ① 말이 되는 날짜만 남기고(OCR 오독 2090년 등 제외) ② 발급일·출력일보다
     // '거래·결제·승인·이용' 일시 라벨 옆 날짜를 ③ 그다음 활동 월 안의 날짜를 우선한다
     const [ay, am] = S.month.split('-').map(Number);
     const cands = [];
-    for (const x of one.matchAll(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/g)) cands.push({y: +x[1], mo: +x[2], d: +x[3], i: x.index, e: x.index + x[0].length});
+    for (const x of one.matchAll(/(20\d{2})\s*[.,\-\/년]\s*(\d{1,2})\s*[.,\-\/월]\s*(\d{1,2})/g)) cands.push({y: +x[1], mo: +x[2], d: +x[3], i: x.index, e: x.index + x[0].length});
     for (const x of one.matchAll(/(?<![\d.\-])(\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})(?![\d\-])/g)) cands.push({y: 2000 + +x[1], mo: +x[2], d: +x[3], i: x.index, e: x.index + x[0].length});
+    // 앱 캡처에서 날짜와 시간이 붙어 읽힌 경우: 2026,102017-5201 · 2026,10251529:11 · 26.10.1907:51:15
+    for (const x of one.matchAll(/(20\d{2})\s*[.,]\s*(\d{2})\s*[.,]?\s*(\d{2})(?=\s*[0-2]\d\s*[:;\-]?\s*[0-5]\d)/g)) cands.push({y: +x[1], mo: +x[2], d: +x[3], i: x.index, e: x.index + x[0].length, glued: true});
+    for (const x of one.matchAll(/(?<![\d.\-])(\d{2})\s*[.,]\s*(\d{1,2})\s*[.,]\s*(\d{2})(?=[0-2]\d\s*[:;]\s*[0-5]\d)/g)) cands.push({y: 2000 + +x[1], mo: +x[2], d: +x[3], i: x.index, e: x.index + x[0].length, glued: true});
     const ok = cands.filter(c => Math.abs(c.y - ay) <= 1 && c.mo >= 1 && c.mo <= 12 && c.d >= 1 && c.d <= 31);
     const score = c => (/(거래|결제|승인|이용|매출|구매)\s*(일시|일자|일|시간|시각)?\s*[:：\]]?\s*$/.test(one.slice(Math.max(0, c.i - 14), c.i)) ? 2 : 0)
       - (/(발급|출력|발행|인쇄|조회)\s*(일시|일자|일)?\s*[:：]?\s*$/.test(one.slice(Math.max(0, c.i - 12), c.i)) ? 3 : 0)
       + (c.y === ay && c.mo === am ? 1 : 0);
     const best = ok.sort((a, b) => score(b) - score(a) || a.i - b.i)[0];
-    if (best) { date = new Date(best.y, best.mo - 1, best.d); dIdx = best.e; issueOnly = score(best) < 0; }
+    if (best) { date = new Date(best.y, best.mo - 1, best.d); dIdx = best.e; issueOnly = score(best) < 0; glued = !!best.glued; }
   }
   let tm = null;
   const timeRe = /(오전|오후|AM|PM)?\s*(\d{1,2}):(\d{2})(?::\d{2})?/i;
-  const tMatch = (dIdx >= 0 ? timeRe.exec(one.slice(dIdx)) : null) || timeRe.exec(one);
+  // 날짜 바로 뒤 시간: 붙어 읽힌 '1752'·'17-52', 요일 뒤 '(수) 2019'
+  const tNear = dIdx >= 0 ? (glued ? /^\s*()([0-2]\d)\s*[:;\-]?\s*([0-5]\d)/ : /^\s*\(\s*[월화수목금토일]\s*\)\s*()([0-2]\d)\s*[:;]?\s*([0-5]\d)(?!\d)/).exec(one.slice(dIdx)) : null;
+  const tMatch = tNear || (dIdx >= 0 ? timeRe.exec(one.slice(dIdx)) : null) || timeRe.exec(one);
   if (tMatch) {
     let h = +tMatch[2];
     const ap = (tMatch[1] || '').toUpperCase();
@@ -1710,10 +1715,49 @@ function computeViews() {
     const hasBook = recsOf(g).some(r => r.auto && r.auto.reasons.some(x => x.type === 'C3'));
     const th = themeOf(g), cats = recsOf(g).filter(r => r.auto).map(r => ({c: catOf(r), b: r.auto.reasons.some(x => x.type === 'C3')}));
     const hasTheme = th === 'read' ? cats.some(x => x.b || x.c === '도서·학습') : th === 'class' ? cats.some(x => x.c === '문화·공연·체험') : th === 'sport' ? cats.some(x => x.c === '운동·체육') : true;
+    // ④ 앱 상세화면을 위·아래 두 장으로 나눠 캡처한 경우: 같은 파일의 이웃한 두 장이 서로 빠진 항목을 채우면 한 장으로 본다
+    const fieldOf = x => x.type !== 'E2' || !/보이지 않습니다/.test(x.msg) ? null : /결제 일자/.test(x.msg) ? 'date' : /결제 시간/.test(x.msg) ? 'time' : /승인번호/.test(x.msg) ? 'appr' : /카드정보/.test(x.msg) ? 'card' : /사업자번호/.test(x.msg) ? 'biz' : /주소/.test(x.msg) ? 'addr' : null;
+    const hasF = (r, k) => { const i = r.auto.info || {}; return k === 'date' ? !!i['결제일시'] : k === 'time' ? /\d:\d/.test(i['결제일시'] || '') : k === 'appr' ? !r.auto.reasons.some(x => fieldOf(x) === 'appr' || (x.type === 'E2' && /승인번호/.test(x.msg))) : k === 'card' ? !!i['카드번호'] : k === 'biz' ? !!i['사업자번호'] : k === 'addr' ? /주\s*소|[가-힣]+(시|도|군|구)\s+[가-힣0-9]+(로|길|동)/.test(r.ocr || '') : false; };
+    const pairOf = new Map();
+    {
+      const idx = r => +(String(r.id).split('#')[1] || 0);
+      const rs = recsOf(g).filter(r => r.auto).sort((a, b) => a.doc < b.doc ? -1 : a.doc > b.doc ? 1 : idx(a) - idx(b));
+      const miss = r => [...new Set(r.auto.reasons.map(fieldOf).filter(Boolean))];
+      const amt = r => +String((r.auto.info || {})['금액'] || '').replace(/[^\d]/g, '') || 0;
+      const app = r => /이\s*용\s*내\s*역|가\s*맹\s*점\s*정\s*보|가\s*맹\s*점\s*번\s*호|결\s*제\s*정\s*보|거\s*래\s*(일\s*자|구\s*분)|이\s*용\s*카\s*드/.test(r.ocr || '');
+      const fits = (a, b) => { const ma = miss(a), mb = miss(b);
+        if (!ma.length && !mb.length) return false;
+        if (!ma.every(k => hasF(b, k)) || !mb.every(k => hasF(a, k))) return false;
+        if (!app(a) || !app(b)) return false;
+        if (amt(a) && amt(b) && amt(a) !== amt(b)) return false;
+        const da = ((a.auto.info || {})['결제일시'] || '').slice(0, 10), db = ((b.auto.info || {})['결제일시'] || '').slice(0, 10);
+        if (da && db && da !== db) return false;
+        // 같은 결제여야 한다: 화면에 보이는 금액이 서로 다르면 안 되고, 가게 이름 같은 낱말이 하나는 겹쳐야 한다
+        const won = r => new Set([...(r.ocr || '').matchAll(/(\d{1,3}(?:,\d{3})+)\s*원/g)].map(m => m[1]));
+        const wa = won(a), wb = won(b);
+        if (wa.size && wb.size && ![...wa].some(v => wb.has(v))) return false;
+        const STOP = /^(상세|이용|내역|이용내역|거래|구분|거래구분|승인|번호|승인번호|상태|거래상태|결제|확정|결제확정|카드|이용카드|본인|가맹점|정보|주소|복사|가맹점번호|대표자|이름|대표자이름|사업자|등록번호|사업자등록번호|업종|일시불|공급가액|부가세|봉사료|거래일|거래일자|금액|결제금액|거래금액|자원순환보증금|보증금|한식|일반한식|위치보기|저장|합계|포인트|정상|신용|승인상태|주소복사|가맹점명|대표자명|결제정보|이용구분|이용금액|이용일시|카드번호|카드명|지도보기|가맹점상세|메모|남겨|보세요|최대)$/;
+        const toks = r => new Set(((r.ocr || '').match(/[가-힣]{2,}/g) || []).filter(t => !STOP.test(t)));
+        const ta = toks(a), tb = toks(b);
+        if (![...ta].some(t => tb.has(t))) return false;
+        // 한쪽이 멀쩡하면, 빠진 쪽은 금액도 없고 날짜·승인번호가 함께 빠진 '아래쪽 조각'이어야 한다
+        const part = r => !amt(r) && miss(r).includes('date');
+        return (ma.length && mb.length) || (ma.length ? part(a) : part(b));
+      };
+      // 바로 옆 사진부터, 그다음 같은 파일 안의 다른 사진과 짝을 찾는다(아래 조각을 먼저 붙인 경우)
+      for (let gap = 1; gap < rs.length; gap++) for (let i = 0; i + gap < rs.length; i++) {
+        const a = rs[i], b = rs[i + gap];
+        if (a.doc !== b.doc || pairOf.has(a) || pairOf.has(b)) continue;
+        if (fits(a, b)) { pairOf.set(a, b); pairOf.set(b, a); }
+      }
+    }
     for (const r of recsOf(g)) {
       if (!r.auto) { r.view = null; continue; }
       const used = []; let notRec = false;
+      const mate = pairOf.get(r);
+      r.mate = mate ? mate.id : null;
       let reasons = clone(r.auto.reasons).map(x => {
+        if (mate && fieldOf(x) && hasF(mate, fieldOf(x))) { used.push('앱 화면을 두 장으로 나눠 캡처 — 이웃 사진과 합쳐 확인'); return null; }
         if (x.type === 'E3' && x.level === 'reject' && (changedDocs.has(r.doc) || CHANGE_RE.test(notes))) {
           used.push('용도변경');
           return {...x, level: 'check', msg: '통과 대상(더블체크): 소득공제 현금영수증이지만 홈택스 용도변경(지출증빙) 내역이 함께 있습니다. 금액·일자가 같은지 확인하세요.'};
@@ -1742,6 +1786,14 @@ function computeViews() {
         }
         return x;
       }).filter(Boolean);
+      if (mate && !reasons.some(x => x.type === 'C1')) {   // 날짜와 시간이 서로 다른 조각에 있으면 업무시간 판정을 합쳐서 다시
+        const di = (r.auto.info || {})['결제일시'] || '', dm = (mate.auto.info || {})['결제일시'] || '';
+        const d = (di || dm).slice(0, 10), t = (/\d:\d/.test(di) ? di : dm).match(/(\d{2}):(\d{2})$/);
+        if (d && t && !/\d:\d/.test(di) ) {
+          const dt = new Date(d), wd = dt.getDay() >= 1 && dt.getDay() <= 5, tmm = +t[1] * 60 + +t[2], ws = toMin(S.workStart), we = toMin(S.workEnd);
+          if (wd && !kw(S.holidays).includes(d) && ws != null && we != null && tmm >= ws && tmm < we) reasons.push({level: 'check', type: 'C1', msg: `평일 업무시간(${S.workStart}~${S.workEnd}) 내 결제(두 장 합쳐 확인) — 반차·연차 등 특이사항을 확인하세요.`});
+        }
+      }
       const ex = r.auto.reasons.some(x => x.type === 'E1' && x.level === 'reject' && /현금성 결제/.test(x.msg)) && notes.match(EXCLUDE_RE);
       if (ex) {
         used.push(ex[0]);
