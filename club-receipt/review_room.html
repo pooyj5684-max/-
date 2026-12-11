@@ -537,6 +537,7 @@
     <label class="l">도서 구매 키워드</label><input type="text" class="full" id="sBook">
     <label class="l">결제대행사</label><input type="text" class="full" id="sPg">
     <label class="l">쇼핑몰</label><input type="text" class="full" id="sShop">
+    <label class="l">사전 구매·예약 키워드 <span class="hint">(평일 업무시간 결제여도 통과: 구장 예약, 음료 미리 사기 등)</span></label><input type="text" class="full" id="sPrebuy">
     <button class="btn" id="sSave">저장</button><button class="btn ghost" id="sReset">기본값으로</button><span id="sSaved" class="hint"></span>
   </div>
   <div class="card">
@@ -1231,6 +1232,8 @@ const DEFAULTS = {
   book: '도서,교보문고,예스24,yes24,알라딘,영풍문고,반디앤루니스',
   pg: '네이버파이낸셜,다날,카카오페이,KG이니시스,이니시스,토스페이먼츠,NHN KCP,KCP,나이스페이,NICE페이먼츠,페이코,NHN페이코,KG모빌리언스,헥토파이낸셜,스마트로',
   shop: 'KREAM,크림(KREAM),(크림),크림 주식회사,크림(주),(주)크림,무신사,MUSINSA,29CM,지그재그,에이블리,W컨셉,SSF샵,브랜디,솔드아웃,오늘의집',
+  // 평일 업무시간 결제라도 괜찮은 '미리 사 두는' 결제: 구장·코트 예약, 음료·간식 사전 구매
+  prebuy: '예약,대관,코트,구장,풋살장,축구장,야구장,테니스장,배드민턴장,체육관,시설이용,시설 이용,경기장,수영장,이마트,홈플러스,롯데마트,코스트코,트레이더스,하나로마트,노브랜드,편의점,GS25,세븐일레븐,이마트24,다이소,생수,샘물,삼다수,음료,이온음료,간식,나이스정보통신,한국정보통신,이니시스,토스페이먼츠,네이버파이낸셜,에스빌드',
   perHead: '20000'
 };
 let S = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(SKEY) || '{}'));
@@ -1426,14 +1429,16 @@ function checkReceipt(text) {
     const [yy, mm] = S.month.split('-').map(Number);
     if (issueOnly) add('check', 'E2', `발급·출력일(${ymd(date)})만 보이고 결제일이 안 보입니다. 결제일을 확인하세요.`);
     else if (date.getFullYear() !== yy || date.getMonth() + 1 !== mm) add('reject', 'R2', `결제일 ${ymd(date)}이(가) 활동 월(${S.month}) 밖입니다.`);
-    if (tm == null) add('check', 'E2', '결제 시간이 보이지 않습니다.');
+    const prebuy = findKw(kw(S.prebuy || ''));
+    if (prebuy.length) info['업무시간 판정'] = `사전 구매·예약(${prebuy.slice(0, 2).join('·')})이라 업무시간 결제 확인 제외`;
+    if (tm == null) { if (!prebuy.length) add('check', 'E2', '결제 시간이 보이지 않습니다.'); }
     else {
       const ws = toMin(S.workStart), we = toMin(S.workEnd);
       const weekday = date.getDay() >= 1 && date.getDay() <= 5;
       const holiday = kw(S.holidays).includes(ymd(date));
       // 온라인 도서 주문은 활동 시간이 아니라 주문 시간이라 업무시간 판정에서 뺀다
       const online = findKw(kw(S.book)).length > 0 || /온\s*라\s*인|인\s*터\s*넷|주\s*문\s*번\s*호|배\s*송/.test(one);
-      if (weekday && !holiday && !online && ws != null && we != null && tm >= ws && tm < we) {
+      if (weekday && !holiday && !online && !prebuy.length && ws != null && we != null && tm >= ws && tm < we) {
         const note = one.match(/반\s*반\s*차|반\s*차|연\s*차|휴\s*가|조\s*퇴|시\s*차|휴\s*무|대\s*휴/);
         add('check', 'C1', note
           ? `평일 업무시간(${S.workStart}~${S.workEnd}) 내 결제 — 특이사항 '${note[0]}' 기재 확인됨. 내용이 맞는지 확인하세요.`
@@ -1791,7 +1796,8 @@ function computeViews() {
         const d = (di || dm).slice(0, 10), t = (/\d:\d/.test(di) ? di : dm).match(/(\d{2}):(\d{2})$/);
         if (d && t && !/\d:\d/.test(di) ) {
           const dt = new Date(d), wd = dt.getDay() >= 1 && dt.getDay() <= 5, tmm = +t[1] * 60 + +t[2], ws = toMin(S.workStart), we = toMin(S.workEnd);
-          if (wd && !kw(S.holidays).includes(d) && ws != null && we != null && tmm >= ws && tmm < we) reasons.push({level: 'check', type: 'C1', msg: `평일 업무시간(${S.workStart}~${S.workEnd}) 내 결제(두 장 합쳐 확인) — 반차·연차 등 특이사항을 확인하세요.`});
+          const pre = kw(S.prebuy || '').some(k => (r.ocr + mate.ocr).replace(/\s+/g, '').includes(k.replace(/\s+/g, '')));
+          if (wd && !pre && !kw(S.holidays).includes(d) && ws != null && we != null && tmm >= ws && tmm < we) reasons.push({level: 'check', type: 'C1', msg: `평일 업무시간(${S.workStart}~${S.workEnd}) 내 결제(두 장 합쳐 확인) — 반차·연차 등 특이사항을 확인하세요.`});
         }
       }
       const ex = r.auto.reasons.some(x => x.type === 'E1' && x.level === 'reject' && /현금성 결제/.test(x.msg)) && notes.match(EXCLUDE_RE);
@@ -3542,7 +3548,7 @@ $('#month').onchange = e => {
   Object.values(D.recs).forEach(recheck);         // 활동 월이 바뀌면 결제일 판정도 바뀐다
   renderAllViews();
 };
-const SMAP = {sWorkStart: 'workStart', sWorkEnd: 'workEnd', sHq: 'hq', sHolidays: 'holidays', sPay: 'pay', sAlcohol: 'alcohol', sBook: 'book', sPg: 'pg', sShop: 'shop', sPerHead: 'perHead', sMinSide: 'minSide'};
+const SMAP = {sWorkStart: 'workStart', sWorkEnd: 'workEnd', sHq: 'hq', sHolidays: 'holidays', sPay: 'pay', sAlcohol: 'alcohol', sBook: 'book', sPg: 'pg', sShop: 'shop', sPrebuy: 'prebuy', sPerHead: 'perHead', sMinSide: 'minSide'};
 function loadSettingsUI() { for (const [id, k] of Object.entries(SMAP)) document.getElementById(id).value = S[k] ?? ''; }
 $('#sSave').onclick = () => {
   for (const [id, k] of Object.entries(SMAP)) S[k] = document.getElementById(id).value.trim() || DEFAULTS[k] || (k === 'minSide' ? '200' : '');
