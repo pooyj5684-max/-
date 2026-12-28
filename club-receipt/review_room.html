@@ -35,6 +35,8 @@
   header{background:var(--brand);color:#fff;padding:14px 28px 0;position:sticky;top:0;z-index:5;border-bottom:4px solid var(--lime)}
   .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .top h1{margin:0;font-size:19px}
+  .who{font-size:13px;color:var(--muted);background:var(--limebg,#f1f8de);border-radius:999px;padding:3px 10px;margin-left:8px;white-space:nowrap}.who b{color:var(--ink)}
+  .whos{font-style:normal;font-size:11.5px;color:var(--muted);margin-left:6px}
   .top h1 .ver{display:inline-block;margin-left:10px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:11.5px;font-weight:700;vertical-align:middle;font-family:var(--font-body)}
   .top h1 small{font-weight:400;font-size:12.5px;color:rgba(255,255,255,.75);margin-left:8px;font-family:var(--font-body)}
   .top .r{margin-left:auto;display:flex;align-items:center;gap:8px}
@@ -274,7 +276,7 @@
 <body>
 <header>
   <div class="top">
-    <h1>동호회 증빙 검토실<small id="hSub"></small><span class="ver" title="이 파일을 만든 날짜예요. 새 파일을 받으면 바뀌어요">12.11 수정판 · 14:50</span></h1>
+    <h1>동호회 증빙 검토실<small id="hSub"></small><span class="ver" title="이 파일을 만든 날짜예요. 새 파일을 받으면 바뀌어요">12.28 수정판 · 21:32</span></h1>
     <div class="r">
       <input type="month" id="month" aria-label="활동 월">
       <button class="hbtn" id="setBtn" type="button">⚙ 설정</button>
@@ -296,13 +298,13 @@
   <div class="g2">
     <div class="card">
       <h2>① 이번 달 동호회 명단</h2>
-      <p class="hint">한 줄에 하나씩 · 이 순서가 파일 번호가 돼요 · 엑셀에서 <b>동호회명 / 회원 수 / 지원금 한도</b> 세 칸을 그대로 복사해도 돼요</p>
+      <p class="hint">한 줄에 하나씩 · 이 순서가 파일 번호가 돼요 · e-HR 엑셀을 <b>머리글 줄까지</b> 통째로 복사해 붙여도 돼요 (사번·성명·조직·직위·동호회명·활동회원수·한도금액 등 칸 이름으로 읽어요) · 그러면 보완할 곳에 <b>성명·직위·조직</b>이 보여요</p>
       <textarea id="rnRoster" style="min-height:200px" placeholder="온고을로 북투게더&#9;12&#9;240000&#10;실적왕! 대탁구&#9;8&#9;160000&#10;핑퐁프렌즈&#10;…"></textarea>
       <div class="ok-line" id="rnRosterInfo"></div>
     </div>
     <div class="card">
-      <h2>② 첨부증빙 폴더</h2>
-      <p class="hint">e-HR에서 받은 폴더를 통째로 놓으세요 (한글·PDF·PPT·이미지 모두 돼요)</p>
+      <h2>② e-HR에서 받은 폴더</h2>
+      <p class="hint">받은 폴더(또는 ZIP)를 통째로 놓으세요. <b>첨부증빙·활동결과보고서·명부가 섞여 있어도</b> 자동으로 나눠요. 동호회별 폴더여도, 한 폴더에 다 섞여 있어도 돼요.</p>
       <label class="drop" id="rnDrop"><span class="ic">📂</span><b>여기에 폴더를 끌어다 놓기</b>또는 눌러서 폴더 고르기
         <input type="file" id="rnFolder" webkitdirectory directory multiple hidden></label>
       <div class="row"><label class="hint" style="margin:0;cursor:pointer">파일만 고르기 <input type="file" id="rnFiles" multiple></label></div>
@@ -359,7 +361,7 @@
           </div>
           <button class="btn sm ghost" id="ocrPsDl">windows_ocr.ps1 받기</button><button class="btn sm" id="ocrCmdCopy">명령 복사</button>
           <div class="cmdbox" id="ocrCmdBox" style="margin-top:6px"></div></li>
-        <li>끝난 폴더를 위 <b>② 첨부증빙 폴더</b> 칸에 다시 놓으면 글자가 영수증에 연결되고 자동으로 다시 검사돼요.</li>
+        <li>끝난 폴더를 위 <b>② e-HR에서 받은 폴더</b> 칸에 다시 놓으면 글자가 영수증에 연결되고 자동으로 다시 검사돼요.</li>
       </ol>
       <p class="hint" style="margin-top:8px">영수증 한 장씩은 Windows 캡처 도구의 '텍스트 작업'으로 글자를 복사해 검토 화면의 '읽은 글자'에 붙여 넣어도 돼요.</p>
     </div></details>
@@ -1863,7 +1865,7 @@ function support(g) {
     if (seen.has(key)) continue;
     seen.add(key); ok += a;
   }
-  const meta = metaOf(g), heads = +D.heads[g] || 0, limit = meta.limit || 0;
+  const meta = metaOf(g), heads = +D.heads[g] || +meta.heads || 0, limit = meta.limit || 0;
   const caps = [heads ? heads * per : 0, limit].filter(Boolean), cap = caps.length ? Math.min(...caps) : 0;
   return {ok, unread, heads, cap, per, limit, members: meta.members || 0, pay: cap ? Math.min(ok, cap) : null};
 }
@@ -1971,10 +1973,13 @@ function rnRender() {
     lsSet(RN_PICK(S.month), pick); rnRender();
   });
 }
-function rnSetFiles(list) {
+async function rnSetFiles(list) {
   if (!list.length) return;
+  SORT.on = false; SORT.items = [];
   // 글자 읽기(OCR)가 끝난 폴더(.txt 포함)는 바로 이어서 연결
   if (list.some(x => /\.txt$/i.test(x.file.name))) { ingest(list).then(() => { showTab('review'); }); return; }
+  // 보고서가 섞였거나 동호회별 폴더·ZIP이면 자동으로 나눠서 넣기
+  if (await sortMaybe(list)) return;
   // 넣은 폴더 바로 안의 파일만 (하위 폴더 제외), 숨김·임시·기록 파일 제외
   const depth = p => p.split('/').length;
   const min = Math.min(...list.map(x => depth(x.path)));
@@ -2281,7 +2286,23 @@ function rosterRows() {
   if (ROSTER_CACHE.v === v) return ROSTER_CACHE.rows;
   const num = x => { const n = +String(x || '').replace(/[^\d]/g, ''); return n || null; };
   const rows = [];
+  let col = null;   // e-HR 엑셀 머리글(사번·성명·조직·직위·동호회명·…)을 함께 붙여 넣으면 칸 이름으로 읽는다
+  const H = {id: /^사번$/, name: /^(성명|이름|대표자?|신청자)$/, org: /^(조직|소속|부서|팀)$/, pos: /^(직위|직급|직책)$/, club: /^동호회\s*명?$|^동호회\s*이름$/, ym: /활동\s*연월|^연월$/, cnt: /활동\s*횟수/, avail: /가용\s*회원|^회원\s*수$/, heads: /활동\s*회원|활동\s*인원/, limit: /한도|지원금/, spent: /실\s*사용|사용\s*금액/};
   for (let line of v.split(/\r?\n/)) {
+    if (/\t/.test(line) && /동호회\s*명/.test(line)) {
+      const hs = line.split('\t').map(s => s.trim()); col = {};
+      for (const [k, re] of Object.entries(H)) { const i = hs.findIndex(h => re.test(h)); if (i >= 0) col[k] = i; }
+      if (col.club == null) col = null; continue;
+    }
+    if (col && /\t/.test(line)) {
+      const c = line.split('\t').map(s => s.trim()), g = k => col[k] != null ? (c[col[k]] || '') : '';
+      const club = g('club'); if (!club) continue;
+      const who = g('name') ? {id: g('id'), name: g('name'), org: g('org'), pos: g('pos')} : null;
+      const old = rows.find(r => rnKey(r.club) === rnKey(club));
+      if (old) { if (who && !(old.people || []).some(p => p.name === who.name)) (old.people = old.people || []).push(who); continue; }
+      rows.push({club, members: num(g('avail')), limit: num(g('limit')), heads: num(g('heads')), spent: num(g('spent')), cnt: num(g('cnt')), people: who ? [who] : []});
+      continue;
+    }
     line = line.trim(); if (!line) continue;
     let club = line, members = null, limit = null;
     const cells = line.split(/\t+/).map(s => s.trim()).filter(Boolean);
@@ -2303,13 +2324,17 @@ function metaOf(g) {
   rosterRows();
   const k = rnKey(g), k2 = rnKey(String(g).replace(/\([^)]*\)$/, ''));
   const r = ROSTER_CACHE.map.get(k) || ROSTER_CACHE.map.get(k2);
-  if (r && (r.members || r.limit)) return r;
+  if (r && (r.members || r.limit || (r.people && r.people.length))) return r;
   const glob = lsGet(META_KEY, {});
   return glob[k] || glob[k2] || r || {};
 }
+// 재첨부·보완 요청 보낼 사람 (명단의 성명·직위·조직)
+const whoOf = g => (metaOf(g).people || []).filter(p => p.name);
+const whoText = g => whoOf(g).map(p => `${p.name} ${p.pos || ''}`.trim() + (p.org ? ` (${p.org})` : '')).join(', ');
+const whoHtml = g => { const w = whoOf(g); return w.length ? `<span class="who" title="재첨부·보완 요청 보낼 사람">👤 ${w.map(p => `<b>${esc(p.name)}</b> ${esc(p.pos || '')}${p.org ? ` · ${esc(p.org)}` : ''}`).join(', ')}</span>` : ''; };
 function saveMeta() {
   const glob = lsGet(META_KEY, {});
-  rosterRows().forEach(r => { if (r.members || r.limit) glob[rnKey(r.club)] = {club: r.club, members: r.members, limit: r.limit}; });
+  rosterRows().forEach(r => { if (r.members || r.limit || (r.people && r.people.length)) glob[rnKey(r.club)] = {club: r.club, members: r.members, limit: r.limit, heads: r.heads || null, spent: r.spent || null, people: r.people || []}; });
   lsSet(META_KEY, glob);
 }
 
@@ -2324,6 +2349,7 @@ function rnPick(i, val) {
   rnRender();
 }
 function renderMatch() {
+  if (SORT.on) { $('#firstRun').style.display = 'none'; sortRender(); return; }
   const roster = rnRoster(), el = $('#matchArea'), go = $('#goCheck');
   $('#firstRun').style.display = !roster.length && !RN.files.length && !Object.keys(D.docs).length ? '' : 'none';
   if (!RN.files.length) {
@@ -2355,6 +2381,7 @@ function renderMatch() {
 }
 $('#goCheck').onclick = async () => {
   const btn = $('#goCheck');
+  if (SORT.on) { btn.disabled = true; try { await sortGo(); } finally { btn.disabled = false; } return; }
   let list;
   if (!rnRoster().length) list = RN.files.map(f => ({file: f.file, path: f.name}));
   else {
@@ -2432,7 +2459,7 @@ function renderClubList() {
     <div class="lg">${Object.values(DOT).map(([c, l]) => `<span><span class="dot ${c}"></span> ${l}</span>`).join('')}</div>
     <div class="f">${[['need', '확인할 곳', need.length], ['done', '완료', doneN], ['all', '전체', gs.length]].map(([k, l, n]) => `<button data-f="${k}" class="${f === k ? 'on' : ''}">${l} ${n}</button>`).join('')}</div>
     <input type="text" id="cq" class="full" placeholder="동호회 찾기" value="${esc(UI.q)}" style="margin-bottom:8px">` +
-    (list.length ? list.map(x => `<button class="it ${x.g === UI.group ? 'on' : ''}" data-g="${esc(x.g)}"><span class="dot ${DOT[x.dot][0]}" title="${DOT[x.dot][1]}"></span><span class="nm">${esc(x.g)}</span>
+    (list.length ? list.map(x => `<button class="it ${x.g === UI.group ? 'on' : ''}" data-g="${esc(x.g)}"><span class="dot ${DOT[x.dot][0]}" title="${DOT[x.dot][1]}"></span><span class="nm">${esc(x.g)}${x.need && whoOf(x.g).length ? `<em class="whos">${esc(whoOf(x.g)[0].name)}</em>` : ''}</span>
       <small>${!x.need ? '완료' : x.open ? `${x.open}장` : x.st === 'empty' ? '영수증 없음' : '한도 확인'}</small></button>`).join('')
       : `<div class="empty">${f === 'need' ? '확인할 곳이 없어요 🎉' : '해당하는 동호회가 없어요.'}</div>`);
   $('#clubList').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { UI.filter = b.dataset.f; renderClubList(); });
@@ -2530,7 +2557,7 @@ function renderGroup() {
   }
   const s = groupState(g), list = navList(g), cur = UI.cur && D.recs[UI.cur] ? D.recs[UI.cur] : null, idx = cur ? list.indexOf(cur) : -1;
   const autoDone = docOrder(g).filter(r => !r.decision && decOf(r));
-  let html = `<div class="card"><div class="rhead"><h2>${esc(g)}</h2><span class="hint" style="margin:0">${cur ? `확인할 영수증 ${idx + 1} / ${list.length}` : `영수증 ${s.n}장`}${s.autoPass ? ` · 자동 통과 ${s.autoPass}장` : ''}</span>
+  let html = `<div class="card"><div class="rhead"><h2>${esc(g)}</h2>${whoHtml(g)}<span class="hint" style="margin:0">${cur ? `확인할 영수증 ${idx + 1} / ${list.length}` : `영수증 ${s.n}장`}${s.autoPass ? ` · 자동 통과 ${s.autoPass}장` : ''}</span>
     ${list.length > 1 ? `<div class="nav"><button class="btn sm ghost" id="prevR">← 이전</button><button class="btn sm ghost" id="nextR">다음 →</button></div>` : ''}</div>`;
   if (s.limitOver) { const sp = support(g); html += `<div class="banner warn">💰 인정 영수증 합계 <b>${won(sp.ok)}</b>가 지원금 한도 <b>${won(sp.limit)}</b>를 넘어요 → 한도까지만 지원돼요. <button class="btn sm" id="ackLimit">확인했어요</button></div>`; }
   if (!s.n) {
@@ -2609,7 +2636,8 @@ function noticeText(g) {
   const intro = rej
     ? `${mm}월 활동 보고를 검토한 결과, 활동 내용이 동호회 주제와 맞지 않아 반려되었습니다. 동호회 활동비는 동호회 주제에 맞는 활동에만 지원됩니다.`
     : `${mm}월 활동 보고 증빙을 검토한 결과, 영수증 일부 항목의 수정이 필요해 수정요청 드립니다. 아래 내용만 고쳐서 재상신해주시면 됩니다.`;
-  return `[${g}] ${mm}월 동호회 활동 보고 ${head}
+  const to = whoText(g);
+  return `${to ? `받는 사람: ${to}\n` : ''}[${g}] ${mm}월 동호회 활동 보고 ${head}
 
 안녕하세요, 조직문화팀입니다. ${intro}
 
@@ -2825,10 +2853,14 @@ function renderDash() {
   tipOn($('#dash'));
 }
 $('#allNotices').onclick = () => {
-  const all = groups().map(noticeText).filter(Boolean);
-  const body = openModal(`<h2>반려·보완 안내문 ${all.length}건</h2>${all.length ? `<p class="hint">동호회마다 하나씩 복사해서 보내거나, 한꺼번에 복사할 수 있어요.</p><button class="btn" id="cpAll">전체 복사</button>
+  const gs = groups().filter(g => noticeText(g)), all = gs.map(noticeText);
+  const kindOf = g => recsOf(g).some(r => (r.decision || autoOf(r)) === 'reject') ? '반려' : '보완요청';
+  const tsv = ['동호회\t구분\t성명\t직위\t조직\t사번', ...gs.flatMap(g => { const w = whoOf(g); return (w.length ? w : [{}]).map(p => [g, kindOf(g), p.name || '', p.pos || '', p.org || '', p.id || ''].join('\t')); })].join('\n');
+  const tbl = gs.length ? `<div style="overflow:auto;margin:10px 0"><table><thead><tr><th>동호회</th><th>구분</th><th>성명</th><th>직위</th><th>조직</th></tr></thead><tbody>${gs.map(g => { const w = whoOf(g); return `<tr><td>${esc(g)}</td><td>${kindOf(g)}</td><td>${w.length ? w.map(p => `<b>${esc(p.name)}</b>`).join(', ') : '<span class="hint" style="margin:0">명단에 성명 없음</span>'}</td><td>${esc(w.map(p => p.pos).join(', '))}</td><td>${esc(w.map(p => p.org).join(', '))}</td></tr>`; }).join('')}</tbody></table></div><button class="btn ghost" id="cpWho">보낼 사람 목록 복사 (엑셀에 붙여넣기)</button> ` : '';
+  const body = openModal(`<h2>반려·보완 안내문 ${all.length}건</h2>${all.length ? `<p class="hint">누구에게 보낼지 먼저 보고, 동호회마다 안내문을 하나씩 복사해서 보내거나 한꺼번에 복사할 수 있어요.</p>${tbl}<button class="btn" id="cpAll">전체 복사</button>
     ${all.map((t, i) => `<div class="msg" style="margin-top:10px;max-height:none">${esc(t)}</div><button class="btn sm ghost" data-cp="${i}">이 안내문 복사</button>`).join('')}` : '<p class="hint">반려·보완으로 고른 곳이 없어요.</p>'}`);
   if ($('#cpAll')) $('#cpAll').onclick = () => copyText(all.join('\n\n────────────\n\n'), $('#cpAll'));
+  if ($('#cpWho')) $('#cpWho').onclick = () => copyText(tsv, $('#cpWho'));
   body.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => copyText(all[+b.dataset.cp], b));
 };
 
@@ -3011,7 +3043,7 @@ async function ingestReports(list) {
   for (let i = 0; i < list.length; i++) {
     const f = list[i].file;
     $('#repProg').textContent = `읽는 중… ${i + 1} / ${list.length}  ${f.name}`;
-    const club = clubForFile(f.name), id = f.name;
+    const club = list[i].club || clubForFile(f.name), id = f.name;
     let r; try { r = await readReport(f); } catch (e) { r = {err: '파일을 읽지 못했어요 (손상되었거나 다른 형식).'}; }
     if (!r.err && (r.text || '').replace(/\s/g, '').length < 60 && (r.imgs || []).length) {
       $('#repProg').textContent = `글자 읽는 중(OCR)… ${i + 1} / ${list.length}  ${f.name}`;
@@ -3506,6 +3538,119 @@ function awardLine(r, a) {   // 부문 근거 단어가 들어간 문장
   return ss.find(x => a.hits.some(h => x.includes(h)) && RX_REFLECT.test(x)) || ss.find(x => a.hits.some(h => x.includes(h))) || r.sc.refl[0] || '';
 }
 function renderStory() { ({cases: renderCases, all: renderActAll, club: renderActClub, award: renderAward})[VIEW.story || 'cases'](); }
+
+/* ============================================================
+   e-HR 폴더 통째로 넣기: 첨부증빙 · 활동결과보고서 · 명부를 자동으로 나누고 동호회를 찾는다
+   (동호회마다 폴더·ZIP이 따로 있어도, 한 폴더에 모두 섞여 있어도 된다)
+   ============================================================ */
+const SORT = {on: false, items: []};      // items: {file, path, kind:'rep'|'evi', how, club, by}
+const SORT_KIND = 'clubReview.sortKind.v1';   // 직접 고친 종류 기억: 파일 키 → kind
+const RX_REP = /결과\s*보고|활동\s*보고|보고\s*서/;
+const RX_EVI = /첨부\s*증빙|지출\s*증빙|증빙|영수증|매출\s*전표|이용\s*내역|카드\s*전표|명부|현금\s*영수/;
+const RX_ROSTER = /명부/;
+async function sortDocText(f) {
+  const u8 = new Uint8Array(await f.arrayBuffer()), sig = sniff(u8);
+  try {
+    if (sig === 'zip') return (await zipBodyText(readZip(u8))) || '';
+    if (sig === 'pdf') return (await fromPdf(u8)).text || '';
+    if (sig === 'ole') { let t = ''; try { t = pptOleText(u8); } catch (e) {} if (!t) { try { t = (await fromHwp(u8)).text || ''; } catch (e) {} } return t; }
+  } catch (e) {}
+  return '';
+}
+function sortKindByText(t) {
+  const hits = new Set((t.match(/활\s*동\s*(일\s*시|인\s*원|내\s*용|장\s*소|사\s*진)/g) || []).map(s => s.replace(/\s/g, '')));
+  if (/결\s*과\s*보\s*고/.test(t) || hits.size >= 2) return 'rep';
+  return 'evi';
+}
+// 동호회 찾기: 파일 이름 → (없으면) 들어 있던 폴더 이름 → (명단이 없으면) 이름에서 뽑은 동호회명·폴더명
+function sortClubOf(path, name) {
+  const roster = rnRoster(), alias = lsGet(RN_ALIAS, {});
+  const segs = path.split('/').slice(0, -1).reverse();
+  const asF = s => { const g = groupFromName(rnStem(s)); return {key: rnFileKey(s), gkey: g ? rnKey(String(g).replace(RN_STOP, ' ')) : ''}; };
+  const best = f => { let b = null, bs = 0; for (const c of roster) { const s = rnScore(c, f, alias); if (s > bs) { bs = s; b = c; } } return bs >= 20 ? b : null; };
+  if (roster.length) {
+    const byName = best(asF(name)); if (byName) return {club: byName, by: '파일 이름'};
+    for (const s of segs) { const c = best(asF(s)); if (c) return {club: c, by: '폴더 이름'}; }
+    return {club: null, by: ''};
+  }
+  const g = groupFromName(rnStem(name)); if (g) return {club: g, by: '파일 이름'};
+  for (const s of segs) { const g2 = groupFromName(s) || (s && !/^\d+$/.test(s) ? s : null); if (g2) return {club: g2, by: '폴더 이름'}; }
+  return {club: null, by: ''};
+}
+// 넣은 목록에 보고서가 섞였거나, 하위 폴더·ZIP이 있으면 '나눠서 넣기'로 처리한다
+async function sortMaybe(list) {
+  list = list.filter(x => !/^(\.|~\$)|^(desktop\.ini|thumbs\.db)$|^이름변경기록|^추출목록\.csv$/i.test(x.file.name));
+  const depth = p => p.split('/').length, min = Math.min(...list.map(x => depth(x.path)));
+  const nested = list.some(x => depth(x.path) > min), zips = list.some(x => /\.zip$/i.test(x.file.name));
+  const repName = list.some(x => RX_REP.test(x.file.name) && !RX_EVI.test(x.file.name.replace(RX_REP, '')));
+  if (!nested && !zips && !repName) return false;
+  $('#matchArea').innerHTML = '<p class="hint">받은 파일을 나누는 중이에요… (보고서 · 첨부증빙 · 명부)</p>';
+  list = await expandZips(list);
+  const mem = lsGet(SORT_KIND, {}), items = [];
+  for (let i = 0; i < list.length; i++) {
+    const x = list[i], nm = x.file.name, ext = (nm.match(/\.([^.]+)$/) || [])[1]?.toLowerCase() || '';
+    if (ext === 'zip' || ext === 'txt' || ext === 'csv') continue;
+    $('#matchArea').innerHTML = `<p class="hint">받은 파일을 나누는 중이에요… ${i + 1} / ${list.length}</p>`;
+    const k = rnFileKey(nm) + '.' + ext;
+    let kind, how;
+    if (mem[k]) { kind = mem[k]; how = '직접 고름'; }
+    else if (RX_REP.test(nm) && !/첨부\s*증빙|영수증|매출\s*전표/.test(nm)) { kind = 'rep'; how = '파일 이름'; }
+    else if (RX_EVI.test(nm)) { kind = 'evi'; how = '파일 이름'; }
+    else if (/^(pptx?|pdf|hwpx?|docx?)$/.test(ext)) { kind = sortKindByText(await sortDocText(x.file)); how = '내용'; }
+    else { kind = 'evi'; how = '사진'; }
+    if (kind === 'rep' && !/^(pptx?|pdf)$/.test(ext)) { kind = 'evi'; how += ' (보고서는 PPT·PDF만 읽어요)'; }
+    const {club, by} = sortClubOf(x.path, nm);
+    items.push({file: x.file, path: x.path, kind, how, club, by, roster: RX_ROSTER.test(nm)});
+  }
+  SORT.on = true; SORT.items = items; RN.files = [];
+  sortRender();
+  return true;
+}
+function sortRender() {
+  const el = $('#matchArea'), go = $('#goCheck'), it = SORT.items, roster = rnRoster();
+  const clubs = [...new Set([...roster, ...it.map(x => x.club).filter(Boolean)])];
+  const rows = clubs.map(c => ({c, evi: it.filter(x => x.club === c && x.kind === 'evi'), rep: it.filter(x => x.club === c && x.kind === 'rep')}));
+  const lost = it.filter(x => !x.club), nRep = it.filter(x => x.kind === 'rep').length, nEvi = it.filter(x => x.kind === 'evi').length;
+  const noRep = rows.filter(r => r.evi.length && !r.rep.length), noEvi = rows.filter(r => !r.evi.length && roster.includes(r.c));
+  const opt = x => `<option value="">동호회를 골라 주세요</option>` + clubs.map(c => `<option${c === x.club ? ' selected' : ''}>${esc(c)}</option>`).join('');
+  const kindSel = (x, i) => `<select data-sk="${i}"><option value="evi"${x.kind === 'evi' ? ' selected' : ''}>첨부증빙</option><option value="rep"${x.kind === 'rep' ? ' selected' : ''}>활동보고서</option></select>`;
+  el.innerHTML = `<div class="tiles">
+      <div class="tile t-ok"><b>${nEvi}</b><span>첨부증빙${it.some(x => x.roster) ? ` (명부 ${it.filter(x => x.roster).length}개 포함)` : ''}</span></div>
+      <div class="tile t-ok"><b>${nRep}</b><span>활동보고서</span></div>
+      <div class="tile ${lost.length ? 't-warn' : 't-none'}"><b>${lost.length}</b><span>동호회를 못 찾은 파일</span></div>
+      <div class="tile ${noRep.length ? 't-warn' : 't-none'}"><b>${noRep.length}</b><span>보고서 없는 동호회${noRep.length ? ' · ' + esc(noRep.slice(0, 3).map(r => r.c).join(', ')) + (noRep.length > 3 ? ' …' : '') : ''}</span></div>
+      ${roster.length ? `<div class="tile t-none"><b>${noEvi.length}</b><span>증빙 없는 동호회${noEvi.length ? ' · ' + esc(noEvi.slice(0, 3).map(r => r.c).join(', ')) + (noEvi.length > 3 ? ' …' : '') : ''}</span></div>` : ''}
+    </div>
+    ${lost.length ? `<p class="hint">이름과 폴더로 동호회를 못 찾은 파일이에요. 골라 주시면 <b>다음 달부터는 자동</b>으로 맞춰요.</p>` + lost.map(x => `<div class="fix"><b style="word-break:break-all">${esc(x.path)}</b><select data-sc="${it.indexOf(x)}">${opt(x)}</select></div>`).join('') : ''}
+    <details class="more"${lost.length ? '' : ' open'}><summary>동호회별로 나눈 결과 보기 · 종류 고치기</summary><div class="inner" style="overflow:auto;max-height:420px">
+      <table><thead><tr><th>동호회</th><th>파일</th><th>종류</th><th>판단 근거</th></tr></thead><tbody>${
+        rows.filter(r => r.evi.length || r.rep.length).flatMap(r => [...r.rep, ...r.evi].map((x, j) => `<tr><td>${j ? '' : `<b>${esc(r.c)}</b>${r.rep.length ? '' : ' <span class="pill" style="background:var(--soft)">보고서 없음</span>'}`}</td><td style="word-break:break-all;font-size:12.5px">${esc(x.file.name)}</td><td>${kindSel(x, it.indexOf(x))}</td><td class="hint" style="margin:0">${esc(x.how)}${x.by ? ' · 동호회: ' + x.by : ''}</td></tr>`)).join('')
+      }</tbody></table></div></details>`;
+  el.querySelectorAll('select[data-sc]').forEach(s => s.onchange = () => {
+    const x = it[+s.dataset.sc]; x.club = s.value || null; x.by = '직접 고름';
+    if (x.club) { const al = lsGet(RN_ALIAS, {}); al[rnFileKey(x.file.name)] = x.club; const seg = x.path.split('/').slice(-2, -1)[0]; if (seg) al[rnFileKey(seg)] = x.club; lsSet(RN_ALIAS, al);
+      it.filter(y => !y.club && y.path.split('/').slice(-2, -1)[0] === seg && seg).forEach(y => { y.club = x.club; y.by = '같은 폴더'; }); }
+    sortRender();
+  });
+  el.querySelectorAll('select[data-sk]').forEach(s => s.onchange = () => {
+    const x = it[+s.dataset.sk]; x.kind = s.value; x.how = '직접 고름';
+    const ext = (x.file.name.match(/\.([^.]+)$/) || [])[1]?.toLowerCase() || '', mem = lsGet(SORT_KIND, {}); mem[rnFileKey(x.file.name) + '.' + ext] = s.value; lsSet(SORT_KIND, mem);
+    sortRender();
+  });
+  go.disabled = !it.length;
+  $('#goHint').textContent = `첨부증빙 ${nEvi}개는 증빙 검토로, 활동보고서 ${nRep}개는 활동 관리로 넣어요` + (lost.length ? ` · 동호회를 못 찾은 ${lost.length}개는 파일 이름 그대로 넣어요` : '');
+}
+async function sortGo() {
+  const it = SORT.items, used = new Set();
+  // 동호회마다 폴더가 따로면 파일 이름이 겹칠 수 있다(예: 영수증.jpg) → 이름 앞에 동호회명을 붙여 구분
+  const uniq = x => { let n = x.file.name; if (x.club && !rnKey(n).includes(rnKey(x.club))) n = `${x.club}_${n}`; let m = n, k = 2; while (used.has(m)) { m = n.replace(/(\.[^.]+)?$/, `(${k++})$1`); } used.add(m); return m; };
+  const evi = it.filter(x => x.kind === 'evi').map(x => { const nm = uniq(x); return {file: nm === x.file.name ? x.file : new File([x.file], nm, {type: x.file.type, lastModified: x.file.lastModified}), path: x.path, group: x.club || undefined}; });
+  const rep = it.filter(x => x.kind === 'rep').map(x => { const nm = uniq(x); return {file: nm === x.file.name ? x.file : new File([x.file], nm, {type: x.file.type, lastModified: x.file.lastModified}), path: x.path, club: x.club || undefined}; });
+  if (evi.length) await ingest(evi);
+  if (rep.length) await ingestReports(rep);
+  SORT.on = false; SORT.items = [];
+  UI.group = null; showTab('review');
+}
 
 /* ============================================================
    탭 · 활동 월 · 설정 · 시작
