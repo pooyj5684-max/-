@@ -276,7 +276,7 @@
 <body>
 <header>
   <div class="top">
-    <h1>동호회 증빙 검토실<small id="hSub"></small><span class="ver" title="이 파일을 만든 날짜예요. 새 파일을 받으면 바뀌어요">12.28 수정판 · 21:32</span></h1>
+    <h1>동호회 증빙 검토실<small id="hSub"></small><span class="ver" title="이 파일을 만든 날짜예요. 새 파일을 받으면 바뀌어요">12.28 수정판 · 21:46</span></h1>
     <div class="r">
       <input type="month" id="month" aria-label="활동 월">
       <button class="hbtn" id="setBtn" type="button">⚙ 설정</button>
@@ -1939,6 +1939,7 @@ function rnRender() {
   { const rr = rosterRows(), wm = rr.filter(r => r.members).length; $('#rnRosterInfo').textContent = rr.length ? `✓ 명단 ${rr.length}개` + (wm ? ` · 회원 수 ${wm}개` : '') + (rr.some(r => r.limit) ? ` · 지원금 한도 ${rr.filter(r => r.limit).length}개` : '') : ''; }
   const pre = rnPrefix(); $('#rnPrefix').placeholder = pre; $('#rnExample').textContent = `01. ${pre}동호회명`;
   $('#rnFileInfo').textContent = RN.files.length ? `✓ 첨부파일 ${RN.files.length}개 읽음` : '';
+  if (!RN.files.length && SORT.last.length) { $('#rnFileInfo').textContent = `✓ 받은 파일 ${SORT.last.length}개 (자동으로 나눔)`; sortRenameRender(); renderMatch(); return; }
   if (!roster.length || !RN.files.length) {
     $('#rnSum').innerHTML = ''; $('#rnLeft').innerHTML = '';
     $('#rnTable').innerHTML = `<tr><td class="empty">${!roster.length ? '① 명단을 붙여넣어 주세요.' : '② 첨부파일을 넣어 주세요.'}</td></tr>`;
@@ -1975,7 +1976,7 @@ function rnRender() {
 }
 async function rnSetFiles(list) {
   if (!list.length) return;
-  SORT.on = false; SORT.items = [];
+  SORT.on = false; SORT.items = []; SORT.last = [];
   // 글자 읽기(OCR)가 끝난 폴더(.txt 포함)는 바로 이어서 연결
   if (list.some(x => /\.txt$/i.test(x.file.name))) { ingest(list).then(() => { showTab('review'); }); return; }
   // 보고서가 섞였거나 동호회별 폴더·ZIP이면 자동으로 나눠서 넣기
@@ -2010,12 +2011,13 @@ async function rnDropList(e) {
   if ('showDirectoryPicker' in window) $('#rnDir').style.display = '';
 }
 function rnLoad() { $('#rnRoster').value = lsGet(RN_ROSTER(S.month), ''); $('#rnPrefix').value = lsGet('clubReview.rnPrefix', ''); $('#rnPath').value = lsGet(RN_PATH, ''); rnRender(); }
-const rnReady = () => { if (!RN.rows.some(r => r.file)) { alert('명단과 첨부파일을 먼저 넣어 주세요.'); return null; } return RN.rows.filter(r => r.file); };
+const rnReady = () => { if (!RN.files.length && SORT.last.length) { const {rows, lost} = sortRenameRows(); if (!rows.length) { alert('③에서 동호회를 먼저 골라 주세요.'); return null; } if (lost.length && !confirm(`동호회를 못 찾은 파일 ${lost.length}개는 빠져요. 계속할까요?`)) return null; return rows; }
+  if (!RN.rows.some(r => r.file)) { alert('명단과 첨부파일을 먼저 넣어 주세요.'); return null; } return RN.rows.filter(r => r.file); };
 $('#rnZip').onclick = async () => {
   const rows = rnReady(); if (!rows) return;
   $('#rnSaveInfo').textContent = 'ZIP 만드는 중…';
   const files = [];
-  for (const r of rows) files.push({name: r.newName, data: new Uint8Array(await r.file.file.arrayBuffer())});
+  for (const r of rows) files.push({name: (r.dir ? r.dir + '/' : '') + r.newName, data: new Uint8Array(await r.file.file.arrayBuffer())});
   const a = document.createElement('a'); a.href = URL.createObjectURL(makeZip(files)); a.download = `${rnPrefix().replace(/_$/, '')}_정리.zip`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   $('#rnSaveInfo').textContent = `ZIP ${files.length}개 · 다운로드 폴더를 확인하세요.`;
@@ -2026,12 +2028,13 @@ $('#rnDir').onclick = async () => {
   const failed = []; let ok = 0;
   for (const r of rows) {
     $('#rnSaveInfo').textContent = `저장 중… ${ok + failed.length + 1} / ${rows.length}`;
-    try { const w = await (await dir.getFileHandle(r.newName, {create: true})).createWritable(); await w.write(await r.file.file.arrayBuffer()); await w.close(); ok++; }
+    try { const d = r.dir ? await dir.getDirectoryHandle(r.dir, {create: true}) : dir; const w = await (await d.getFileHandle(r.newName, {create: true})).createWritable(); await w.write(await r.file.file.arrayBuffer()); await w.close(); ok++; }
     catch (e) { failed.push(r.newName); }
   }
   $('#rnSaveInfo').textContent = `저장 ${ok}개` + (failed.length ? ` · 실패 ${failed.length}개: ${failed.slice(0, 5).join(', ')}${failed.length > 5 ? ' …' : ''} (ZIP으로 받아 주세요)` : ' ✓');
 };
 $('#rnCsv').onclick = () => {
+  if (!RN.files.length && SORT.last.length) { const {rows, lost} = sortRenameRows(); return csv([['동호회', '종류', '원래 파일', '새 이름']].concat(rows.map(r => [r.club, r.dir, r.rel, r.dir + '/' + r.newName])).concat(lost.map(x => ['(못 찾음)', '', x.path, ''])), `받은파일_이름정리_${S.month}.csv`); }
   if (!RN.rows.length) return alert('명단을 먼저 붙여넣어 주세요.');
   csv([['번호', '명단 동호회', '원래 파일', '새 이름', '맞춘 방법']].concat(RN.rows.map((r, n) => [n + 1, r.club, r.file ? r.file.name : '(파일 없음)', r.newName, r.file ? ({auto: '자동', alias: '기억', manual: '직접'}[r.how] || '') : '']))
     .concat(RN.left.map(f => ['', '(명단에 없음)', f.name, '', ''])), `첨부파일_이름정리_${S.month}.csv`);
@@ -2047,7 +2050,7 @@ function rnShow(text, btn) { $('#rnCmdBox').style.display = ''; $('#rnCmdBox').t
 $('#rnCmd').dataset.label = $('#rnCmd').textContent; $('#rnUndo').dataset.label = $('#rnUndo').textContent;
 $('#rnCmd').onclick = () => {
   const rows = rnReady(); if (!rows) return; const h = rnPsHead(); if (!h) return;
-  const L = rows.map(r => `@(${psq(r.file.name)},${psq(r.newName)})`).join(',\n');
+  const L = rows.map(r => `@(${psq(r.rel ? r.rel.replace(/\//g, '\\') : r.file.name)},${psq(r.newName)})`).join(',\n');
   rnShow(h.concat(['$L=@(', L, ')', '$ok=0; $miss=@(); $rec=@()',
     'foreach ($x in $L) { $f = Join-Path $src $x[0]; if (-not (Test-Path -LiteralPath $f)) { $miss += $x[0]; continue }',
     '  if ($x[0] -ne $x[1]) { Rename-Item -LiteralPath $f -NewName $x[1] }; $rec += [pscustomobject]@{원래이름=$x[0]; 새이름=$x[1]}; $ok++ }',
@@ -3543,7 +3546,7 @@ function renderStory() { ({cases: renderCases, all: renderActAll, club: renderAc
    e-HR 폴더 통째로 넣기: 첨부증빙 · 활동결과보고서 · 명부를 자동으로 나누고 동호회를 찾는다
    (동호회마다 폴더·ZIP이 따로 있어도, 한 폴더에 모두 섞여 있어도 된다)
    ============================================================ */
-const SORT = {on: false, items: []};      // items: {file, path, kind:'rep'|'evi', how, club, by}
+const SORT = {on: false, items: [], last: []};      // items: {file, path, kind:'rep'|'evi', how, club, by}
 const SORT_KIND = 'clubReview.sortKind.v1';   // 직접 고친 종류 기억: 파일 키 → kind
 const RX_REP = /결과\s*보고|활동\s*보고|보고\s*서/;
 const RX_EVI = /첨부\s*증빙|지출\s*증빙|증빙|영수증|매출\s*전표|이용\s*내역|카드\s*전표|명부|현금\s*영수/;
@@ -3602,7 +3605,7 @@ async function sortMaybe(list) {
     const {club, by} = sortClubOf(x.path, nm);
     items.push({file: x.file, path: x.path, kind, how, club, by, roster: RX_ROSTER.test(nm)});
   }
-  SORT.on = true; SORT.items = items; RN.files = [];
+  SORT.on = true; SORT.items = items; SORT.last = items; RN.files = [];
   sortRender();
   return true;
 }
@@ -3637,6 +3640,7 @@ function sortRender() {
     const ext = (x.file.name.match(/\.([^.]+)$/) || [])[1]?.toLowerCase() || '', mem = lsGet(SORT_KIND, {}); mem[rnFileKey(x.file.name) + '.' + ext] = s.value; lsSet(SORT_KIND, mem);
     sortRender();
   });
+  sortRenameRender(); $('#rnFileInfo').textContent = `✓ 받은 파일 ${it.length}개 (자동으로 나눔)`;
   go.disabled = !it.length;
   $('#goHint').textContent = `첨부증빙 ${nEvi}개는 증빙 검토로, 활동보고서 ${nRep}개는 활동 관리로 넣어요` + (lost.length ? ` · 동호회를 못 찾은 ${lost.length}개는 파일 이름 그대로 넣어요` : '');
 }
@@ -3648,8 +3652,34 @@ async function sortGo() {
   const rep = it.filter(x => x.kind === 'rep').map(x => { const nm = uniq(x); return {file: nm === x.file.name ? x.file : new File([x.file], nm, {type: x.file.type, lastModified: x.file.lastModified}), path: x.path, club: x.club || undefined}; });
   if (evi.length) await ingest(evi);
   if (rep.length) await ingestReports(rep);
-  SORT.on = false; SORT.items = [];
+  SORT.on = false; SORT.items = []; sortRenameRender();
   UI.group = null; showTab('review');
+}
+/* ---------- 나눠서 넣은 파일의 '이름 바꾼 복사본' (동호회마다 여러 개여도 됨) ----------
+   첨부증빙/01. 11월 동호회 첨부증빙_동호회명.jpg  ·  활동결과보고서/01. 11월 동호회 활동결과보고서_동호회명.pptx */
+function sortRenameRows() {
+  const it = SORT.last || [], roster = rnRoster(), mm = +S.month.split('-')[1];
+  const order = [...roster, ...[...new Set(it.map(x => x.club).filter(c => c && !roster.includes(c)))]];
+  const pad = Math.max(2, String(order.length).length), pre = rnPrefix(), used = new Set(), rows = [];
+  order.forEach((c, n) => {
+    for (const kind of ['evi', 'rep']) {
+      const fs = it.filter(x => x.club === c && x.kind === kind);
+      fs.forEach((x, k) => {
+        const ext = (x.file.name.match(/\.[^.]+$/) || [''])[0].toLowerCase();
+        const base = `${String(n + 1).padStart(pad, '0')}. ${kind === 'evi' ? pre : `${mm}월 동호회 활동결과보고서_`}${winSafe(c)}${fs.length > 1 ? `(${k + 1})` : ''}`;
+        let nm = base + ext, j = 2; while (used.has(kind + nm)) nm = `${base}_${j++}${ext}`; used.add(kind + nm);
+        rows.push({club: c, kind, file: {file: x.file, name: x.file.name, ext}, rel: x.path.split('/').slice(1).join('/') || x.file.name, newName: nm, dir: kind === 'evi' ? '첨부증빙' : '활동결과보고서'});
+      });
+    }
+  });
+  return {rows, lost: it.filter(x => !x.club)};
+}
+function sortRenameRender() {
+  const {rows, lost} = sortRenameRows();
+  $('#rnSum').innerHTML = `<span style="background:var(--okbg);color:var(--ok)">✓ 나눠서 넣은 파일 ${rows.length}개 · 첨부증빙 ${rows.filter(r => r.kind === 'evi').length} · 활동결과보고서 ${rows.filter(r => r.kind === 'rep').length}</span>`
+    + (lost.length ? `<span style="background:var(--warnbg);color:var(--warn)">! 동호회를 못 찾아 빠지는 파일 ${lost.length}개 (③에서 골라 주세요)</span>` : '');
+  $('#rnTable').innerHTML = `<thead><tr><th>동호회</th><th>원래 파일</th><th>새 이름</th></tr></thead><tbody>` + rows.map(r => `<tr><td><b>${esc(r.club)}</b></td><td style="word-break:break-all;font-size:12.5px">${esc(r.rel)}</td><td style="word-break:break-all;font-size:12.5px">${esc(r.dir)}/${esc(r.newName)}</td></tr>`).join('') + '</tbody>';
+  $('#rnLeft').innerHTML = '';
 }
 
 /* ============================================================
