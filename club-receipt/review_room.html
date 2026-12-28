@@ -276,7 +276,7 @@
 <body>
 <header>
   <div class="top">
-    <h1>동호회 증빙 검토실<small id="hSub"></small><span class="ver" title="이 파일을 만든 날짜예요. 새 파일을 받으면 바뀌어요">12.28 수정판 · 21:46</span></h1>
+    <h1>동호회 증빙 검토실<small id="hSub"></small><span class="ver" title="이 파일을 만든 날짜예요. 새 파일을 받으면 바뀌어요">12.28 수정판 · 21:54</span></h1>
     <div class="r">
       <input type="month" id="month" aria-label="활동 월">
       <button class="hbtn" id="setBtn" type="button">⚙ 설정</button>
@@ -2106,10 +2106,12 @@ async function ocrPool() {
   if (OCR.workers) return OCR.workers;
   if (typeof Tesseract === 'undefined' || !tAsset('tdCore')) throw new Error('이 파일에 OCR 엔진이 들어 있지 않아요.');
   const n = Math.max(1, Math.min(2, (navigator.hardwareConcurrency || 2) - 1));
-  OCR.workers = await Promise.all(Array.from({length: n}, () => Tesseract.createWorker(tAsset('tdEng') ? 'kor+eng' : 'kor', 1,
-    {workerPath: ocrWorkerURL(), workerBlobURL: false, langPath: 'local', cacheMethod: 'none', gzip: true})));
+  OCR.workers = await Promise.all(Array.from({length: n}, ocrNewWorker));
   return OCR.workers;
 }
+const ocrNewWorker = () => Tesseract.createWorker(tAsset('tdEng') ? 'kor+eng' : 'kor', 1,
+  {workerPath: ocrWorkerURL(), workerBlobURL: false, langPath: 'local', cacheMethod: 'none', gzip: true});
+const OCR_LIMIT = 90000;   // 한 장에 90초가 넘으면 그 장은 건너뛰고(사진으로 확인) 다음 장으로
 async function ocrClose() { if (OCR.workers) { for (const w of OCR.workers) { try { await w.terminate(); } catch (e) {} } OCR.workers = null; } }
 
 /* 이미지 준비: 크기 맞춤 · 흑백 · (선택) 이진화 · (선택) 잘라내기 */
@@ -2241,22 +2243,33 @@ async function ocrRunAll(onlyMissing = true) {
   OCR.run = true; OCR.stop = false; OCR.err = '';
   renderAllViews();
   $('#ocrRun').disabled = true; $('#ocrStop').style.display = '';
-  const t0 = Date.now(); let done = 0, fail = 0;
+  const t0 = Date.now(); let done = 0, fail = 0, slow = 0;
   const show = () => {
     const sec = (Date.now() - t0) / 1000, per = done ? sec / done : 0;
-    $('#ocrRunState').innerHTML = `글자 읽는 중… <b>${done}</b> / ${list.length}장` + (done ? ` · 남은 시간 약 ${Math.ceil(per * (list.length - done) / 60)}분` : ' · 엔진 준비 중');
+    $('#ocrRunState').innerHTML = `글자 읽는 중… <b>${done}</b> / ${list.length}장` + (done ? ` · 남은 시간 약 ${Math.ceil(per * (list.length - done) / 60)}분` : ' · 엔진 준비 중')
+      + (OCR.now && Object.keys(OCR.now).length ? `<br><span class="hint" style="margin:0">지금 읽는 파일: ${Object.values(OCR.now).map(esc).join(', ')} (한 장이 90초를 넘으면 건너뛰어요)</span>` : '');
     $('#ocrBar').style.width = (done / list.length * 100).toFixed(1) + '%';
     OCR.done = done; OCR.total = list.length; const rb = document.getElementById('rvOcrProg'); if (rb) rb.textContent = `${done} / ${list.length}장`;
   };
   show();
   try {
     const ws = await ocrPool();
-    let i = 0;
-    await Promise.all(ws.map(async w => {
+    let i = 0; OCR.now = {};
+    await Promise.all(ws.map(async (w0, wi) => {
+      let w = w0;
       while (i < list.length && !OCR.stop) {
-        const r = list[i++];
-        try { await ocrOne(w, r); } catch (e) { fail++; }
-        done++; show();
+        const r = list[i++]; OCR.now[wi] = r.name; show();
+        let to; const limit = new Promise((_, rej) => { to = setTimeout(() => rej(new Error('timeout')), OCR_LIMIT); });
+        try { await Promise.race([ocrOne(w, r), limit]); }
+        catch (e) {
+          if (e && e.message === 'timeout') {
+            // 멈춘 엔진은 버리고 새 엔진으로 이어서 읽는다
+            slow++; r.ocrStage = r.ocrStage || 0; r.ocrLeft = ['시간 초과 — 사진으로 확인']; recheck(r);
+            try { w.terminate(); } catch (e2) {}
+            try { w = await ocrNewWorker(); OCR.workers[wi] = w; } catch (e3) { fail++; break; }
+          } else fail++;
+        } finally { clearTimeout(to); }
+        done++; delete OCR.now[wi]; show();
         if (done % 5 === 0) save();
       }
     }));
@@ -2270,7 +2283,7 @@ async function ocrRunAll(onlyMissing = true) {
   const recs = list, st = {1: 0, 2: 0, 3: 0, 4: 0}, left = recs.filter(r => r.ocrLeft && r.ocrLeft.length).length;
   recs.forEach(r => { if (r.ocrStage) st[r.ocrStage]++; });
   $('#ocrRunState').innerHTML = `${OCR.stop ? '멈춤' : '완료'}: ${done}장 · ${mmss(Date.now() - t0)} · 1차에서 끝 ${st[1]}장 · 2차 보정 ${st[2]}장 · 3차 보정 ${st[3]}장${st[4] ? ` · 4차 종이 부분 ${st[4]}장` : ''}`
-    + (left ? ` · <b>끝내 못 읽은 항목이 있는 영수증 ${left}장</b>(검토 화면에서 사진으로 확인)` : '') + (fail ? ` · 오류 ${fail}장` : '');
+    + (left ? ` · <b>끝내 못 읽은 항목이 있는 영수증 ${left}장</b>(검토 화면에서 사진으로 확인)` : '') + (slow ? ` · 너무 오래 걸려 건너뛴 사진 ${slow}장(검토 화면에서 사진으로 확인)` : '') + (fail ? ` · 오류 ${fail}장` : '');
   $('#ocrBar').style.width = '100%';
   OCR.run = false; $('#ocrRun').disabled = false; $('#ocrStop').style.display = 'none';
   await ocrClose();
