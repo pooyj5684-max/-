@@ -276,7 +276,7 @@
 <body>
 <header>
   <div class="top">
-    <h1>동호회 증빙 검토실<small id="hSub"></small><span class="ver" title="이 파일을 만든 날짜예요. 새 파일을 받으면 바뀌어요">12.28 수정판 · 22:02</span></h1>
+    <h1>동호회 증빙 검토실<small id="hSub"></small><span class="ver" title="이 파일을 만든 날짜예요. 새 파일을 받으면 바뀌어요">12.28 수정판 · 22:11</span></h1>
     <div class="r">
       <input type="month" id="month" aria-label="활동 월">
       <button class="hbtn" id="setBtn" type="button">⚙ 설정</button>
@@ -2265,7 +2265,7 @@ async function ocrRunAll(onlyMissing = true) {
   OCR.run = true; OCR.stop = false; OCR.err = '';
   renderAllViews();
   $('#ocrRun').disabled = true; $('#ocrStop').style.display = '';
-  const t0 = Date.now(); let done = 0, fail = 0, slow = 0;
+  const t0 = Date.now(); let done = 0, fail = 0, slow = 0, skip = 0;
   const show = () => {
     const sec = (Date.now() - t0) / 1000, per = done ? sec / done : 0;
     $('#ocrRunState').innerHTML = `글자 읽는 중… <b>${done}</b> / ${list.length}장` + (done ? ` · 남은 시간 약 ${Math.ceil(per * (list.length - done) / 60)}분` : ' · 엔진 준비 중')
@@ -2276,7 +2276,7 @@ async function ocrRunAll(onlyMissing = true) {
   show();
   try {
     const ws = await ocrPool();
-    let i = 0, okN = 0, slowRow = 0; OCR.now = {}; OCR.skipped = [];
+    let i = 0, okN = 0, slowRow = 0; OCR.now = {}; OCR.skipped = []; OCR.errs = {};
     const tick = setInterval(show, 1000);
     await Promise.all(ws.map(async (w0, wi) => {
       let w = w0;
@@ -2284,7 +2284,19 @@ async function ocrRunAll(onlyMissing = true) {
         if (OCR.lite && wi > 0) break;   // 가벼운 모드: 엔진 하나만
         const r = list[i++]; OCR.now[wi] = {name: r.name, t: Date.now()}; show();
         let to; const limit = new Promise((_, rej) => { to = setTimeout(() => rej(new Error('timeout')), OCR_LIMIT); });
-        try { await Promise.race([ocrOne(w, r), limit]); okN++; slowRow = 0; }
+        const once = async () => { const res = await Promise.race([ocrOne(w, r), limit]); if (res === 'skip') skip++; };
+        try {
+          try { await once(); }
+          catch (e) {
+            if (e && e.message === 'timeout') throw e;
+            // 엔진 오류: 엔진을 새로 켜고 가벼운 크기로 한 번 더
+            OCR.errs[String(e && e.message || e).slice(0, 120)] = (OCR.errs[String(e && e.message || e).slice(0, 120)] || 0) + 1;
+            try { w.terminate(); } catch (e2) {}
+            w = await ocrNewWorker(); OCR.workers[wi] = w;
+            const lite = OCR.lite; OCR.lite = true; try { await once(); } finally { OCR.lite = lite; }
+          }
+          okN++; slowRow = 0;
+        }
         catch (e) {
           if (e && e.message === 'timeout') {
             // 멈춘 엔진은 버리고 새 엔진으로 이어서 읽는다
@@ -2293,7 +2305,7 @@ async function ocrRunAll(onlyMissing = true) {
             if (!OCR.lite && slowRow >= 2) { OCR.lite = true; }   // 처음부터 계속 멈추면 가벼운 모드(엔진 1개·작은 크기)로 전환
             try { w.terminate(); } catch (e2) {}
             try { w = await ocrNewWorker(); OCR.workers[wi] = w; } catch (e3) { fail++; break; }
-          } else fail++;
+          } else { fail++; const m = String(e && e.message || e).slice(0, 120); OCR.errs[m] = (OCR.errs[m] || 0) + 1; try { w.terminate(); } catch (e2) {} try { w = await ocrNewWorker(); OCR.workers[wi] = w; } catch (e3) { break; } }
         } finally { clearTimeout(to); }
         done++; delete OCR.now[wi]; show();
         if (done % 5 === 0) save();
@@ -2310,7 +2322,9 @@ async function ocrRunAll(onlyMissing = true) {
   const recs = list, st = {1: 0, 2: 0, 3: 0, 4: 0}, left = recs.filter(r => r.ocrLeft && r.ocrLeft.length).length;
   recs.forEach(r => { if (r.ocrStage) st[r.ocrStage]++; });
   $('#ocrRunState').innerHTML = `${OCR.stop ? '멈춤' : '완료'}: ${done}장 · ${mmss(Date.now() - t0)} · 1차에서 끝 ${st[1]}장 · 2차 보정 ${st[2]}장 · 3차 보정 ${st[3]}장${st[4] ? ` · 4차 종이 부분 ${st[4]}장` : ''}`
-    + (left ? ` · <b>끝내 못 읽은 항목이 있는 영수증 ${left}장</b>(검토 화면에서 사진으로 확인)` : '') + (slow ? ` · 너무 오래 걸려 건너뛴 사진 ${slow}장(검토 화면에서 사진으로 확인)<br><span class="hint" style="margin:0">건너뛴 파일: ${OCR.skipped.slice(0, 8).map(esc).join(', ')}${OCR.skipped.length > 8 ? ' …' : ''}</span>` : '') + (fail ? ` · 오류 ${fail}장` : '');
+    + (left ? ` · <b>끝내 못 읽은 항목이 있는 영수증 ${left}장</b>(검토 화면에서 사진으로 확인)` : '') + (slow ? ` · 너무 오래 걸려 건너뛴 사진 ${slow}장(검토 화면에서 사진으로 확인)<br><span class="hint" style="margin:0">건너뛴 파일: ${OCR.skipped.slice(0, 8).map(esc).join(', ')}${OCR.skipped.length > 8 ? ' …' : ''}</span>` : '') + (fail ? ` · <b>오류 ${fail}장</b>` : '') + (skip ? ` · 사진을 열지 못함 ${skip}장` : '')
+    + (Object.keys(OCR.errs).length ? `<br><span class="hint" style="margin:0">오류 내용: ${Object.entries(OCR.errs).slice(0, 3).map(([m, n]) => `${esc(m)} (${n}번)`).join(' / ')}</span>` : '');
+  OCR.last = {done, fail, skip, slow, errs: OCR.errs};
   $('#ocrBar').style.width = '100%';
   OCR.run = false; $('#ocrRun').disabled = false; $('#ocrStop').style.display = 'none';
   await ocrClose();
@@ -2535,6 +2549,7 @@ function renderReviewBanner() {
     (recs.length && recs.filter(r => BLOB.has(r.id)).length < recs.length * 0.5 ? `<div class="banner warn">🖼 영수증 사진이 안 보이는 상태예요. 개인정보 보호를 위해 사진은 PC에 저장하지 않고, 파일을 새로 열거나 새로고침하면 사라져요.<br><b>파일 넣기 → ② 첨부증빙 폴더</b>에 같은 폴더를 다시 넣으면 사진이 돌아와요. 이미 고른 통과·반려·수정요청은 그대로 남아요. <button class="btn sm" data-goto="inbox">파일 넣기로 →</button></div>` : '') +
     (OCR.run ? ''
       : OCR.err ? `<div class="banner warn">⚠ 글자 읽기(OCR)가 이 PC에서 시작되지 않았어요: ${esc(OCR.err)}<br>이 문구를 담당자에게 알려 주세요. 그동안 사진 영수증은 사진을 보고 골라 주세요.</div>`
+      : OCR.last && OCR.last.done && (OCR.last.fail + OCR.last.skip) >= OCR.last.done * 0.5 ? `<div class="banner warn">⚠ 글자 읽기가 이 PC에서 대부분 실패했어요 (${OCR.last.done}장 중 오류 ${OCR.last.fail}장 · 사진 못 엶 ${OCR.last.skip}장).<br>${Object.keys(OCR.last.errs || {}).length ? '오류 내용: <b>' + esc(Object.keys(OCR.last.errs)[0]) + '</b><br>' : ''}이 문구를 그대로 알려 주세요. <button class="btn sm" id="rvOcrGo">다시 읽기</button></div>`
       : noText && noText >= recs.length * 0.3 ? `<div class="banner warn">📷 아직 글자를 안 읽은 사진 영수증이 ${noText}장이에요. <button class="btn sm" id="rvOcrGo">글자 읽기 시작</button></div>` : '');
   { const g = $('#rvOcrGo'); if (g) g.onclick = () => ocrRunAll(true); }
   bindDiag($('#rvBanner'));
