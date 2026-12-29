@@ -271,12 +271,159 @@
   @media (max-width:520px){.awgrid{grid-template-columns:1fr}}
   @media (max-width:640px){.seg-tabs{display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none}.seg-tabs button{white-space:nowrap;flex:none;padding:6px 12px}}
   .gsel{font-size:12.5px;padding:3px 6px;border-radius:8px}
+  /* ===== 새 화면 (12.29) — 밝은 회색 바탕 · 흰 카드 · 넉넉한 여백 ===== */
+  :root{--bg:#f5f5f7;--line:#e5e5ea;--muted:#6e6e73;--ink:#1d1d1f;--tint:#f5f5f7;--ph:#f2f2f4;--soft:#ececf0;
+    --font-display:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif;
+    --font-body:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#111013;--surface:#1c1b1f;--line:#2e2d33;--soft:#2a2930;--tint:#17161a;--ph:#232227;--ink:#f2f2f5;--muted:#a1a1a8}}
+  :root[data-theme="dark"]{--bg:#111013;--surface:#1c1b1f;--line:#2e2d33;--soft:#2a2930;--tint:#17161a;--ph:#232227;--ink:#f2f2f5;--muted:#a1a1a8}
+  html,body{font-size:15px;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,h4{font-weight:700}
+  header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;height:58px;padding:0 24px;background:var(--surface);background:color-mix(in srgb,var(--surface) 84%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);color:var(--ink);border-bottom:1px solid var(--line)}
+  header .top{display:contents}
+  .top h1{grid-column:1;grid-row:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top h1 small{color:var(--muted)}
+  .top h1 .ver{background:var(--soft);border:0;color:var(--muted);font-weight:600}
+  .top .r{grid-column:3;grid-row:1;justify-self:end}
+  #month{background:var(--soft);border:0;color:var(--ink);color-scheme:light dark;padding:6px 12px}
+  nav{grid-column:2;grid-row:1;margin:0;gap:2px;background:var(--soft);border-radius:11px;padding:3px}
+  nav button{padding:6px 16px;font-size:13.5px;font-weight:600;color:var(--muted);border:0;border-radius:9px;margin:0;gap:7px}
+  nav button:hover{color:var(--ink)}
+  nav button .n{width:19px;height:19px;border:1.5px solid currentColor;font-size:11px}
+  nav button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  nav button.on .n{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+  nav button.done .n{background:#34c759;border-color:#34c759;color:#fff}
+  nav button .s{color:var(--warn);font-weight:600;font-size:12px;opacity:1}
+  .more{position:relative}
+  .morebtn{width:34px;height:34px;padding:0;border-radius:50%;background:var(--soft);border:0;color:var(--ink);font-size:17px;line-height:1}
+  .moremenu{display:none;position:absolute;right:0;top:42px;min-width:230px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.14);padding:6px;z-index:30}
+  .moremenu.on{display:block}
+  .moremenu button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:9px;padding:9px 12px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+  .moremenu button:hover{background:var(--soft)}
+  .card{border:0;border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .btn{border-radius:12px;padding:9px 16px;font-weight:600}
+  .btn.ghost{background:var(--soft);border-color:transparent}
+  .btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+  :root[data-theme="dark"] .btn.pri{color:#17141c}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.pri{color:#17141c}}
+  input[type=text],input[type=number],textarea,select{border-radius:10px}
+  .banner{border-radius:14px}
+  main{max-width:1600px;padding:22px 24px 120px}
+  /* 동호회 검토 */
+  #review .rv{grid-template-columns:270px minmax(0,1fr);gap:28px}
+  #review .rv aside.cl{top:80px;max-height:calc(100vh - 96px);background:transparent;padding:4px 2px}
+  .nprog{font-size:13px;color:var(--muted);padding:0 6px}.nprog b{font-size:21px;color:var(--ink);margin-right:2px}
+  .nbar{height:4px;border-radius:4px;background:var(--line);margin:8px 6px 14px}.nbar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+  .nsearch{width:100%;background:var(--soft);border:0 !important;margin-bottom:10px}
+  .nfil{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.nfil button{border:0;font:inherit;font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--muted);cursor:pointer}.nfil button.on{background:var(--ink);color:var(--surface)}
+  .nit{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;font:inherit;color:var(--ink);padding:8px 8px;border-radius:11px;cursor:pointer}
+  .nit:hover{background:var(--soft)}.nit.on{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+  .nno{width:22px;text-align:right;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+  .nit .dot{width:8px;height:8px}
+  .nnm{flex:1;min-width:0;font-size:14px;line-height:1.35}.nnm small{display:block;color:var(--muted);font-size:11.5px}
+  .nrt{font-size:12px;color:var(--muted);white-space:nowrap}.nrt.bad{color:var(--bad)}
+  #clubMain{min-width:0;max-width:1180px}
+  .ghead{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:6px 0 20px}
+  .ghead h1{font-size:32px;letter-spacing:-.02em;margin:0;line-height:1.15}
+  .gwho{color:var(--muted);font-size:14px;padding-bottom:4px}.gwho b{color:var(--ink)}
+  .gst{margin-left:auto;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--warnbg);color:var(--warn)}
+  .gst.ok{background:var(--okbg);color:var(--ok)}.gst.bad{background:var(--badbg);color:var(--bad)}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:8px}
+  .stat{background:var(--surface);border-radius:18px;padding:16px 20px}
+  .stat .l{font-size:13px;color:var(--muted)}.stat .v{font-size:25px;font-weight:700;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+  .stat .v.ok{color:var(--ok)}.stat .v.warn{color:var(--warn)}.stat .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .mini-in{width:54px;padding:2px 6px !important;font-size:12.5px;margin:0 2px}
+  .sh{font-size:20px;margin:34px 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .cnt{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--warnbg);color:var(--warn)}.cnt.ok{background:var(--okbg);color:var(--ok)}
+  .shint{font-weight:400;font-size:13px;color:var(--muted);margin-left:auto}
+  .emptybox{background:var(--surface);border-radius:18px;padding:18px 22px;color:var(--muted)}.emptybox.ok{color:var(--ok);font-weight:600}
+  /* 보고서 */
+  .rep{background:var(--surface);border-radius:20px;padding:26px 30px}
+  .meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+  .meta div{background:var(--tint);border-radius:14px;padding:12px 16px}.meta small{display:block;color:var(--muted);font-size:12px}.meta b{font-size:15.5px;font-weight:600}.meta .sub{color:var(--muted);font-weight:400;font-size:13px}
+  .rbody{font-size:16px;line-height:1.85;max-width:760px;margin-bottom:20px}.rbody p{margin:0 0 12px}
+  .rbody mark{background:linear-gradient(transparent 58%,#fde68a 58%);color:inherit;padding:0 1px}
+  :root[data-theme="dark"] .rbody mark{background:linear-gradient(transparent 58%,#6b5a12 58%)}
+  .rpics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.rpics.one{grid-template-columns:minmax(0,1fr)}
+  .rp{position:relative;cursor:zoom-in;border-radius:14px;overflow:hidden;background:var(--ph);aspect-ratio:3/2}
+  .rp img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}.rp:hover img{transform:scale(1.02)}
+  .rp span{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:3px 9px;border-radius:999px}
+  .rp.more{display:grid;place-items:center;font-size:28px;color:var(--muted)}
+  /* 확인할 영수증 */
+  .rc{background:var(--surface);border-radius:20px;display:grid;grid-template-columns:minmax(240px,340px) minmax(0,1fr);overflow:hidden;margin-bottom:14px;border:2px solid transparent;transition:border-color .15s}
+  .rc.focus{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+  .rcph{background:var(--ph);display:grid;place-items:center;padding:16px;position:relative;cursor:zoom-in;min-height:220px}
+  .rcph img{max-width:100%;max-height:380px;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+  .zoomtag{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:3px 10px;border-radius:999px}
+  .noimg{color:var(--muted);font-size:13px;text-align:center;line-height:1.6}
+  .rcbd{padding:22px 24px;min-width:0}
+  .rct{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}.rct b{font-size:17px;color:var(--ink)}
+  .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;font-size:14px;margin:12px 0 14px;align-items:center}.facts>span:nth-child(odd){color:var(--muted)}
+  .facts .amt{width:130px;padding:4px 8px}
+  .why{list-style:none;margin:0 0 14px;padding:0}.why li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--warnbg);margin-bottom:6px;font-size:14px;line-height:1.55}
+  .why li i{font-style:normal;font-weight:700;color:var(--warn);flex:none}.why li.bad{background:var(--badbg)}.why li.bad i{color:var(--bad)}.why li.none{background:var(--soft)}.why li.none i{color:var(--muted)}
+  .used{font-size:13px;color:var(--muted);margin:-6px 0 12px}
+  .dec{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .db{border:0;font:inherit;font-weight:600;font-size:14px;padding:9px 16px;border-radius:12px;background:var(--surface);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .db kbd{font-family:inherit;font-size:11px;opacity:.6;background:rgba(127,127,127,.15);border-radius:5px;padding:0 5px}
+  .db.ok{color:var(--ok);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ok) 45%,transparent)}.db.ok.on,.db.ok.sug.on{background:var(--ok);color:#fff}
+  .db.sup{color:var(--suppc);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--suppc) 50%,transparent)}.db.sup.on{background:var(--suppc);color:#fff}
+  .db.rej{color:var(--bad);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bad) 45%,transparent)}.db.rej.on{background:var(--bad);color:#fff}
+  .db.skp{color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}.db.skp.on{background:var(--muted);color:#fff}
+  .db.sug{outline:2px dashed currentColor;outline-offset:2px}
+  .rc .memo{width:100%;background:var(--tint);border:0 !important}
+  .rc .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.rc .tags button{border:0;background:var(--soft);font:inherit;font-size:12.5px;padding:5px 10px;border-radius:999px;cursor:pointer;color:var(--ink)}
+  .ocrd{margin-top:10px;font-size:13px}.ocrd summary{cursor:pointer;color:var(--muted)}
+  .decpill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}.d-pass{background:var(--okbg);color:var(--ok)}.d-supp{background:var(--warnbg);color:var(--suppc)}.d-reject{background:var(--badbg);color:var(--bad)}.d-skip{background:var(--soft);color:var(--muted)}
+  .drows{background:var(--surface);border-radius:18px;padding:6px 14px;margin-bottom:14px}
+  .drow{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.drow:last-child{border:0}
+  .drph{width:48px;height:48px;border-radius:8px;overflow:hidden;background:var(--ph);flex:none;cursor:zoom-in;display:grid;place-items:center}.drph img{width:100%;height:100%;object-fit:cover;object-position:top}.drph .noimg{font-size:0}
+  .drbd{flex:1;min-width:0;font-size:14px}.drbd span{color:var(--muted)}.drbd small{display:block;color:var(--muted);font-size:12.5px}
+  /* 자동 통과 */
+  .pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+  .pc{background:var(--surface);border-radius:16px;padding:10px}
+  .pcph{height:130px;border-radius:10px;overflow:hidden;background:var(--ph);cursor:zoom-in;display:grid;place-items:center}.pcph img{width:100%;height:100%;object-fit:cover;object-position:top}
+  .pct{display:flex;justify-content:space-between;gap:6px;font-size:13px;margin-top:8px}.pct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pct b{color:var(--ok)}.pct b.skp{color:var(--muted);font-weight:500;font-size:12px}
+  .pc small{color:var(--muted);font-size:12px;display:block}
+  .linkb{border:0;background:none;color:var(--accent);font:inherit;font-size:12px;padding:4px 0 0;cursor:pointer}
+  /* 대조 표 */
+  .cmpt{background:var(--surface);border-radius:20px;overflow:auto}
+  .cmpt table{width:100%;border-collapse:collapse;font-size:14px}.cmpt th{font-weight:600;font-size:12.5px;color:var(--muted);text-align:left;padding:13px 18px;border-bottom:1px solid var(--line);background:none}
+  .cmpt td{padding:13px 18px;border-bottom:1px solid var(--line);vertical-align:top}.cmpt tr:last-child td{border:0}
+  .ok-t{color:var(--ok);font-weight:600}.warn-t{color:var(--warn);font-weight:600}.muted-t{color:var(--muted)}.offb{font-weight:700;color:var(--warn)}
+  details.extra{background:var(--surface);border-radius:18px;padding:14px 20px;margin-top:14px}details.extra>summary{cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center}
+  details.extra .msg{margin-top:10px}
+  .hero-empty{background:var(--surface);border-radius:24px;padding:60px 30px;text-align:center}.hero-empty b{display:block;font-size:22px;margin-bottom:6px}.hero-empty p{color:var(--muted);margin:0 0 16px}
+  /* 아래 고정 바 */
+  .rvfoot{position:fixed;left:0;right:0;bottom:0;z-index:6;height:70px;display:flex;align-items:center;gap:12px;padding:0 32px 0 322px;background:var(--surface);background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line)}
+  .rvfoot .fmsg{font-size:14px;color:var(--muted);margin-right:auto}.rvfoot .fmsg b{color:var(--ink)}
+  .rvfoot .btn{margin:0}.rvfoot .btn.pri{padding:11px 22px;font-size:15px}.rvfoot kbd{font-family:inherit;font-size:11px;background:rgba(255,255,255,.22);border-radius:5px;padding:1px 6px;margin-left:4px}
+  /* 사진 크게 보기 */
+  #lb{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.93);display:none;flex-direction:column;user-select:none}
+  #lb.on{display:flex}
+  .lbbar{height:56px;display:flex;align-items:center;gap:12px;padding:0 22px;color:#fff;font-size:14px;flex:none}.lbbar span{color:#a1a1a6}
+  .lbx{margin-left:auto;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:16px;cursor:pointer}
+  .lbstage{flex:1;display:grid;place-items:center;position:relative;overflow:hidden;min-height:0}
+  .lbstage img{height:calc(100vh - 210px);width:calc(100vw - 200px);object-fit:contain;border-radius:6px;transition:transform .12s;touch-action:none}
+  .lbarr{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:28px;cursor:pointer;z-index:2}
+  .lbarr:hover{background:rgba(255,255,255,.26)}.lbarr.l{left:26px}.lbarr.r{right:26px}
+  .lbstrip{height:100px;display:flex;justify-content:center;gap:8px;padding:12px;overflow-x:auto;flex:none}
+  .lbstrip img{height:72px;width:90px;object-fit:cover;object-position:top;border-radius:8px;opacity:.45;cursor:pointer;flex:none}.lbstrip img.on{opacity:1;outline:2px solid #fff;outline-offset:2px}
+  .lbhelp{text-align:center;color:#8e8e93;font-size:12px;padding-bottom:10px;flex:none}
+  /* 마무리 */
+  #finishBody{max-width:1120px;margin:0 auto}
+  .fh{font-size:34px;letter-spacing:-.02em;margin:10px 0 4px}.flead{color:var(--muted);font-size:16px;margin:0 0 24px}
+  .steps{display:grid;gap:16px}
+  .step{background:var(--surface);border-radius:22px;padding:26px 30px;display:grid;grid-template-columns:50px minmax(0,1fr);gap:16px}
+  .step .no{width:42px;height:42px;border-radius:50%;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:700;display:grid;place-items:center;font-size:18px}
+  .step h3{margin:4px 0 4px;font-size:19px}.step>div>p{margin:0 0 12px;color:var(--muted)}.step .opt{font-weight:400;font-size:14px;color:var(--muted)}
+  @media (max-width:1000px){header{grid-template-columns:1fr auto;height:auto;padding:10px 14px}nav{grid-column:1/-1;grid-row:2;justify-self:start}#review .rv{grid-template-columns:1fr}#review .rv aside.cl{position:static;max-height:280px}.rvfoot{padding:0 14px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rc{grid-template-columns:1fr}.meta{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
   <div class="top">
-    <h1>동호회 증빙 검토실<small id="hSub"></small><span class="ver" title="이 파일을 만든 날짜예요. 새 파일을 받으면 바뀌어요">12.29 수정판 · 09:56</span></h1>
+    <h1>동호회 증빙 검토실<small id="hSub"></small><span class="ver" title="이 파일을 만든 날짜예요. 새 파일을 받으면 바뀌어요">12.29 수정판 · 10:24</span></h1>
     <div class="r">
       <input type="month" id="month" aria-label="활동 월">
       <button class="hbtn" id="setBtn" type="button">⚙ 설정</button>
@@ -382,9 +529,13 @@
   <div class="rv">
     <aside class="cl" id="clubList"></aside>
     <div id="clubMain"></div>
-    <aside class="side" id="clubSide"></aside>
+    <aside class="side" id="clubSide" hidden></aside>
   </div>
+  <div class="rvfoot" id="rvFoot" style="display:none"></div>
 </section>
+
+<!-- 3. 마무리 -->
+<section id="finish"><div id="finishBody"></div></section>
 
 <!-- 3. 결과 보기 -->
 <section id="dash">
@@ -2577,25 +2728,6 @@ function dotOf(x) {
 const SEV = {bad: 0, check: 1, todo: 2, done: 3};
 function clubRows() { return groups().map(g => { const s = groupState(g); return {g, ...s, dot: dotOf(s)}; }); }
 function needList() { return clubRows().filter(x => x.need).sort((a, b) => SEV[a.dot] - SEV[b.dot] || a.g.localeCompare(b.g, 'ko')); }
-function renderClubList() {
-  const gs = clubRows(), need = gs.filter(x => x.need), f = UI.filter;
-  $('#cntReview').textContent = gs.length ? (need.length ? `${need.length}곳` : '✓') : '';
-  if (!gs.length) { $('#clubList').innerHTML = ''; return; }
-  const list = gs.filter(x => (f === 'all' || (f === 'need' && x.need) || (f === 'done' && !x.need)) && (!UI.q || sq(x.g).includes(sq(UI.q))))
-    .sort((a, b) => SEV[a.dot] - SEV[b.dot] || a.g.localeCompare(b.g, 'ko'));
-  const doneN = gs.length - need.length;
-  $('#clubList').innerHTML = `<div style="font-size:13.5px;color:var(--muted)">완료 <b style="color:var(--ink)">${doneN}</b> / ${gs.length}곳</div>
-    <div class="prog"><i style="width:${Math.round(doneN / gs.length * 100)}%"></i></div>
-    <div class="lg">${Object.values(DOT).map(([c, l]) => `<span><span class="dot ${c}"></span> ${l}</span>`).join('')}</div>
-    <div class="f">${[['need', '확인할 곳', need.length], ['done', '완료', doneN], ['all', '전체', gs.length]].map(([k, l, n]) => `<button data-f="${k}" class="${f === k ? 'on' : ''}">${l} ${n}</button>`).join('')}</div>
-    <input type="text" id="cq" class="full" placeholder="동호회 찾기" value="${esc(UI.q)}" style="margin-bottom:8px">` +
-    (list.length ? list.map(x => `<button class="it ${x.g === UI.group ? 'on' : ''}" data-g="${esc(x.g)}"><span class="dot ${DOT[x.dot][0]}" title="${DOT[x.dot][1]}"></span><span class="nm">${esc(x.g)}${x.need && whoOf(x.g).length ? `<em class="whos">${esc(whoOf(x.g)[0].name)}</em>` : ''}</span>
-      <small>${!x.need ? '완료' : x.open ? `${x.open}장` : x.st === 'empty' ? '영수증 없음' : '한도 확인'}</small></button>`).join('')
-      : `<div class="empty">${f === 'need' ? '확인할 곳이 없어요 🎉' : '해당하는 동호회가 없어요.'}</div>`);
-  $('#clubList').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { UI.filter = b.dataset.f; renderClubList(); });
-  $('#clubList').querySelectorAll('[data-g]').forEach(b => b.onclick = () => openGroup(b.dataset.g));
-  const cq = $('#cq'); cq.oninput = () => { UI.q = cq.value; const pos = cq.selectionStart; renderClubList(); const n = $('#cq'); n.focus(); n.setSelectionRange(pos, pos); };
-}
 function diagHtml() {
   const docs = Object.values(D.docs), bad = docs.filter(d => d.level === 'bad'), recs = Object.values(D.recs);
   if (!docs.length || (!bad.length && recs.length)) return '';
@@ -2618,7 +2750,7 @@ function renderReviewBanner() {
   const need = gs.filter(x => x.need).length, autoClubs = gs.filter(x => !x.need && !recsOf(x.g).some(r => r.decision) && !D.gdec[x.g]).length;
   const noText = recs.filter(r => !r.auto).length;
   $('#rvBanner').innerHTML = diagHtml() + (OCR.run ? `<div class="banner">⏳ 사진 영수증 글자를 읽는 중이에요 (<b id="rvOcrProg">${OCR.done || 0} / ${OCR.total || '?'}장</b>). <b>자동 통과는 다 읽은 뒤에 계산돼요.</b> 265장 기준 5~6분 걸려요. 끝나면 이 화면이 저절로 바뀌어요.</div>` : '') + (OCR.run ? '' : `<div class="banner lime">🟢 자동 통과 <b>${autoClubs}곳</b>은 따로 볼 필요 없어요 · 확인할 곳 <b>${need}곳</b> 남았어요${need ? '' : ' 🎉'}
-      ${need ? '' : `<button class="btn sm" data-goto="dash">결과 보기 →</button>`}</div>`) +
+      ${need ? '' : `<button class="btn sm" data-goto="finish">③ 마무리로 →</button>`}</div>`) +
     (recs.length && recs.filter(r => BLOB.has(r.id)).length < recs.length * 0.5 ? `<div class="banner warn">🖼 영수증 사진이 안 보이는 상태예요. 개인정보 보호를 위해 사진은 PC에 저장하지 않고, 파일을 새로 열거나 새로고침하면 사라져요.<br><b>파일 넣기 → ② 첨부증빙 폴더</b>에 같은 폴더를 다시 넣으면 사진이 돌아와요. 이미 고른 통과·반려·수정요청은 그대로 남아요. <button class="btn sm" data-goto="inbox">파일 넣기로 →</button></div>` : '') +
     (OCR.run ? ''
       : OCR.err ? `<div class="banner warn">⚠ 글자 읽기(OCR)가 이 PC에서 시작되지 않았어요: ${esc(OCR.err)}<br>이 문구를 담당자에게 알려 주세요. 그동안 사진 영수증은 사진을 보고 골라 주세요.</div>`
@@ -2654,75 +2786,9 @@ function verdictOf(r) {
   }
   return {cls: 'pass', title: '🟢 자동 통과', body: '검사 규칙에 걸리는 게 없어요.', rest: []};
 }
-function recView(r, idx, total) {
-  const b = BLOB.get(r.id), info = r.auto?.info || {}, v = verdictOf(r);
-  const ph = b && (b.url && !b.pdf || b.prev) ? `<img src="${b.pdf ? b.prev : b.url}" alt="영수증 사진">` : `<div class="noimg">${r.type === 'text' ? '문서 안의 글로 된 영수증' : b && b.pdf ? 'PDF (미리보기 없음)<br>읽은 글자로 검사했어요' : '사진을 보려면 첨부 폴더를<br>1. 파일 넣기에 다시 넣어 주세요<br>(새로고침하면 사진은 사라져요)'}</div>`;
-  const kv = [['결제일시', info['결제일시']], ['가맹점', info['가맹점']], ['카드', info['카드번호'] ? `${info['구분'] || ''} ${info['카드번호']}` : info['구분'] === '현금영수증' ? '현금영수증' : ''], ['사업자번호', info['사업자번호']]].filter(x => x[1]);
-  return `<div class="rcpt" data-id="${esc(r.id)}">
-    <div><div class="ph" data-zoom="1">${ph}</div><div class="fname">${esc(r.name)}${r.w ? ` · ${r.w}×${r.h}` : ''}</div></div>
-    <div class="rmain">
-      <div class="verdict v-${v.cls}">${v.title}<p>${esc(v.body)}</p>
-        ${v.rest.length ? `<details style="margin:6px 0 0"><summary style="color:inherit">다른 확인 사항 ${v.rest.length}개</summary>${reasonList(v.rest)}</details>` : ''}
-        ${r.view?.used?.length ? `<p style="font-size:12.5px">📝 특이사항 반영: ${esc(r.view.used.join(', '))}</p>` : ''}</div>
-      <div class="kv">${kv.map(([k, x]) => `<span>${k}</span><b>${esc(x)}</b>`).join('')}
-        <span>금액</span><span><input type="number" class="amt" value="${amountOf(r) || ''}" placeholder="원" style="width:130px"> <span class="hint">틀리면 고쳐 주세요</span></span></div>
-      <div class="decs">${Object.entries(DEC).map(([k, l], i) => `<button data-d="${k}" class="${r.decision === k ? 'on' : ''} ${!r.decision && v.sug === k ? 'sug' : ''}">${l}<kbd>키 ${i + 1}</kbd></button>`).join('')}</div>
-      <input type="text" class="memo full" placeholder="메모 (반려·수정요청 사유 — 안내문에 들어가요)" value="${esc(r.memo || '')}">
-      ${r.decision === 'reject' || (!r.decision && v.sug === 'reject') ? `<div class="tags" style="margin:6px 0 0">${REJ_WHY.map((t, i) => `<button data-rw="${i}">${esc(t)}</button>`).join('')}</div>` : ''}
-      <details><summary>${r.ocr ? '읽은 글자 보기 · 고치기' : '글자 붙여넣기 (캡처 도구 텍스트 작업 등)'}${r.ocrStage ? ` <span class="pill">글자 읽기 ${r.ocrStage}차에서 끝</span>` : r.ocrFrom ? ` <span class="pill">${esc(r.ocrFrom)}</span>` : b && !b.pdf ? ' <span class="pill">아직 글자 안 읽음</span>' : ''}${r.ocrLeft && r.ocrLeft.length ? ` <span class="pill" style="color:var(--warn)">못 읽은 항목: ${esc(r.ocrLeft.join('·'))}</span>` : ''}</summary>
-        <textarea class="ocr" placeholder="영수증 글자를 붙여 넣으세요">${esc(r.ocr || '')}</textarea>
-        <button class="btn sm ghost recheck">다시 검사</button></details>
-    </div></div>`;
-}
 function reasonList(reasons) {
   const rs = reasons.filter(x => x.type !== 'N');
   return rs.length ? '<ul class="reasons">' + rs.map(x => `<li class="${x.level}">[${esc(TYPES[x.type][0])}] ${esc(x.msg)}</li>`).join('') + '</ul>' : '';
-}
-function renderGroup() {
-  const g = UI.group, el = $('#clubMain');
-  if (!groups().length) { el.innerHTML = `<div class="card empty-big"><b>아직 넣은 파일이 없어요</b>1. 파일 넣기에서 명단과 첨부 폴더를 넣으면 자동으로 검사해서 확인할 것만 여기 보여드려요.<br><button class="btn" data-goto="inbox" style="margin-top:12px">파일 넣기로 →</button></div>`; bindGoto(el); return; }
-  if (!g || !docsOf(g).length) {
-    const left = needList().length;
-    el.innerHTML = `<div class="card empty-big">${left ? `<b>왼쪽에서 동호회를 골라 주세요</b>확인할 곳 ${left}곳이 남았어요.<br><button class="btn" id="startNext" style="margin-top:12px">첫 번째부터 시작 →</button>` : `<div style="font-size:40px">🎉</div><b>모든 동호회 검토가 끝났어요</b>반려·보완 안내문과 이번 달 결과를 확인해 보세요.<br><button class="btn" data-goto="dash" style="margin-top:12px">결과 보기 →</button>`}</div>`;
-    const sn = $('#startNext'); if (sn) sn.onclick = nextClub; bindGoto(el); return;
-  }
-  const s = groupState(g), list = navList(g), cur = UI.cur && D.recs[UI.cur] ? D.recs[UI.cur] : null, idx = cur ? list.indexOf(cur) : -1;
-  const autoDone = docOrder(g).filter(r => !r.decision && decOf(r));
-  let html = `<div class="card"><div class="rhead"><h2>${esc(g)}</h2>${whoHtml(g)}<span class="hint" style="margin:0">${cur ? `확인할 영수증 ${idx + 1} / ${list.length}` : `영수증 ${s.n}장`}${s.autoPass ? ` · 자동 통과 ${s.autoPass}장` : ''}</span>
-    ${list.length > 1 ? `<div class="nav"><button class="btn sm ghost" id="prevR">← 이전</button><button class="btn sm ghost" id="nextR">다음 →</button></div>` : ''}</div>`;
-  if (s.limitOver) { const sp = support(g); html += `<div class="banner warn">💰 인정 영수증 합계 <b>${won(sp.ok)}</b>가 지원금 한도 <b>${won(sp.limit)}</b>를 넘어요 → 한도까지만 지원돼요. <button class="btn sm" id="ackLimit">확인했어요</button></div>`; }
-  if (!s.n) {
-    const notes = docsOf(g).map(d => d.note).filter(Boolean);
-    html += `<div class="verdict v-reject">🔴 영수증을 찾지 못했어요<p>첨부파일에서 영수증 사진을 찾지 못했어요. 첨부를 빠뜨렸을 수 있어요.${notes.length ? ' (' + esc(notes.join(' / ')) + ')' : ''}</p></div>
-      <div class="decs" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-gd="supp" class="${D.gdec[g] === 'supp' ? 'on' : ''}" style="border-color:var(--suppc);color:var(--suppc)">보완요청</button><button data-gd="ok" class="${D.gdec[g] === 'ok' ? 'on' : ''}" style="border-color:var(--ok);color:var(--ok)">문제 없음</button></div>`;
-  } else if (cur) html += recView(cur, idx, list.length);
-  else if (!s.limitOver) {
-    const dec = recsOf(g).filter(r => r.decision === 'reject' || r.decision === 'supp').length;
-    html += `<div class="donebox"><div class="bigicon">✅</div><h3 style="margin:8px 0 4px">이 동호회는 끝났어요</h3><p class="hint">${dec ? `반려·보완 ${dec}건 → 오른쪽 '안내문'에 초안이 있어요` : '모두 통과예요'}</p>
-      <button class="btn big" id="nextClub">다음 동호회로 → <kbd style="font-size:11px;opacity:.8">Enter</kbd></button></div>`;
-  }
-  if (autoDone.length) html += `<details class="more"><summary>자동으로 처리된 영수증 ${autoDone.length}장 보기 (자동 통과 ${autoDone.filter(r => decOf(r) === 'pass').length} · 영수증 아님 ${autoDone.filter(r => decOf(r) === 'skip').length})</summary>
-    <div class="autostrip">${autoDone.map(r => `<button data-open="${esc(r.id)}"><span class="badge b-${decOf(r)}">${DEC[decOf(r)]}</span> ${esc(r.name)}</button>`).join('')}</div></details>`;
-  const bodies = docsOf(g).filter(d => d.text && !d.receiptText);
-  html += '</div>';
-  el.innerHTML = html;
-  bindGoto(el);
-  const go = d => { const L = navList(g); if (!L.length) return; let i = L.findIndex(r => r.id === UI.cur); i = i < 0 ? 0 : (i + d + L.length) % L.length; UI.cur = L[i].id; renderGroup(); renderSide(); };
-  if ($('#prevR')) { $('#prevR').onclick = () => go(-1); $('#nextR').onclick = () => go(1); }
-  if ($('#nextClub')) $('#nextClub').onclick = nextClub;
-  if ($('#ackLimit')) $('#ackLimit').onclick = () => { D.gack[g] = true; changed(); };
-  el.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => { D.gdec[g] = D.gdec[g] === b.dataset.gd ? undefined : b.dataset.gd; changed(); });
-  el.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { UI.cur = b.dataset.open; renderGroup(); renderSide(); });
-  const card = el.querySelector('.rcpt');
-  if (card) {
-    const r = D.recs[card.dataset.id];
-    card.querySelectorAll('.decs button').forEach(b => b.onclick = () => decide(r, b.dataset.d));
-    card.querySelector('.memo').onchange = e => { r.memo = e.target.value.trim(); save(); renderSide(); };
-    card.querySelectorAll('[data-rw]').forEach(b => b.onclick = () => { r.memo = REJ_WHY[+b.dataset.rw]; if (r.decision !== 'reject') decide(r, 'reject'); else changed(); });
-    card.querySelector('.amt').onchange = e => { r.amount = e.target.value === '' ? null : +e.target.value; save(); renderSide(); };
-    card.querySelector('.recheck').onclick = () => { const t = card.querySelector('.ocr').value.trim(); r.ocr = t || null; r.ocrFrom = t ? (r.ocrFrom === 'OCR' ? 'OCR(수정)' : r.ocrFrom || '직접 입력') : ''; recheck(r); changed(); };
-    card.querySelector('[data-zoom]').onclick = () => { const b = BLOB.get(r.id); if (b && (b.url && !b.pdf || b.prev)) { $('#viewerImg').src = b.pdf ? b.prev : b.url; $('#viewer').style.display = 'flex'; } };
-  }
 }
 function bindGoto(el) { el.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => showTab(b.dataset.goto)); }
 function decide(r, d) {
@@ -2737,13 +2803,6 @@ function decide(r, d) {
   changed();
 }
 function changed() { computeViews(); save(); renderClubList(); renderReviewBanner(); renderGroup(); renderSide(); updateNav(); }
-document.addEventListener('keydown', e => {
-  if (!$('#review').classList.contains('on') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') || e.ctrlKey || e.metaKey || e.altKey || $('#modal').classList.contains('on')) return;
-  if ('1234'.includes(e.key) && e.key.length === 1 && UI.cur && D.recs[UI.cur]) { e.preventDefault(); decide(D.recs[UI.cur], Object.keys(DEC)[+e.key - 1]); }
-  else if ((e.key === 'ArrowRight' || e.key === 'j') && $('#nextR')) { e.preventDefault(); $('#nextR').click(); }
-  else if ((e.key === 'ArrowLeft' || e.key === 'k') && $('#prevR')) { e.preventDefault(); $('#prevR').click(); }
-  else if (e.key === 'Enter' && $('#nextClub')) { e.preventDefault(); nextClub(); }
-});
 // 안내문: 담당자가 플로우로 보내는 말투 그대로 (인사 → 동호회 → 영수증별 사유 → 재송부 부탁)
 const SAY = {
   E1: '계좌이체·현금성 결제 내역으로, BGF리테일 사업자 현금영수증(지출증빙) 처리 시 증빙이 가능합니다! 사업자 현금영수증 전환 후 캡쳐본 전달 주시면 증빙 보완하도록 하겠습니다. 홈택스에서 전환 부탁드리겠습니다~',
@@ -2814,45 +2873,6 @@ ${club} 첨부증빙 관련하여 플로우드립니다.
 
 ${body.join('\n')}
 ${close}`.replace('안녕하십니까 ,', '안녕하십니까,');
-}
-function renderSide() {
-  const g = UI.group, el = $('#clubSide');
-  if (!g || !docsOf(g).length) { el.innerHTML = ''; return; }
-  const docs = docsOf(g).filter(d => d.text && !d.receiptText);
-  const notes = D.notes.map((n, i) => ({...n, i})).filter(n => sameGroup(n.group, g));
-  const sp = support(g), msg = noticeText(g), cur = UI.cur && D.recs[UI.cur];
-  const T = UI.side;
-  let body = '';
-  if (T === 'note') {
-    const c1 = cur && cur.view?.reasons.some(x => x.type === 'C1') && cur.view.used.length;
-    body = (c1 ? `<div class="tipbox">💡 특이사항에 '${esc(cur.view.used.join(', '))}' 내용이 있어요 → 업무시간 결제는 <b>통과</b>해도 돼요</div>` : '')
-      + docs.map(d => `<div class="msg">📝 <b>첨부 본문</b>\n${esc(d.text.slice(0, 500))}</div>`).join('')
-      + notes.map(n => `<div class="msg">📌 ${esc(n.text)}\n<button class="btn sm ghost" data-deln="${n.i}">삭제</button></div>`).join('')
-      + (!docs.length && !notes.length ? '<p class="hint">첨부 문서에 적힌 글이 없어요.</p>' : '')
-      + `<label class="l">e-HR 본문 붙여넣기</label><textarea id="noteIn" placeholder="예: 반차 사용, 도서구매 증빙용·금액 제외" style="min-height:70px"></textarea><button class="btn sm" id="noteAdd">특이사항 추가</button>`;
-  } else if (T === 'money') {
-    body = `<div class="kv2">
-      <span>회원 수</span><span class="v">${sp.members ? sp.members + '명' : '-'}</span>
-      <span>활동 인원</span><span class="v"><input type="number" id="headIn" min="0" value="${sp.heads || ''}" style="width:72px">명</span>
-      <span>인정 영수증 합계</span><span class="v">${won(sp.ok)}</span>
-      <span>인당 한도 (${won(sp.per)} × 인원)</span><span class="v">${sp.heads ? won(sp.heads * sp.per) : '-'}</span>
-      <span>동호회 지원금 한도</span><span class="v">${sp.limit ? won(sp.limit) : '-'}</span>
-      <span><b>예상 지원금</b></span><span class="v"><b>${sp.pay != null ? won(sp.pay) : '인원 또는 한도 필요'}</b></span></div>
-      ${sp.unread ? `<p class="hint" style="margin-top:8px">금액을 못 읽은 영수증 ${sp.unread}장 — 영수증 화면의 금액 칸에 넣으면 합계에 들어가요.</p>` : ''}
-      ${sp.limit && sp.ok > sp.limit ? `<p class="hint" style="color:var(--warn)">한도 초과 → ${won(sp.limit)}까지 지원</p>` : ''}
-      <p class="hint" style="margin-top:8px">회원 수·지원금 한도는 1. 파일 넣기의 명단에서 가져와요.</p>`;
-  } else {
-    body = `<label class="l" style="margin-top:0">보완 기한 (모든 동호회 공통)</label><input type="text" id="dueIn" class="full" value="${esc(D.due || '')}" placeholder="예: 12.03(목) 18:00">
-      ${msg ? `<div class="msg" id="msgBox" style="margin-top:8px">${esc(msg)}</div><button class="btn sm" id="msgCopy">복사</button>` : `<p class="hint" style="margin-top:8px">반려(자동 반려 포함)·보완요청 영수증이 있으면 사유와 보완 방법이 담긴 안내문이 여기 자동으로 만들어져요.</p>`}`;
-  }
-  el.innerHTML = `<div class="card"><div class="stabs">${[['note', '특이사항'], ['money', '지원금'], ['msg', '안내문' + (msg ? ' •' : '')]].map(([k, l]) => `<button data-st="${k}" class="${T === k ? 'on' : ''}">${l}</button>`).join('')}</div>${body}</div>
-    <p class="hint">이 동호회 검토 시간 <b id="timeNow">${mmss(D.timing[g])}</b></p>`;
-  el.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { UI.side = b.dataset.st; renderSide(); });
-  if ($('#noteAdd')) $('#noteAdd').onclick = () => { const t = $('#noteIn').value.trim(); if (!t) return; D.notes.push({group: g, text: t.slice(0, 3000), at: Date.now()}); changed(); };
-  el.querySelectorAll('[data-deln]').forEach(b => b.onclick = () => { D.notes.splice(+b.dataset.deln, 1); changed(); });
-  if ($('#headIn')) $('#headIn').onchange = e => { D.heads[g] = e.target.value === '' ? null : +e.target.value; save(); renderSide(); };
-  if ($('#dueIn')) $('#dueIn').onchange = e => { D.due = e.target.value.trim(); save(); renderSide(); };
-  if ($('#msgCopy')) $('#msgCopy').onclick = () => copyText($('#msgBox').textContent, $('#msgCopy'));
 }
 function copyText(t, btn) {
   const label = btn.textContent;
@@ -2977,7 +2997,7 @@ function renderDash() {
   const top = tps[0] && TYPES[tps[0][0]];
   const tname = t => TYPES[t][0].replace(/^[①-⑳]\s*/, '');
   let summ, good, warn, next;
-  if (!m.groups) summ = '아직 넣은 파일이 없어요. 1. 파일 넣기에서 시작해 주세요.';
+  if (!m.groups) summ = '아직 넣은 파일이 없어요. ① 넣기에서 시작해 주세요.';
   else summ = `${m.groups}개 동호회 중 <b>${m.gPass}개는 바로 통과</b>, ${m.gFlag}개는 반려·보완을 요청했어요.` + (m.gNeed ? ` 아직 ${m.gNeed}곳은 검토 중이에요.` : '') + (top ? ` 가장 많은 사유는 <b>${esc(tname(tps[0][0]))}</b>예요.` : '');
   const rate = pct(m.autoPass, m.recs), prate = prev ? pct(prev.autoPass, prev.recs) : null;
   if (prev && prev.recs && rate > prate) good = `자동 통과 비율이 지난달 ${prate}% → ${rate}%로 올랐어요`;
@@ -3018,23 +3038,35 @@ function renderDash() {
     : '<div class="empty">아직 없어요.</div>';
   tipOn($('#dash'));
 }
-$('#allNotices').onclick = () => {
+function noticesHtml() {
+  const gs = groups().filter(g => noticeText(g)), all = gs.map(noticeText);
+  const fix = D.gfix || {};
+  const meHint = !(S.myName || '').trim() ? `<div class="banner warn">안내문 인사에 들어갈 <b>내 이름·직위</b>를 적어 주세요: <input type="text" id="nmName" placeholder="이름" style="width:90px"> <input type="text" id="nmPos" placeholder="직위 (예: 책임)" style="width:110px"> <button class="btn sm" id="nmSave">저장</button></div>` : '';
+  if (!all.length) return meHint + '<p class="hint">반려·보완으로 고른 곳이 없어요.</p>';
+  const tbl = `<div style="overflow:auto;margin:10px 0"><table><thead><tr><th>동호회</th><th>구분</th><th>성명</th><th>직위</th><th>조직</th><th>비고 (보완 사유)</th><th style="text-align:center">보완 완료</th></tr></thead><tbody>${gs.map(g => { const w = whoOf(g); return `<tr><td>${esc(g)}</td><td>${noticeKind(g)}</td><td>${w.length ? w.map(p => `<b>${esc(p.name)}</b>`).join(', ') : '<span class="hint" style="margin:0">명단에 성명 없음</span>'}</td><td>${esc(w.map(p => p.pos).join(', '))}</td><td>${esc(w.map(p => p.org).join(', '))}</td><td style="font-size:12.5px">${esc(noticeNote(g))}</td><td style="text-align:center"><label style="cursor:pointer"><input type="checkbox" data-fix="${esc(g)}" ${fix[g] ? 'checked' : ''} style="width:18px;height:18px;vertical-align:middle"> <span class="hint" style="margin:0">${fix[g] ? esc(fix[g]) : ''}</span></label></td></tr>`; }).join('')}</tbody></table></div>`;
+  return `${meHint}<p class="hint"><span class="pill" id="fixCnt">보완 완료 ${gs.filter(x => fix[x]).length} / ${gs.length}곳</span> 받는 분 직위는 명단에서 자동으로 들어가요. 하나씩 복사하거나 한꺼번에 복사할 수 있어요.</p>${tbl}
+    <button class="btn ghost" id="cpWho">보낼 사람 목록 복사 (엑셀에 붙여넣기)</button> <button class="btn" id="cpAll">안내문 전체 복사</button>
+    <details class="extra" style="margin-top:12px"><summary>안내문 ${all.length}건 하나씩 보기</summary>${all.map((t, i) => { const w = whoOf(gs[i]); return `<div class="hint" style="margin:16px 0 4px"><b>${esc(gs[i])}</b>${w.length ? ` → ${esc(w.map(p => `${p.name} ${p.pos || ''}`.trim()).join(', '))}` : ''}</div><div class="msg" style="max-height:none">${esc(t)}</div><button class="btn sm ghost" data-cp="${i}">이 안내문 복사</button>`; }).join('')}</details>`;
+}
+function noticesBind(body, again) {
   const gs = groups().filter(g => noticeText(g)), all = gs.map(noticeText);
   const tsv = ['동호회\t구분\t성명\t직위\t조직\t사번\t비고(보완 사유)\t보완 완료', ...gs.flatMap(g => { const w = whoOf(g); return (w.length ? w : [{}]).map(p => [g, noticeKind(g), p.name || '', p.pos || '', p.org || '', p.id || '', noticeNote(g), (D.gfix || {})[g] ? '완료 ' + D.gfix[g] : ''].join('\t')); })].join('\n');
-  const tbl = gs.length ? `<div style="overflow:auto;margin:10px 0"><table><thead><tr><th>동호회</th><th>구분</th><th>성명</th><th>직위</th><th>조직</th><th>비고 (보완 사유)</th><th style="text-align:center">보완 완료</th></tr></thead><tbody>${gs.map(g => { const w = whoOf(g); return `<tr><td>${esc(g)}</td><td>${noticeKind(g)}</td><td>${w.length ? w.map(p => `<b>${esc(p.name)}</b>`).join(', ') : '<span class="hint" style="margin:0">명단에 성명 없음</span>'}</td><td>${esc(w.map(p => p.pos).join(', '))}</td><td>${esc(w.map(p => p.org).join(', '))}</td><td style="font-size:12.5px">${esc(noticeNote(g))}</td><td style="text-align:center"><label style="cursor:pointer"><input type="checkbox" data-fix="${esc(g)}" ${(D.gfix || {})[g] ? 'checked' : ''} style="width:18px;height:18px;vertical-align:middle"> <span class="hint" style="margin:0">${(D.gfix || {})[g] ? esc(D.gfix[g]) : ''}</span></label></td></tr>`; }).join('')}</tbody></table></div><button class="btn ghost" id="cpWho">보낼 사람 목록 복사 (엑셀에 붙여넣기)</button> ` : '';
-  const meHint = !(S.myName || '').trim() ? `<div class="banner warn">안내문 인사에 들어갈 <b>내 이름·직위</b>를 적어 주세요: <input type="text" id="nmName" placeholder="이름" style="width:90px"> <input type="text" id="nmPos" placeholder="직위 (예: 책임)" style="width:110px"> <button class="btn sm" id="nmSave">저장</button></div>` : '';
-  const body = openModal(`<h2>반려·보완 안내문 ${all.length}건 <span class="pill" id="fixCnt">보완 완료 ${gs.filter(x => (D.gfix || {})[x]).length} / ${gs.length}곳</span></h2>${meHint}${all.length ? `<p class="hint">누구에게 보낼지 먼저 보고, 동호회마다 안내문을 하나씩 복사해서 보내거나 한꺼번에 복사할 수 있어요. 받는 분 직위는 명단에서 자동으로 들어가요.</p>${tbl}<button class="btn" id="cpAll">전체 복사</button>
-    ${all.map((t, i) => { const w = whoOf(gs[i]); return `<div class="hint" style="margin:16px 0 4px"><b>${esc(gs[i])}</b>${w.length ? ` → ${esc(w.map(p => `${p.name} ${p.pos || ''}`.trim()).join(', '))}` : ''}</div><div class="msg" style="max-height:none">${esc(t)}</div><button class="btn sm ghost" data-cp="${i}">이 안내문 복사</button>`; }).join('')}` : '<p class="hint">반려·보완으로 고른 곳이 없어요.</p>'}`);
-  if ($('#cpAll')) $('#cpAll').onclick = () => copyText(all.join('\n\n────────────\n\n'), $('#cpAll'));
-  if ($('#cpWho')) $('#cpWho').onclick = () => copyText(tsv, $('#cpWho'));
-  if (body.querySelector('#nmSave')) body.querySelector('#nmSave').onclick = () => { S.myName = body.querySelector('#nmName').value.trim(); S.myPos = body.querySelector('#nmPos').value.trim(); localStorage.setItem(SKEY, JSON.stringify(S)); if ($('#sMyName')) { $('#sMyName').value = S.myName; $('#sMyPos').value = S.myPos; } $('#allNotices').onclick(); };
+  const q = s => body.querySelector(s);
+  if (q('#cpAll')) q('#cpAll').onclick = () => copyText(all.join('\n\n────────────\n\n'), q('#cpAll'));
+  if (q('#cpWho')) q('#cpWho').onclick = () => copyText(tsv, q('#cpWho'));
+  if (q('#nmSave')) q('#nmSave').onclick = () => { S.myName = q('#nmName').value.trim(); S.myPos = q('#nmPos').value.trim(); localStorage.setItem(SKEY, JSON.stringify(S)); if ($('#sMyName')) { $('#sMyName').value = S.myName; $('#sMyPos').value = S.myPos; } (again || (() => {}))(); };
   body.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => copyText(all[+b.dataset.cp], b));
   body.querySelectorAll('[data-fix]').forEach(c => c.onchange = () => {
     D.gfix = D.gfix || {}; const g = c.dataset.fix, d = new Date();
     if (c.checked) D.gfix[g] = `${d.getMonth() + 1}/${d.getDate()}`; else delete D.gfix[g];
     c.nextElementSibling.textContent = D.gfix[g] || ''; save(true);
-    const n = gs.filter(x => D.gfix[x]).length; $('#fixCnt').textContent = `보완 완료 ${n} / ${gs.length}곳`;
+    q('#fixCnt').textContent = `보완 완료 ${gs.filter(x => D.gfix[x]).length} / ${gs.length}곳`;
   });
+}
+$('#allNotices').onclick = () => {
+  const n = groups().filter(g => noticeText(g)).length;
+  const body = openModal(`<h2>반려·보완 안내문 ${n}건</h2>` + noticesHtml());
+  noticesBind(body, () => $('#allNotices').onclick());
 };
 
 /* ============================================================
@@ -3812,7 +3844,7 @@ function sortRender() {
   });
   sortRenameRender(); $('#rnFileInfo').textContent = `✓ 받은 파일 ${it.length}개 (자동으로 나눔)`;
   go.disabled = !it.length;
-  $('#goHint').textContent = `첨부증빙 ${nEvi}개는 증빙 검토로, 활동보고서 ${nRep}개는 활동 관리로 넣어요` + (lost.length ? ` · 동호회를 못 찾은 ${lost.length}개는 파일 이름 그대로 넣어요` : '');
+  $('#goHint').textContent = `첨부증빙 ${nEvi}개와 활동보고서 ${nRep}개를 동호회별로 붙여 ② 동호회 검토에 같이 보여 드려요` + (lost.length ? ` · 동호회를 못 찾은 ${lost.length}개는 파일 이름 그대로 넣어요` : '');
 }
 async function sortGo() {
   const it = SORT.items, used = new Set();
@@ -3914,27 +3946,348 @@ function ehrRows() {
   gs.filter(g => !used.has(g)).forEach(g => out.push({...one(g, [g], g), extra: true}));
   return out;
 }
-function ehrOpen() {
-  const rows = ehrRows(); if (!rows.length) return alert('명단이나 첨부증빙을 먼저 넣어 주세요.');
+function ehrData() {
+  const rows = ehrRows();
   const head = (() => { const v = $('#rnRoster').value.split(/\r?\n/).find(l => /\t/.test(l) && /동호회\s*명/.test(l)); return v ? v.split('\t').map(s => s.trim()) : ['동호회명', '회원 수', '지원금 한도']; })();
   const add = ['검토 결과', '실사용금액(인정 영수증 합계)', '지원금액(한도 적용)', '금액 못 읽은 영수증', '수정요청·반려 사유'];
   const line = r => [...head.map((_, i) => r.src[i] ?? ''), r.결과, r.실사용금액, r.지원금액, r.못읽은금액 || '', r.사유];
   const tsv = [[...head, ...add], ...rows.map(line)].map(a => a.map(x => String(x).replace(/[\t\n]/g, ' ')).join('\t')).join('\n');
   const col = k => rows.filter(r => !r.extra).map(r => r[k]).join('\n');
   const unread = rows.filter(r => +r.못읽은금액 > 0), doing = rows.filter(r => r.결과 === '검토 중');
-  const body = openModal(`<h2>📋 e-HR 입력용 표 <span class="hint" style="margin:0">명단(엑셀) 순서 그대로</span></h2>
-    ${doing.length || unread.length ? `<div class="banner warn">${doing.length ? `아직 검토 중인 동호회 ${doing.length}곳은 금액이 바뀔 수 있어요. ` : ''}${unread.length ? `<b>금액을 못 읽은 영수증이 있는 곳 ${unread.length}곳</b>(${esc(unread.slice(0, 4).map(r => r.club).join(', '))}${unread.length > 4 ? ' …' : ''}) — 증빙 검토 화면의 금액 칸에 넣어야 합계가 맞아요.` : ''}</div>` : ''}
+  return {rows, head, add, line, tsv, col, html: `    ${doing.length || unread.length ? `<div class="banner warn">${doing.length ? `아직 검토 중인 동호회 ${doing.length}곳은 금액이 바뀔 수 있어요. ` : ''}${unread.length ? `<b>금액을 못 읽은 영수증이 있는 곳 ${unread.length}곳</b>(${esc(unread.slice(0, 4).map(r => r.club).join(', '))}${unread.length > 4 ? ' …' : ''}) — 증빙 검토 화면의 금액 칸에 넣어야 합계가 맞아요.` : ''}</div>` : ''}
     <p class="hint">엑셀 명단과 <b>줄 순서가 같아요</b>. 금액 열만 복사해서 엑셀의 해당 열 첫 칸에 붙여 넣으면 그대로 맞아 들어가요.</p>
     <div class="row"><button class="btn" id="ehrAmt">실사용금액 열만 복사</button><button class="btn" id="ehrPay">지원금액 열만 복사</button><button class="btn ghost" id="ehrRes">검토 결과 열만 복사</button><button class="btn ghost" id="ehrAll">표 전체 복사</button><button class="btn ghost" id="ehrCsv">엑셀(CSV) 받기</button></div>
     <div style="overflow:auto;max-height:460px;margin-top:10px"><table><thead><tr><th class="num">#</th><th>동호회</th><th>검토 결과</th><th class="num">실사용금액</th><th class="num">지원금액</th><th class="num">못 읽은 금액</th><th>사유</th></tr></thead><tbody>${rows.map((r, i) => `<tr${r.extra ? ' style="opacity:.7"' : ''}><td class="num">${r.extra ? '+' : i + 1}</td><td><b>${esc(r.club)}</b>${r.extra ? ' <span class="pill">명단에 없음</span>' : ''}</td><td>${esc(r.결과)}</td><td class="num">${r.실사용금액 === '' ? '' : won(r.실사용금액)}</td><td class="num">${r.지원금액 === '' ? '' : won(r.지원금액)}</td><td class="num">${+r.못읽은금액 ? `<b style="color:var(--warn)">${r.못읽은금액}장</b>` : ''}</td><td style="font-size:12.5px">${esc(r.사유)}</td></tr>`).join('')}</tbody></table></div>
-    ${rows.some(r => r.extra) ? '<p class="hint">「명단에 없음」 줄은 엑셀에 없는 동호회라 금액 열 복사에서 빠져요. 파일 이름의 동호회를 명단 이름으로 맞춰 주세요.</p>' : ''}`);
+    ${rows.some(r => r.extra) ? '<p class="hint">「명단에 없음」 줄은 엑셀에 없는 동호회라 금액 열 복사에서 빠져요. 파일 이름의 동호회를 명단 이름으로 맞춰 주세요.</p>' : ''}`};
+}
+function ehrHtml() { return ehrData().html; }
+function ehrBind(body) {
+  const {rows, head, add, line, tsv, col} = ehrData();
   body.querySelector('#ehrAmt').onclick = e => copyText(col('실사용금액'), e.target);
   body.querySelector('#ehrPay').onclick = e => copyText(col('지원금액'), e.target);
   body.querySelector('#ehrRes').onclick = e => copyText(col('결과'), e.target);
   body.querySelector('#ehrAll').onclick = e => copyText(tsv, e.target);
   body.querySelector('#ehrCsv').onclick = () => csv([[...head, ...add], ...rows.map(line)], `e-HR_입력용_${S.month}.csv`);
 }
+function ehrOpen() {
+  if (!ehrRows().length) return alert('명단이나 첨부증빙을 먼저 넣어 주세요.');
+  const body = openModal('<h2>📋 e-HR 입력용 표 <span class="hint" style="margin:0">명단(엑셀) 순서 그대로</span></h2>' + ehrHtml()); ehrBind(body);
+}
 $('#ehrTable').onclick = ehrOpen;
+
+/* ============================================================
+   새 화면 (12.29): 동호회 하나를 누르면 한 페이지에 전부
+   순서: 요약 숫자 → 활동보고서 → 확인할 것 → 자동 통과 → 활동보고서와 대조 → 특이사항·안내문
+   ============================================================ */
+const RV = {expand: new Set()};
+const wonS = n => n == null || n === '' ? '-' : (+n || 0).toLocaleString('ko-KR') + '원';
+
+/* ---------- 왼쪽 동호회 목록 (엑셀 순서) ---------- */
+function renderClubList() {
+  const gs = clubRows(), need = gs.filter(x => x.need), f = UI.filter;
+  $('#cntReview').textContent = gs.length ? (need.length ? `${need.length}곳 남음` : '✓') : '';
+  if (!gs.length) { $('#clubList').innerHTML = ''; return; }
+  const doneN = gs.length - need.length;
+  const list = gs.map((x, i) => ({...x, no: i + 1})).filter(x => (f === 'all' || (f === 'need' && x.need) || (f === 'done' && !x.need)) && (!UI.q || sq(x.g).includes(sq(UI.q)) || whoOf(x.g).some(p => sq(p.name).includes(sq(UI.q)))));
+  const right = x => !x.need ? '완료' : x.st === 'empty' ? '파일 없음' : x.open ? `${x.open}건` : '한도 확인';
+  $('#clubList').innerHTML = `<div class="nprog"><b>${doneN}</b> / ${gs.length}곳 완료</div><div class="nbar"><i style="width:${Math.round(doneN / gs.length * 100)}%"></i></div>
+    <input type="text" id="cq" class="nsearch" placeholder="동호회·대표자 찾기" value="${esc(UI.q)}">
+    <div class="nfil">${[['need', '확인할 곳', need.length], ['done', '완료', doneN], ['all', '전체', gs.length]].map(([k, l, n]) => `<button data-f="${k}" class="${f === k ? 'on' : ''}">${l} ${n}</button>`).join('')}</div>` +
+    (list.length ? list.map(x => { const w = whoOf(x.g)[0]; return `<button class="nit ${x.g === UI.group ? 'on' : ''}" data-g="${esc(x.g)}"><span class="nno">${x.no}</span><span class="dot ${DOT[x.dot][0]}" title="${DOT[x.dot][1]}"></span><span class="nnm">${esc(x.g)}${w ? `<small>${esc(w.name)} ${esc(w.pos || '')}</small>` : ''}</span><span class="nrt ${x.dot === 'bad' ? 'bad' : ''}">${right(x)}</span></button>`; }).join('')
+      : `<div class="empty">${f === 'need' ? '확인할 곳이 없어요 🎉' : '해당하는 동호회가 없어요.'}</div>`);
+  $('#clubList').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { UI.filter = b.dataset.f; renderClubList(); });
+  $('#clubList').querySelectorAll('[data-g]').forEach(b => b.onclick = () => openGroup(b.dataset.g));
+  const cq = $('#cq'); cq.oninput = () => { UI.q = cq.value; const pos = cq.selectionStart; renderClubList(); const n = $('#cq'); n.focus(); n.setSelectionRange(pos, pos); };
+}
+// 다음·이전 동호회도 엑셀 순서로
+function needList() { return clubRows().filter(x => x.need); }
+function nextClub() {
+  const rows = clubRows(), i = rows.findIndex(x => x.g === UI.group);
+  const after = rows.slice(i + 1).concat(rows.slice(0, Math.max(i, 0))).filter(x => x.need && x.g !== UI.group);
+  if (after.length) openGroup(after[0].g); else { UI.group = null; UI.cur = null; renderClubList(); renderGroup(); }
+}
+function prevClub() {
+  const rows = clubRows(), i = rows.findIndex(x => x.g === UI.group);
+  if (i > 0) openGroup(rows[i - 1].g);
+}
+function openGroup(g) {
+  UI.group = g; RV.expand.clear();
+  const first = docOrder(g).find(r => !decOf(r));
+  UI.cur = first ? first.id : null;
+  renderClubList(); renderGroup();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 활동보고서 읽기: 일시·인원·장소·내용으로 나누기 ---------- */
+function repsOf(g) {
+  try { return lsGet(REP_KEY(S.month), []).filter(r => !r.err && (r.gTo ? r.gTo === g : clubMatch(r.club, g))); } catch (e) { return []; }
+}
+function repParse(text) {
+  const f = {date: '', people: '', place: '', body: []};
+  let cur = null;
+  const lines = String(text || '').replace(/\r/g, '').split('\n').map(s => s.trim()).filter(Boolean)
+    .filter(s => !/^[●※▶■□◆◇○▷►]/.test(s) && !/작성\s*요령|요청\s*사항|기재\s*시|정확히\s*작성|예시\)|최소\s*활동\s*인원/.test(s));
+  for (const ln of lines) {
+    const m = /^(?:활동\s*)?(일시|일자|날짜|인원|참석\s*인원|참여\s*인원|장소|내용)\s*(?:[:：]\s*|$)(.*)$/.exec(ln);
+    if (m && (/^활동/.test(ln) || /[:：]/.test(ln) || ln.length <= 6)) {
+      cur = /일시|일자|날짜/.test(m[1]) ? 'date' : /인원/.test(m[1]) ? 'people' : /장소/.test(m[1]) ? 'place' : 'body';
+      if (m[2]) put(cur, m[2]);
+      continue;
+    }
+    if (!cur) continue;                                   // 제목줄(「○○」 동호회 활동 보고 등)은 건너뜀
+    if (cur !== 'body' && f[cur] && (ln.length > 40 || f[cur].length > 60)) cur = 'body';
+    put(cur, ln);
+  }
+  function put(k, v) { if (k === 'body') f.body.push(v); else f[k] = f[k] ? f[k] + ' ' + v : v; }
+  // 줄 조각을 문단으로: 날짜·글머리로 시작하면 새 문단
+  const paras = [];
+  f.body.forEach(l => { if (!paras.length || /^(\d{1,2}\s*[월./]\s*\d{1,2}|[-·•▪◦*]|\d+[.)]\s|\[)/.test(l) || /[.!?。~)]$/.test(paras[paras.length - 1]) && l.length > 25) paras.push(l); else paras[paras.length - 1] += ' ' + l; });
+  f.paras = paras;
+  return f;
+}
+const markRead = t => esc(t).replace(new RegExp(RX_REFLECT.source, 'g'), m => `<mark>${m}</mark>`);
+function daysIn(s) {   // "11.19", "11월 19일", "2026-11-08" → ['11-19', ...]
+  const out = new Set(), t = String(s || '');
+  for (const m of t.matchAll(/(?:20\d{2}\s*[-./년]\s*)?(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?/g)) { const mo = +m[1], d = +m[2]; if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) out.add(mo + '-' + d); }
+  for (const m of t.matchAll(/(?:^|[^\d.\-/월])(\d{1,2})\s*일(?![차정])/g)) { const [, mm] = S.month.split('-').map(Number); const d = +m[1]; if (d >= 1 && d <= 31) out.add(mm + '-' + d); }
+  return out;
+}
+const rDay = r => { const m = /(\d{4})-(\d{2})-(\d{2})/.exec(r.auto?.info?.['결제일시'] || ''); return m ? (+m[2]) + '-' + (+m[3]) : null; };
+const rWhen = r => { const m = /(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}:\d{2}))?/.exec(r.auto?.info?.['결제일시'] || ''); if (!m) return ''; const d = new Date(+m[1], +m[2] - 1, +m[3]); return `${+m[2]}/${+m[3]} (${'일월화수목금토'[d.getDay()]})${m[4] ? ' ' + m[4] : ''}`; };
+
+/* ---------- 영수증·활동사진 모아 보기 (좌우 넘기기) ---------- */
+const LB = {items: [], i: 0, z: 1, x: 0, y: 0};
+function lbItems(g) {
+  const out = [];
+  docOrder(g).forEach((r, k) => { const b = BLOB.get(r.id); if (b && (b.url && !b.pdf || b.prev)) out.push({src: b.pdf ? b.prev : b.url, label: `영수증 ${k + 1}${r.auto?.info?.['가맹점'] ? ' · ' + r.auto.info['가맹점'] : ''}`, id: r.id}); });
+  repsOf(g).forEach(rep => (REPIMG.get(rep.id) || []).forEach((p, k) => out.push({src: p.full, thumb: p.thumb, label: `활동사진 ${k + 1}`, rep: rep.id + '|' + k})));
+  return out;
+}
+function lbOpen(items, i) {
+  if (!items.length) return;
+  LB.items = items; LB.i = Math.max(0, Math.min(i, items.length - 1));
+  let el = $('#lb');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'lb';
+    el.innerHTML = `<div class="lbbar"><b id="lbT"></b><span id="lbN"></span><button class="lbx" id="lbX" aria-label="닫기">✕</button></div>
+      <div class="lbstage" id="lbStage"><button class="lbarr l" id="lbL" aria-label="이전">‹</button><img id="lbImg" alt="" draggable="false"><button class="lbarr r" id="lbR" aria-label="다음">›</button></div>
+      <div class="lbstrip" id="lbStrip"></div><div class="lbhelp">← → 넘기기 · 휠·더블클릭 확대 · 확대한 뒤 끌어서 이동 · Esc 닫기</div>`;
+    document.body.appendChild(el);
+    $('#lbX').onclick = lbClose; $('#lbL').onclick = () => lbGo(-1); $('#lbR').onclick = () => lbGo(1);
+    $('#lbStage').onclick = e => { if (e.target.id === 'lbStage') lbClose(); };
+    const img = $('#lbImg');
+    img.ondblclick = () => { LB.z = LB.z > 1 ? 1 : 2.2; LB.x = LB.y = 0; lbTf(); };
+    $('#lbStage').addEventListener('wheel', e => { e.preventDefault(); LB.z = Math.min(6, Math.max(1, LB.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); if (LB.z === 1) LB.x = LB.y = 0; lbTf(); }, {passive: false});
+    let drag = null;
+    img.onpointerdown = e => { if (LB.z <= 1) return; drag = {x: e.clientX - LB.x, y: e.clientY - LB.y}; img.setPointerCapture(e.pointerId); img.style.cursor = 'grabbing'; };
+    img.onpointermove = e => { if (!drag) return; LB.x = e.clientX - drag.x; LB.y = e.clientY - drag.y; lbTf(); };
+    img.onpointerup = () => { drag = null; img.style.cursor = LB.z > 1 ? 'grab' : ''; };
+  }
+  el.classList.add('on'); document.body.style.overflow = 'hidden';
+  lbShow();
+}
+function lbTf() { const img = $('#lbImg'); img.style.transform = `translate(${LB.x}px,${LB.y}px) scale(${LB.z})`; img.style.cursor = LB.z > 1 ? 'grab' : 'zoom-in'; }
+function lbShow() {
+  const it = LB.items[LB.i]; LB.z = 1; LB.x = LB.y = 0; lbTf();
+  $('#lbImg').src = it.src; $('#lbT').textContent = UI.group || ''; $('#lbN').textContent = `${LB.i + 1} / ${LB.items.length} · ${it.label}`;
+  $('#lbL').style.visibility = $('#lbR').style.visibility = LB.items.length > 1 ? '' : 'hidden';
+  $('#lbStrip').innerHTML = LB.items.map((x, k) => `<img src="${x.thumb || x.src}" data-k="${k}" class="${k === LB.i ? 'on' : ''}" alt="">`).join('');
+  $('#lbStrip').querySelectorAll('img').forEach(im => im.onclick = () => { LB.i = +im.dataset.k; lbShow(); });
+  const on = $('#lbStrip').querySelector('.on'); if (on) on.scrollIntoView({block: 'nearest', inline: 'center'});
+}
+function lbGo(d) { if (!LB.items.length) return; LB.i = (LB.i + d + LB.items.length) % LB.items.length; lbShow(); }
+function lbClose() { const el = $('#lb'); if (el) el.classList.remove('on'); document.body.style.overflow = ''; }
+const lbIsOpen = () => !!($('#lb') && $('#lb').classList.contains('on'));
+document.addEventListener('keydown', e => {
+  if (!lbIsOpen()) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); e.stopImmediatePropagation(); lbGo(1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopImmediatePropagation(); lbGo(-1); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); lbClose(); }
+}, true);
+
+/* ---------- 한 동호회 화면 ---------- */
+function reasonsOf(r) {
+  const v = verdictOf(r), list = [];
+  if (v.cls !== 'pass') list.push({lv: v.cls === 'reject' ? 'bad' : v.cls === 'none' ? 'none' : 'warn', head: v.title.replace(/^[^\s]+\s/, '').split(' · ')[0], msg: v.body});
+  (v.rest || []).filter(x => x.type !== 'N').forEach(x => list.push({lv: x.level === 'reject' ? 'bad' : x.level === 'check' ? 'warn' : 'warn', head: (TYPES[x.type] || [x.type])[0].replace(/^[①-⑳]\s*/, ''), msg: x.msg}));
+  return {v, list};
+}
+function photoHtml(r, cls) {
+  const b = BLOB.get(r.id);
+  return b && (b.url && !b.pdf || b.prev) ? `<img src="${b.pdf ? b.prev : b.url}" alt="" class="${cls || ''}">`
+    : `<div class="noimg">${r.type === 'text' ? '문서 안의<br>글로 된 영수증' : b && b.pdf ? 'PDF<br>(글자로 검사했어요)' : '사진을 보려면<br>① 넣기에서 폴더를<br>다시 넣어 주세요'}</div>`;
+}
+function rcCard(r, k, g) {
+  const info = r.auto?.info || {}, {v, list} = reasonsOf(r), amt = amountOf(r), b = BLOB.get(r.id);
+  const facts = [['결제', rWhen(r) || info['결제일시']], ['카드', info['카드번호'] ? `${info['구분'] || ''} ${info['카드번호']}`.trim() : info['구분']], ['사업자번호', info['사업자번호']]].filter(x => x[1]);
+  return `<div class="rc ${r.id === UI.cur ? 'focus' : ''}" data-id="${esc(r.id)}">
+    <div class="rcph" data-lb="${esc(r.id)}">${photoHtml(r)}${b && (b.url || b.prev) ? '<span class="zoomtag">⤢ 크게 보기</span>' : ''}</div>
+    <div class="rcbd">
+      <div class="rct"><b>영수증 ${k + 1}</b><span>${esc(info['가맹점'] || '가맹점 못 읽음')}${amt ? ' · ' + wonS(amt) : ''}</span>${r.decision ? `<span class="decpill d-${r.decision}">${DEC[r.decision]}</span>` : ''}</div>
+      <div class="facts">${facts.map(([a, x]) => `<span>${a}</span><span>${esc(x)}</span>`).join('')}<span>금액</span><span><input type="number" class="amt" value="${amt || ''}" placeholder="원"> <small class="hint" style="margin:0">틀리면 고쳐 주세요</small></span></div>
+      ${list.length ? `<ul class="why">${list.map(x => `<li class="${x.lv}"><i>${x.lv === 'bad' ? '!' : x.lv === 'none' ? '?' : '!'}</i><span><b>${esc(x.head)}</b> — ${esc(x.msg)}</span></li>`).join('')}</ul>` : ''}
+      ${r.view?.used?.length ? `<div class="used">📝 특이사항 반영: ${esc(r.view.used.join(', '))}</div>` : ''}
+      <div class="dec">${[['pass', '통과', 'ok'], ['supp', '수정요청', 'sup'], ['reject', '반려', 'rej'], ['skip', '영수증 아님', 'skp']].map(([d, l, c], i) => `<button data-d="${d}" class="db ${c} ${r.decision === d ? 'on' : ''} ${!r.decision && v.sug === d ? 'sug' : ''}">${l}<kbd>${i + 1}</kbd></button>`).join('')}</div>
+      <input type="text" class="memo" placeholder="메모 — 적으면 안내문에 이 문장이 그대로 들어가요" value="${esc(r.memo || '')}">
+      ${r.decision === 'reject' || (!r.decision && v.sug === 'reject') ? `<div class="tags">${REJ_WHY.map((t, i) => `<button data-rw="${i}">${esc(t)}</button>`).join('')}</div>` : ''}
+      <details class="ocrd"><summary>${r.ocr ? '읽은 글자 보기 · 고치기' : '글자 붙여넣기'}${r.ocrLeft && r.ocrLeft.length ? ` <span class="pill" style="color:var(--warn)">못 읽은 항목: ${esc(r.ocrLeft.join('·'))}</span>` : ''}</summary>
+        <textarea class="ocr" placeholder="영수증 글자를 붙여 넣으세요">${esc(r.ocr || '')}</textarea><button class="btn sm ghost recheck">다시 검사</button></details>
+    </div></div>`;
+}
+function doneRow(r, k) {
+  const info = r.auto?.info || {}, amt = amountOf(r);
+  return `<div class="drow" data-id="${esc(r.id)}"><div class="drph" data-lb="${esc(r.id)}">${photoHtml(r)}</div>
+    <div class="drbd"><b>영수증 ${k + 1}</b> <span>${esc(info['가맹점'] || '가맹점 못 읽음')}${amt ? ' · ' + wonS(amt) : ''}</span>${r.memo ? `<small>${esc(r.memo)}</small>` : ''}</div>
+    <span class="decpill d-${r.decision}">${DEC[r.decision]}</span><button class="btn sm ghost" data-exp="${esc(r.id)}">바꾸기</button></div>`;
+}
+function passCard(r, k) {
+  const info = r.auto?.info || {}, amt = amountOf(r), d = decOf(r);
+  return `<div class="pc"><div class="pcph" data-lb="${esc(r.id)}">${photoHtml(r)}</div>
+    <div class="pct"><span>영수증 ${k + 1} · ${esc(info['가맹점'] || '가맹점 못 읽음')}</span><b class="${d === 'skip' ? 'skp' : ''}">${d === 'skip' ? '영수증 아님' : '✓'}</b></div>
+    <small>${esc(rWhen(r) || '')}${amt ? ' · ' + wonS(amt) : ''}</small><button class="linkb" data-exp="${esc(r.id)}">판정 바꾸기</button></div>`;
+}
+function cmpRows(g, rep, f) {
+  const rs = recsOf(g).filter(r => decOf(r) !== 'skip'), sp = support(g), rows = [];
+  const rd = new Set([...daysIn(f.date), ...(f.date ? [] : daysIn(f.paras.join(' ')))]);
+  const withDay = rs.filter(r => rDay(r));
+  if (rd.size && withDay.length) {
+    const off = withDay.filter(r => !rd.has(rDay(r)));
+    rows.push(['날짜', esc(f.date || [...rd].join(', ')), withDay.map(r => `<span class="${rd.has(rDay(r)) ? '' : 'offb'}">${esc(rWhen(r))} ${esc((r.auto.info['가맹점'] || '').slice(0, 10))}</span>`).join(' · '), off.length ? `<span class="warn-t">⚠ ${off.length}장 다름</span>` : '<span class="ok-t">✓ 같아요</span>', off.length ? 'warn' : 'ok']);
+  } else rows.push(['날짜', esc(f.date || '보고서에서 못 찾음'), withDay.length ? withDay.map(r => esc(rWhen(r))).join(' · ') : '결제일을 못 읽음', '<span class="muted-t">– 직접 확인</span>', 'none']);
+  const toks = String(f.place || '').split(/[\s,()·/]+/).map(s => s.replace(/(에서|점|근처|일대|인근)$/, '')).filter(s => s.length >= 2 && !/동호회|활동|장소|서울|경기|부근/.test(s));
+  const hay = rs.map(r => sq((r.auto?.info?.['가맹점'] || '') + ' ' + (r.ocr || ''))).join(' ');
+  const hit = toks.filter(t => hay.includes(sq(t)));
+  rows.push(['장소', esc(f.place || '보고서에서 못 찾음'), esc(rs.map(r => r.auto?.info?.['가맹점']).filter(Boolean).slice(0, 4).join(' · ') || '-'), hit.length ? `<span class="ok-t">✓ 영수증에 「${esc(hit[0])}」</span>` : '<span class="muted-t">– 사진으로 확인</span>', hit.length ? 'ok' : 'none']);
+  const rp = rep.people || (/(\d+)\s*(?:명|인)/.exec(f.people || '') || [])[1];
+  if (rp && sp.heads) rows.push(['인원', esc(f.people || rp + '명'), `e-HR 활동회원수 ${sp.heads}명`, +rp === +sp.heads ? '<span class="ok-t">✓ 같아요</span>' : `<span class="warn-t">⚠ ${rp}명 ↔ ${sp.heads}명</span>`, +rp === +sp.heads ? 'ok' : 'warn']);
+  else rows.push(['인원', esc(f.people || '보고서에서 못 찾음'), sp.heads ? `e-HR 활동회원수 ${sp.heads}명` : '명단에 활동회원수 없음', '<span class="muted-t">– 직접 확인</span>', 'none']);
+  return rows;
+}
+function renderSide() { /* 새 화면은 오른쪽 칸 없이 본문에 모두 들어 있어요 */ const el = $('#clubSide'); if (el) el.innerHTML = ''; }
+function renderGroup() {
+  const g = UI.group, el = $('#clubMain'), foot = $('#rvFoot');
+  if (!groups().length) { el.innerHTML = `<div class="hero-empty"><b>아직 넣은 파일이 없어요</b><p>① 넣기에서 명단과 e-HR 폴더를 넣으면 자동으로 검사해서, 확인할 것만 여기 보여 드려요.</p><button class="btn" data-goto="inbox">① 넣기로 →</button></div>`; foot.innerHTML = ''; foot.style.display = 'none'; bindGoto(el); return; }
+  if (!g || !docsOf(g).length) {
+    const left = needList().length;
+    el.innerHTML = `<div class="hero-empty">${left ? `<b>왼쪽에서 동호회를 골라 주세요</b><p>확인할 곳 ${left}곳이 남았어요.</p><button class="btn" id="startNext">첫 번째부터 시작 →</button>` : `<div style="font-size:44px">🎉</div><b>모든 동호회 검토가 끝났어요</b><p>③ 마무리에서 e-HR 금액과 안내문을 챙기면 끝이에요.</p><button class="btn" data-goto="finish">③ 마무리로 →</button>`}</div>`;
+    foot.style.display = 'none';
+    const sn = $('#startNext'); if (sn) sn.onclick = () => openGroup(needList()[0].g); bindGoto(el); return;
+  }
+  const s = groupState(g), sp = support(g), order = docOrder(g), idx = r => order.indexOf(r);
+  const autoDone = order.filter(r => !r.decision && decOf(r) && !RV.expand.has(r.id));
+  const toCheck = order.filter(r => !autoDone.includes(r));
+  const open = toCheck.filter(r => !r.decision || RV.expand.has(r.id)), decided = toCheck.filter(r => r.decision && !RV.expand.has(r.id));
+  if (!UI.cur || !D.recs[UI.cur] || decOf(D.recs[UI.cur]) && !RV.expand.has(UI.cur)) { const f = open.find(r => !decOf(r)); UI.cur = f ? f.id : null; }
+  const reps = repsOf(g), rep = reps[0], f = rep ? repParse(rep.text) : null, cmp = rep ? cmpRows(g, rep, f) : [];
+  const okN = cmp.filter(x => x[4] === 'ok').length, warnN = cmp.filter(x => x[4] === 'warn').length, chkN = okN + warnN;
+  const cmpLbl = warnN ? `${warnN}곳 다름` : chkN ? '맞음' : '직접 확인';
+  const w = whoOf(g)[0], st = s.need ? (s.open ? `확인할 것 ${s.open}건` : s.st === 'empty' ? '영수증 없음' : '한도 확인') : GSTATE[s.st];
+  const pics = rep ? (REPIMG.get(rep.id) || []) : [];
+  let h = `<div class="ghead"><h1>${esc(g)}</h1>${w ? `<div class="gwho">대표 <b>${esc(w.name)}</b> ${esc(w.pos || '')}${w.org ? ' · ' + esc(w.org) : ''}</div>` : ''}<div class="gst ${s.need ? 'warn' : s.st === 'pass' ? 'ok' : 'bad'}">${esc(st)}</div></div>
+  <div class="stats">
+    <div class="stat"><div class="l">영수증</div><div class="v">${s.n}장</div><div class="s">자동 통과 ${s.autoPass} · 확인 ${toCheck.length}</div></div>
+    <div class="stat"><div class="l">실사용금액</div><div class="v">${wonS(sp.ok)}</div><div class="s">${sp.limit ? '한도 ' + wonS(sp.limit) : '한도 정보 없음'}${sp.unread ? ` · <b style="color:var(--warn)">금액 못 읽음 ${sp.unread}장</b>` : ''}</div></div>
+    <div class="stat"><div class="l">지원금액</div><div class="v ok">${sp.pay != null ? wonS(sp.pay) : '-'}</div><div class="s">인당 ${(sp.per / 10000).toLocaleString()}만 원 × 활동 <input type="number" id="headIn" min="0" value="${sp.heads || ''}" class="mini-in">명</div></div>
+    <div class="stat"><div class="l">활동보고서</div><div class="v ${rep ? 'ok' : 'warn'}">${rep ? '제출' : '없음'}</div><div class="s">${rep ? `영수증과 대조: ${warnN ? `<b style="color:var(--warn)">${cmpLbl}</b>` : cmpLbl}` : '보고서 파일을 넣으면 같이 보여요'}</div></div>
+  </div>`;
+  if (s.limitOver) h += `<div class="banner warn">💰 실사용금액 <b>${wonS(sp.ok)}</b>가 지원금 한도 <b>${wonS(sp.limit)}</b>를 넘어요 → 한도까지만 지원돼요. <button class="btn sm" id="ackLimit">확인했어요</button></div>`;
+  // ① 활동보고서
+  h += `<h2 class="sh">활동보고서 ${rep ? `<span class="shint">${esc(rep.file)}${reps.length > 1 ? ` 외 ${reps.length - 1}개` : ''}</span>` : ''}</h2>`;
+  if (rep) {
+    h += `<div class="rep"><div class="meta"><div><small>활동 일시</small><b>${esc(f.date || '-')}</b></div><div><small>장소</small><b>${esc(f.place || '-')}</b></div><div><small>참여 인원</small><b>${esc(f.people || (rep.people ? rep.people + '명' : '-'))}${sp.members ? ` <span class="sub">/ 회원 ${sp.members}명</span>` : ''}</b></div></div>
+      <div class="rbody">${f.paras.length ? f.paras.map(p => `<p>${markRead(p)}</p>`).join('') : `<p class="hint">${(rep.text || '').trim() ? esc(rep.text.slice(0, 600)) : '보고서에서 글을 찾지 못했어요.'}</p>`}</div>
+      ${pics.length ? `<div class="rpics ${pics.length === 1 ? 'one' : ''}">${pics.slice(0, 6).map((p, k) => `<div class="rp" data-rpic="${k}"><img src="${p.full}" alt=""><span>활동사진 ${k + 1}</span></div>`).join('')}${pics.length > 6 ? `<div class="rp more" data-rpic="6"><b>+${pics.length - 6}</b></div>` : ''}</div>` : `<p class="hint">${rep.nImg ? '활동사진은 보고서 파일을 다시 넣으면 보여요.' : '보고서에 사진이 없어요.'}</p>`}
+      ${rep.ocr ? '<p class="hint">이 보고서는 그림이라 글자 읽기(OCR)로 읽었어요. 틀린 글자가 있을 수 있어요.</p>' : ''}</div>`;
+  } else h += `<div class="emptybox">이 동호회 활동보고서가 아직 없어요. <span class="hint" style="margin:0">① 넣기에서 e-HR 폴더를 넣으면 자동으로 붙어요.</span></div>`;
+  // ② 확인할 것
+  h += `<h2 class="sh">확인할 것 <span class="cnt">${open.filter(r => !r.decision).length}</span><span class="shint">자동으로 걸린 것만 보여 드려요 · 키보드 1 통과 · 2 수정요청 · 3 반려</span></h2>`;
+  if (!s.n) {
+    const notes = docsOf(g).map(d => d.note).filter(Boolean);
+    h += `<div class="rc"><div class="rcbd" style="grid-column:1/-1"><ul class="why"><li class="bad"><i>!</i><span><b>영수증을 찾지 못했어요</b> — 첨부를 빠뜨렸을 수 있어요.${notes.length ? ' (' + esc(notes.join(' / ')) + ')' : ''}</span></li></ul>
+      <div class="dec"><button data-gd="supp" class="db sup ${D.gdec[g] === 'supp' ? 'on' : ''}">수정요청</button><button data-gd="ok" class="db ok ${D.gdec[g] === 'ok' ? 'on' : ''}">문제 없음</button></div></div></div>`;
+  } else if (!open.length && !decided.length) h += `<div class="emptybox ok">✓ 걸린 영수증이 없어요. 모두 자동 통과예요.</div>`;
+  h += open.map(r => rcCard(r, idx(r), g)).join('');
+  if (decided.length) h += `<div class="drows">${decided.map(r => doneRow(r, idx(r))).join('')}</div>`;
+  // ③ 자동 통과
+  if (autoDone.length) h += `<h2 class="sh">자동 통과 <span class="cnt ok">${autoDone.length}장</span><span class="shint">사진을 누르면 크게 볼 수 있어요</span></h2><div class="pcs">${autoDone.map(r => passCard(r, idx(r))).join('')}</div>`;
+  // ④ 활동보고서와 대조
+  if (rep) h += `<h2 class="sh">활동보고서와 대조 <span class="cnt ${warnN ? '' : 'ok'}">${warnN ? '⚠ ' : ''}${cmpLbl}</span><span class="shint">「직접 확인」은 자동으로 맞춰 보지 못한 항목이에요</span></h2>
+    <div class="cmpt"><table><thead><tr><th style="width:12%">항목</th><th style="width:26%">활동보고서</th><th>영수증·e-HR</th><th style="width:20%">결과</th></tr></thead><tbody>${cmp.map(x => `<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td></tr>`).join('')}</tbody></table></div>`;
+  // 특이사항 · 안내문
+  const docs = docsOf(g).filter(d => d.text && !d.receiptText), notes = D.notes.map((n, i) => ({...n, i})).filter(n => sameGroup(n.group, g)), msg = noticeText(g);
+  h += `<details class="extra" ${docs.length || notes.length ? 'open' : ''}><summary>특이사항 · e-HR 본문 ${docs.length + notes.length ? `<span class="cnt ok">${docs.length + notes.length}</span>` : ''}</summary>
+    ${docs.map(d => `<div class="msg">📝 <b>첨부 본문</b>\n${esc(d.text.slice(0, 500))}</div>`).join('')}${notes.map(n => `<div class="msg">📌 ${esc(n.text)}\n<button class="btn sm ghost" data-deln="${n.i}">삭제</button></div>`).join('')}
+    <textarea id="noteIn" placeholder="e-HR 본문 붙여넣기 (예: 반차 사용, 도서구매 증빙용·금액 제외) — 넣으면 다시 검사해요" style="min-height:64px"></textarea><button class="btn sm" id="noteAdd">특이사항 추가</button></details>`;
+  if (msg) h += `<details class="extra" open><summary>이 동호회 안내문 <span class="cnt">${noticeKind(g)}</span></summary><div class="msg" id="msgBox">${esc(msg)}</div><button class="btn sm" id="msgCopy">안내문 복사</button> <span class="hint" style="margin:0">모아 보기·보완 완료 체크는 ③ 마무리에 있어요.</span></details>`;
+  h += `<p class="hint" style="margin-top:18px">이 동호회 검토 시간 <b id="timeNow">${mmss(D.timing[g])}</b></p>`;
+  el.innerHTML = h;
+  // 아래 고정 바
+  const left = open.filter(r => !decOf(r)).length + (!s.n && !D.gdec[g] ? 1 : 0) + (s.limitOver ? 1 : 0);
+  const rows = clubRows(), pos = rows.findIndex(x => x.g === g);
+  foot.style.display = '';
+  foot.innerHTML = `<div class="fmsg">${left ? `이 동호회에서 <b>${left}건</b>만 고르면 끝나요` : '✓ 이 동호회는 끝났어요'}</div>
+    <button class="btn ghost" id="fPrev" ${pos > 0 ? '' : 'disabled'}>← 이전 동호회</button>
+    <button class="btn pri" id="fNext">${left ? '다음 동호회 →' : '완료하고 다음 동호회 →'}<kbd>Enter</kbd></button>`;
+  $('#fPrev').onclick = prevClub; $('#fNext').onclick = nextClub;
+  // 연결
+  bindGoto(el);
+  const items = lbItems(g);
+  el.querySelectorAll('[data-lb]').forEach(x => x.onclick = () => { const k = items.findIndex(it => it.id === x.dataset.lb); if (k >= 0) lbOpen(items, k); });
+  el.querySelectorAll('[data-rpic]').forEach(x => x.onclick = () => { const k = items.findIndex(it => it.rep === rep.id + '|' + x.dataset.rpic); lbOpen(items, k >= 0 ? k : 0); });
+  el.querySelectorAll('[data-exp]').forEach(b => b.onclick = () => { RV.expand.add(b.dataset.exp); UI.cur = b.dataset.exp; renderGroup(); const c = el.querySelector(`.rc[data-id="${CSS.escape(b.dataset.exp)}"]`); if (c) c.scrollIntoView({block: 'center', behavior: 'smooth'}); });
+  if ($('#ackLimit')) $('#ackLimit').onclick = () => { D.gack[g] = true; changed(); };
+  el.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => { D.gdec[g] = D.gdec[g] === b.dataset.gd ? undefined : b.dataset.gd; changed(); });
+  if ($('#headIn')) $('#headIn').onchange = e => { D.heads[g] = e.target.value === '' ? null : +e.target.value; changed(); };
+  if ($('#noteAdd')) $('#noteAdd').onclick = () => { const t = $('#noteIn').value.trim(); if (!t) return; D.notes.push({group: g, text: t.slice(0, 3000), at: Date.now()}); Object.values(D.recs).forEach(r => { if (r.group === g) recheck(r); }); changed(); };
+  el.querySelectorAll('[data-deln]').forEach(b => b.onclick = () => { D.notes.splice(+b.dataset.deln, 1); changed(); });
+  if ($('#msgCopy')) $('#msgCopy').onclick = () => copyText($('#msgBox').textContent, $('#msgCopy'));
+  el.querySelectorAll('.rc[data-id]').forEach(card => {
+    const r = D.recs[card.dataset.id];
+    card.onclick = e => { if (UI.cur !== r.id && !e.target.closest('button,input,textarea,summary,[data-lb]')) { UI.cur = r.id; el.querySelectorAll('.rc.focus').forEach(x => x.classList.remove('focus')); card.classList.add('focus'); } };
+    card.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { RV.expand.delete(r.id); decide(r, b.dataset.d); });
+    card.querySelector('.memo').onchange = e => { r.memo = e.target.value.trim(); save(); };
+    card.querySelectorAll('[data-rw]').forEach(b => b.onclick = () => { r.memo = REJ_WHY[+b.dataset.rw]; RV.expand.delete(r.id); if (r.decision !== 'reject') decide(r, 'reject'); else changed(); });
+    card.querySelector('.amt').onchange = e => { r.amount = e.target.value === '' ? null : +e.target.value; changed(); };
+    card.querySelector('.recheck').onclick = () => { const t = card.querySelector('.ocr').value.trim(); r.ocr = t || null; r.ocrFrom = t ? (r.ocrFrom || '직접 입력') : ''; recheck(r); changed(); };
+  });
+}
+function changed() { computeViews(); save(); renderClubList(); renderReviewBanner(); const y = scrollY; renderGroup(); scrollTo(0, y); updateNav(); if ($('#finish') && $('#finish').classList.contains('on')) renderFinish(); }
+document.addEventListener('keydown', e => {
+  if (!$('#review').classList.contains('on') || lbIsOpen() || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') || e.ctrlKey || e.metaKey || e.altKey || $('#modal').classList.contains('on')) return;
+  if ('1234'.includes(e.key) && e.key.length === 1 && UI.cur && D.recs[UI.cur]) { e.preventDefault(); RV.expand.delete(UI.cur); decide(D.recs[UI.cur], ['pass', 'supp', 'reject', 'skip'][+e.key - 1]); }
+  else if (e.key === 'Enter' && UI.group) { e.preventDefault(); nextClub(); }
+});
+
+/* ---------- ③ 마무리 ---------- */
+function renderFinish() {
+  const el = $('#finishBody'); if (!el) return;
+  const gs = clubRows(), need = gs.filter(x => x.need).length;
+  el.innerHTML = `<h1 class="fh">마무리</h1><p class="flead">${!gs.length ? '아직 넣은 파일이 없어요.' : need ? `아직 확인할 동호회가 <b>${need}곳</b> 남았어요. 금액은 남은 곳을 끝내면 바뀔 수 있어요.` : '검토가 끝났어요. 아래 순서대로 하면 이번 달 일이 끝나요.'}</p>
+    <div class="steps">
+      <div class="step"><div class="no">1</div><div><h3>e-HR에 금액 넣기</h3><p>검토 결과와 금액이 엑셀 명단 순서대로 정리돼 있어요.</p><div id="finEhr"></div></div></div>
+      <div class="step"><div class="no">2</div><div><h3>수정요청·반려 안내 보내기</h3><p>받는 사람·사유·안내문이 같이 있어요. 보내고 보완이 오면 「보완 완료」에 체크하세요.</p>
+        <label class="l">보완 기한 (안내문에 들어가요, 비워 두면 빠져요)</label><input type="text" id="finDue" value="${esc(D.due || '')}" placeholder="예: 1.5(월) 18:00" style="width:220px"><div id="finNotice"></div></div></div>
+      <div class="step"><div class="no">3</div><div><h3>규칙 고치기용 기록 <span class="opt">(선택)</span></h3><p>자동 판정과 다르게 고른 건을 개인정보 없이 모아요. 보내 주시면 다음 달 규칙을 고쳐 드려요.</p><button class="btn ghost" id="finLearn">기록 받기</button> <button class="btn ghost" data-goto="dash">이번 달 결과·운영 현황 보기</button></div></div>
+    </div>`;
+  if (gs.length) { $('#finEhr').innerHTML = ehrHtml(); ehrBind($('#finEhr')); $('#finNotice').innerHTML = noticesHtml(); noticesBind($('#finNotice'), renderFinish); }
+  $('#finDue').onchange = e => { D.due = e.target.value.trim(); save(); renderFinish(); };
+  $('#finLearn').onclick = () => learnOpen();
+  bindGoto(el);
+}
+
+/* ---------- 상단: 3단계 + ⋯ 메뉴 ---------- */
+(function setupTop() {
+  const nav = $('#tabs');
+  nav.innerHTML = `<button data-t="inbox" class="on"><span class="n">1</span>넣기</button><button data-t="review"><span class="n">2</span>동호회 검토 <span class="s" id="cntReview"></span></button><button data-t="finish"><span class="n">3</span>마무리</button>`;
+  const r = document.querySelector('header .r');
+  const menu = document.createElement('div'); menu.className = 'more'; menu.innerHTML = `<button class="hbtn morebtn" id="moreBtn" type="button" aria-label="더 보기">⋯</button><div class="moremenu" id="moreMenu"><button data-t="dash">📊 결과 보기 · 운영 현황</button><button data-t="story">🏅 활동 관리 · 우수사례</button></div>`;
+  r.appendChild(menu);
+  const mm = $('#moreMenu'); mm.appendChild($('#setBtn')); mm.appendChild($('#themeBtn'));
+  $('#setBtn').textContent = '⚙ 설정'; $('#themeBtn').textContent = '🌓 화면 밝기';
+  $('#moreBtn').onclick = e => { e.stopPropagation(); mm.classList.toggle('on'); };
+  document.addEventListener('click', e => { if (!e.target.closest('.more')) mm.classList.remove('on'); });
+  mm.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { mm.classList.remove('on'); if (b.dataset.t) showTab(b.dataset.t); }));
+})();
 
 /* ============================================================
    탭 · 활동 월 · 설정 · 시작
@@ -3959,6 +4312,7 @@ function showTab(t) {
   }
   if (t === 'dash') { VIEW.dash === 'ops' ? renderOps() : VIEW.dash === 'year' ? renderYear() : renderDash(); }
   if (t === 'story') renderStory();
+  if (t === 'finish') renderFinish();
   if (t === 'settings') bkInfo();
   window.scrollTo(0, 0);
 }
