@@ -276,7 +276,7 @@
 <body>
 <header>
   <div class="top">
-    <h1>동호회 증빙 검토실<small id="hSub"></small><span class="ver" title="이 파일을 만든 날짜예요. 새 파일을 받으면 바뀌어요">12.29 수정판 · 09:42</span></h1>
+    <h1>동호회 증빙 검토실<small id="hSub"></small><span class="ver" title="이 파일을 만든 날짜예요. 새 파일을 받으면 바뀌어요">12.29 수정판 · 09:56</span></h1>
     <div class="r">
       <input type="month" id="month" aria-label="활동 월">
       <button class="hbtn" id="setBtn" type="button">⚙ 설정</button>
@@ -1508,7 +1508,7 @@ const SUMKEY = m => 'clubReview.sum.' + m;
 const TKEY = m => 'clubReview.time.' + m;            // 검토 시간은 자주 바뀌어 작은 키에 따로 저장
 const BLOB = new Map();                    // recId → {url, data, type}
 let D;
-const blank = () => ({docs: {}, recs: {}, notes: [], heads: {}, timing: {}, due: '', gdec: {}, gack: {}});
+const blank = () => ({docs: {}, recs: {}, notes: [], heads: {}, timing: {}, due: '', gdec: {}, gack: {}, gfix: {}});
 function loadMonth() {
   try { D = Object.assign(blank(), JSON.parse(localStorage.getItem(VKEY(S.month)) || '{}')); } catch (e) { D = blank(); }
   try { D.timing = Object.assign({}, D.timing, JSON.parse(localStorage.getItem(TKEY(S.month)) || '{}')); } catch (e) {}
@@ -3020,15 +3020,21 @@ function renderDash() {
 }
 $('#allNotices').onclick = () => {
   const gs = groups().filter(g => noticeText(g)), all = gs.map(noticeText);
-  const tsv = ['동호회\t구분\t성명\t직위\t조직\t사번\t비고(보완 사유)', ...gs.flatMap(g => { const w = whoOf(g); return (w.length ? w : [{}]).map(p => [g, noticeKind(g), p.name || '', p.pos || '', p.org || '', p.id || '', noticeNote(g)].join('\t')); })].join('\n');
-  const tbl = gs.length ? `<div style="overflow:auto;margin:10px 0"><table><thead><tr><th>동호회</th><th>구분</th><th>성명</th><th>직위</th><th>조직</th><th>비고 (보완 사유)</th></tr></thead><tbody>${gs.map(g => { const w = whoOf(g); return `<tr><td>${esc(g)}</td><td>${noticeKind(g)}</td><td>${w.length ? w.map(p => `<b>${esc(p.name)}</b>`).join(', ') : '<span class="hint" style="margin:0">명단에 성명 없음</span>'}</td><td>${esc(w.map(p => p.pos).join(', '))}</td><td>${esc(w.map(p => p.org).join(', '))}</td><td style="font-size:12.5px">${esc(noticeNote(g))}</td></tr>`; }).join('')}</tbody></table></div><button class="btn ghost" id="cpWho">보낼 사람 목록 복사 (엑셀에 붙여넣기)</button> ` : '';
+  const tsv = ['동호회\t구분\t성명\t직위\t조직\t사번\t비고(보완 사유)\t보완 완료', ...gs.flatMap(g => { const w = whoOf(g); return (w.length ? w : [{}]).map(p => [g, noticeKind(g), p.name || '', p.pos || '', p.org || '', p.id || '', noticeNote(g), (D.gfix || {})[g] ? '완료 ' + D.gfix[g] : ''].join('\t')); })].join('\n');
+  const tbl = gs.length ? `<div style="overflow:auto;margin:10px 0"><table><thead><tr><th>동호회</th><th>구분</th><th>성명</th><th>직위</th><th>조직</th><th>비고 (보완 사유)</th><th style="text-align:center">보완 완료</th></tr></thead><tbody>${gs.map(g => { const w = whoOf(g); return `<tr><td>${esc(g)}</td><td>${noticeKind(g)}</td><td>${w.length ? w.map(p => `<b>${esc(p.name)}</b>`).join(', ') : '<span class="hint" style="margin:0">명단에 성명 없음</span>'}</td><td>${esc(w.map(p => p.pos).join(', '))}</td><td>${esc(w.map(p => p.org).join(', '))}</td><td style="font-size:12.5px">${esc(noticeNote(g))}</td><td style="text-align:center"><label style="cursor:pointer"><input type="checkbox" data-fix="${esc(g)}" ${(D.gfix || {})[g] ? 'checked' : ''} style="width:18px;height:18px;vertical-align:middle"> <span class="hint" style="margin:0">${(D.gfix || {})[g] ? esc(D.gfix[g]) : ''}</span></label></td></tr>`; }).join('')}</tbody></table></div><button class="btn ghost" id="cpWho">보낼 사람 목록 복사 (엑셀에 붙여넣기)</button> ` : '';
   const meHint = !(S.myName || '').trim() ? `<div class="banner warn">안내문 인사에 들어갈 <b>내 이름·직위</b>를 적어 주세요: <input type="text" id="nmName" placeholder="이름" style="width:90px"> <input type="text" id="nmPos" placeholder="직위 (예: 책임)" style="width:110px"> <button class="btn sm" id="nmSave">저장</button></div>` : '';
-  const body = openModal(`<h2>반려·보완 안내문 ${all.length}건</h2>${meHint}${all.length ? `<p class="hint">누구에게 보낼지 먼저 보고, 동호회마다 안내문을 하나씩 복사해서 보내거나 한꺼번에 복사할 수 있어요. 받는 분 직위는 명단에서 자동으로 들어가요.</p>${tbl}<button class="btn" id="cpAll">전체 복사</button>
+  const body = openModal(`<h2>반려·보완 안내문 ${all.length}건 <span class="pill" id="fixCnt">보완 완료 ${gs.filter(x => (D.gfix || {})[x]).length} / ${gs.length}곳</span></h2>${meHint}${all.length ? `<p class="hint">누구에게 보낼지 먼저 보고, 동호회마다 안내문을 하나씩 복사해서 보내거나 한꺼번에 복사할 수 있어요. 받는 분 직위는 명단에서 자동으로 들어가요.</p>${tbl}<button class="btn" id="cpAll">전체 복사</button>
     ${all.map((t, i) => { const w = whoOf(gs[i]); return `<div class="hint" style="margin:16px 0 4px"><b>${esc(gs[i])}</b>${w.length ? ` → ${esc(w.map(p => `${p.name} ${p.pos || ''}`.trim()).join(', '))}` : ''}</div><div class="msg" style="max-height:none">${esc(t)}</div><button class="btn sm ghost" data-cp="${i}">이 안내문 복사</button>`; }).join('')}` : '<p class="hint">반려·보완으로 고른 곳이 없어요.</p>'}`);
   if ($('#cpAll')) $('#cpAll').onclick = () => copyText(all.join('\n\n────────────\n\n'), $('#cpAll'));
   if ($('#cpWho')) $('#cpWho').onclick = () => copyText(tsv, $('#cpWho'));
   if (body.querySelector('#nmSave')) body.querySelector('#nmSave').onclick = () => { S.myName = body.querySelector('#nmName').value.trim(); S.myPos = body.querySelector('#nmPos').value.trim(); localStorage.setItem(SKEY, JSON.stringify(S)); if ($('#sMyName')) { $('#sMyName').value = S.myName; $('#sMyPos').value = S.myPos; } $('#allNotices').onclick(); };
   body.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => copyText(all[+b.dataset.cp], b));
+  body.querySelectorAll('[data-fix]').forEach(c => c.onchange = () => {
+    D.gfix = D.gfix || {}; const g = c.dataset.fix, d = new Date();
+    if (c.checked) D.gfix[g] = `${d.getMonth() + 1}/${d.getDate()}`; else delete D.gfix[g];
+    c.nextElementSibling.textContent = D.gfix[g] || ''; save(true);
+    const n = gs.filter(x => D.gfix[x]).length; $('#fixCnt').textContent = `보완 완료 ${n} / ${gs.length}곳`;
+  });
 };
 
 /* ============================================================
